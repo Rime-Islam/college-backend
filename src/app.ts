@@ -1,0 +1,52 @@
+import cors from 'cors';
+import express, { Application, NextFunction, Request, Response } from 'express';
+
+
+const app: Application = express();
+
+const corsOptions = {
+  origin: [
+    'http://localhost:5173',
+  ],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+
+//parser
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// app.use('/api/v1/', routes);
+
+app.get('/', (req: Request, res: Response) => {
+  res.send('Working  successfully');
+});
+
+// global error handler
+// app.use(globalErrorHandler);
+
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  const statusCode = err.statusCode || 500;
+  const message = err.message || 'Internal Server Error';
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+    ...(process.env.NODE_ENV !== 'production' && { stack: err.stack }),
+  });
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  // Optionally shut down the server gracefully
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  // Optionally shut down the server gracefully
+});
+
+export default app;
