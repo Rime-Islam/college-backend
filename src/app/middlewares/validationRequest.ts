@@ -1,7 +1,6 @@
-import { AnyZodObject } from "zod";
 import { NextFunction, Request, Response } from "express";
 import catchAsync from "../../shared/catchAsync";
-
+import { AnyZodObject } from 'zod';
 
 
 const validationRequest = (schema: AnyZodObject) => {
