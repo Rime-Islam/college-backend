@@ -25,3 +25,7 @@ export interface IOrder {
     subTotal: number;
     grandTotal: number;
 }
+
+export type IFilterOption = {
+  searchTerm?: string;
+};

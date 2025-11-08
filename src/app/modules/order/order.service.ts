@@ -1,7 +1,10 @@
 import httpStatus from "http-status";
-import { IOrder } from "./order.interface";
+import { IFilterOption, IOrder } from "./order.interface";
 import { OrderModel } from "./order.model";
 import ApiError from "../../../errors/ApiError";
+import { SortOrder } from "mongoose";
+import { paginationHelper } from "../../../helpers/paginationHelper";
+import { IPaginationOptions } from "../../../interfaces/paginationType";
 
 const createOrder = async (data: IOrder) => {
   const order = await OrderModel.create(data);
@@ -11,9 +14,54 @@ const createOrder = async (data: IOrder) => {
   return order;
 };
 
-const getAllOrders = async () => {
-  const orders = await OrderModel.find().sort({ createdAt: -1 });
-  return orders;
+const getAllOrders = async (
+  filters: IFilterOption,
+  paginationOptions: IPaginationOptions
+) => {
+  const { searchTerm, ...filterData } = filters;
+
+  const searchFields = ["orderId", "paymentMethod"];
+  const andCondition = [];
+
+  // Search term condition
+  if (searchTerm) {
+    andCondition.push({
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  // Filter conditions
+  if (Object.keys(filterData).length) {
+    andCondition.push({
+      $and: Object.entries(filterData).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  }
+
+  const data = await OrderModel.find(whereCondition)
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit);
+
+  const total = await OrderModel.countDocuments(whereCondition);
+
+  return {
+    meta: { page, limit, total },
+    data,
+  };
 };
 
 const getSingleOrder = async (id: string) => {
