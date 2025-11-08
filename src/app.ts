@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { Application, NextFunction, Request, Response } from 'express';
+import router from './route';
 
 
 const app: Application = express();
@@ -17,7 +18,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// app.use('/api/v1/', routes);
+app.use('/api/v1/', router);
 
 app.get('/', (req: Request, res: Response) => {
   res.send('Working  successfully');

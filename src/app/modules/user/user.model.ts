@@ -1,7 +1,7 @@
+/* eslint-disable @typescript-eslint/no-this-alias */
 import mongoose, { Schema, Document, Model } from "mongoose";
-import bcrypt from "bcrypt";
 import { IUser } from "./user.interface";
-
+import bcrypt from 'bcrypt';
 
 export interface IUserDocument extends Omit<IUser, "_id">, Document { }
 
