@@ -3,6 +3,8 @@ import httpStatus from "http-status";
 import { OrderService } from "./order.service";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
+import pick from "../../../shared/pick";
+import { paginationFields } from "../../../constants/paginationConst";
 
 // Create Order
 const createOrder = catchAsync(async (req: Request, res: Response) => {
@@ -18,13 +20,23 @@ const createOrder = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Orders
 const getAllOrders = catchAsync(async (req: Request, res: Response) => {
-  const result = await OrderService.getAllOrders();
+  const filters = pick(req.query, [
+    "orderId",
+    "orderStatus",
+    "paymentStatus",
+    "paymentMethod",
+    "searchTerm",
+  ]);
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await OrderService.getAllOrders(filters, paginationOptions);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Orders fetched successfully",
-    data: result,
+    meta: result.meta,
+    data: result.data,
   });
 });
 
