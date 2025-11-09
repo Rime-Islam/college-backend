@@ -1,33 +1,27 @@
 import httpStatus from "http-status";
-import { IFilterOption, IOrder } from "./order.interface";
-import { OrderModel } from "./order.model";
-import ApiError from "../../../errors/ApiError";
 import { SortOrder } from "mongoose";
+import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { generateOrderId } from "./order.utils";
+import { IFilterOption, IOrder } from "./order.interface";
+import { OrderModel } from "./order.model";
 
 const createOrder = async (data: IOrder) => {
-  const orderId = generateOrderId();
-
-  const orderIdExists = await OrderModel.findOne({ orderId });
+  const orderIdExists = await OrderModel.findOne({ orderId: data.orderId });
   if (orderIdExists) {
-    throw new ApiError(httpStatus.CONFLICT, "Order ID already exists. Please try again.");
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "Order ID already exists. Please try again."
+    );
   }
 
-  const orderPayload = {
-    ...data,
-    orderId
-  };
-
-  const order = await OrderModel.create(orderPayload);
+  const order = await OrderModel.create(data);
   if (!order) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create order");
   }
 
   return order;
 };
-
 
 const getAllOrders = async (
   filters: IFilterOption,
