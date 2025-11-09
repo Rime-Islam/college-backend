@@ -1,14 +1,13 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 import { IOrder, orderProduct } from "./order.interface";
 
-export interface IOrderDocument extends Omit<IOrder, "_id">, Document {}
+export interface IOrderDocument extends Omit<IOrder, "_id">, Document { }
 
 const OrderProductSchema: Schema<orderProduct> = new Schema(
   {
     productName: { type: String, required: true },
     productPrice: { type: Number, required: true },
     unitName: { type: String, required: true },
-    quantity: { type: Number, required: true },
     productQuantity: { type: Number, required: true },
     discountPercentage: { type: Number },
     discountAmount: { type: Number },

@@ -5,14 +5,29 @@ import ApiError from "../../../errors/ApiError";
 import { SortOrder } from "mongoose";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
+import { generateOrderId } from "./order.utils";
 
 const createOrder = async (data: IOrder) => {
-  const order = await OrderModel.create(data);
+  const orderId = generateOrderId();
+
+  const orderIdExists = await OrderModel.findOne({ orderId });
+  if (orderIdExists) {
+    throw new ApiError(httpStatus.CONFLICT, "Order ID already exists. Please try again.");
+  }
+
+  const orderPayload = {
+    ...data,
+    orderId
+  };
+
+  const order = await OrderModel.create(orderPayload);
   if (!order) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create order");
   }
+
   return order;
 };
+
 
 const getAllOrders = async (
   filters: IFilterOption,
