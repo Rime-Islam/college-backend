@@ -62,6 +62,15 @@ const OrderSchema: Schema<IOrderDocument> = new Schema(
       type: Number,
       required: true,
     },
+    customerName: {
+      type: String,
+    },
+    customerPhone: {
+      type: String,
+    },
+    customerAddress: {
+      type: String,
+    },
   },
   { timestamps: true }
 );
