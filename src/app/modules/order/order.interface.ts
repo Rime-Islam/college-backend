@@ -1,29 +1,28 @@
 import { ObjectId } from "mongoose";
 
 export interface orderProduct {
-    productName: string;
-    productPrice: number;
-    unitName: string; // e.g., kg, liter, piece
-    quantity: number;
-    productQuantity: number;
-    discountPercentage?: number;
-    discountAmount?: number;
-    vatPercentage?: number;
-    totalPrice: number
+  productName: string;
+  productPrice: number;
+  unitName: string; // e.g., kg, liter, piece
+  productQuantity: number;
+  discountPercentage?: number;
+  discountAmount?: number;
+  vatPercentage?: number;
+  totalPrice: number
 }
 
 export interface IOrder {
-    _id?: ObjectId;
-    orderId: string;
-    orderProducts: orderProduct[];
-    orderStatus: 'pending' | 'completed' | 'canceled'; //by default "completed"
-    discountPercentage?: number;
-    discountAmount?: number;
-    vatPercentage?: number;
-    paymentStatus?: 'paid' | 'unpaid' | 'partial'; // by default "paid"
-    paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
-    subTotal: number;
-    grandTotal: number;
+  _id?: ObjectId;
+  orderId: string;
+  orderProducts: orderProduct[];
+  orderStatus: 'pending' | 'completed' | 'canceled'; //by default "completed"
+  discountPercentage?: number;
+  discountAmount?: number;
+  vatPercentage?: number;
+  paymentStatus?: 'paid' | 'unpaid' | 'partial'; // by default "paid"
+  paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
+  subTotal: number;
+  grandTotal: number;
 }
 
 export type IFilterOption = {
