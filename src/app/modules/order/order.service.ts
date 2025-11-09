@@ -29,7 +29,7 @@ const getAllOrders = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["orderId", "paymentMethod"];
+  const searchFields = ["orderId", "customerName", "customerPhone", "customerAddress"];
   const andCondition = [];
 
   // Search term condition

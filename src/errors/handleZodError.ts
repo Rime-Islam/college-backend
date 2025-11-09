@@ -2,11 +2,13 @@ import { ZodError, ZodIssue } from 'zod';
 import { IGenericErrorResponse } from '../interfaces/common';
 import { IGenericErrorMessage } from '../interfaces/error';
 
+
 const handleZodHandler = (error: ZodError): IGenericErrorResponse => {
   const errors: IGenericErrorMessage[] = error.issues.map((issue: ZodIssue) => {
+    const lastPath = issue.path[issue.path.length - 1];
     return {
-      path: issue?.path[issue.path.length - 1],
-      message: issue?.message,
+      path: String(lastPath),
+      message: issue.message,
     };
   });
   const statusCode = 400;
