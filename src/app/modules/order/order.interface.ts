@@ -23,6 +23,9 @@ export interface IOrder {
   paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
   subTotal: number;
   grandTotal: number;
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
 }
 
 export type IFilterOption = {
