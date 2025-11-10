@@ -83,7 +83,20 @@ const getSingleOrder = (id) => __awaiter(void 0, void 0, void 0, function* () {
     return order;
 });
 const updateOrder = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const updatedOrder = yield order_model_1.OrderModel.findByIdAndUpdate(id, payload, {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updateOperations = { $set: {} };
+    Object.keys(payload).forEach(key => {
+        if (payload[key] !== undefined) {
+            updateOperations.$set[key] = payload[key];
+        }
+    });
+    if (payload.discountType === "percentage" && payload.discountPercentage !== undefined) {
+        updateOperations.$unset = { discountAmount: "" };
+    }
+    else if (payload.discountType === "amount" && payload.discountAmount !== undefined) {
+        updateOperations.$unset = { discountPercentage: "" };
+    }
+    const updatedOrder = yield order_model_1.OrderModel.findByIdAndUpdate(id, updateOperations, {
         new: true,
         runValidators: true,
     });

@@ -31,3 +31,21 @@ export interface IOrder {
 export type IFilterOption = {
   searchTerm?: string;
 };
+
+export interface IOrderPayload {
+  _id?: ObjectId;
+  orderId: string;
+  orderProducts: orderProduct[];
+  orderStatus: 'pending' | 'completed' | 'canceled'; //by default "completed"
+  discountPercentage?: number;
+  discountAmount?: number;
+  vatPercentage?: number;
+  paymentStatus?: 'paid' | 'unpaid' | 'partial'; // by default "paid"
+  paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
+  subTotal: number;
+  grandTotal: number;
+  discountType?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+}

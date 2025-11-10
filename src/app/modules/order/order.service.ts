@@ -3,7 +3,7 @@ import { SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { IFilterOption, IOrder } from "./order.interface";
+import { IFilterOption, IOrder, IOrderPayload } from "./order.interface";
 import { OrderModel } from "./order.model";
 
 const createOrder = async (data: IOrder) => {
@@ -81,15 +81,36 @@ const getSingleOrder = async (id: string) => {
   return order;
 };
 
-const updateOrder = async (id: string, payload: Partial<IOrder>) => {
-  const updatedOrder = await OrderModel.findByIdAndUpdate(id, payload, {
-    new: true,
-    runValidators: true,
+const updateOrder = async (id: string, payload: IOrderPayload ) => {
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const updateOperations: any = { $set: {} };
+  
+  Object.keys(payload).forEach(key => {
+    if (payload[key as keyof IOrder] !== undefined) {
+      updateOperations.$set[key] = payload[key as keyof IOrder];
+    }
   });
+  
+  if (payload.discountType === "percentage" && payload.discountPercentage !== undefined) {
+    updateOperations.$unset = { discountAmount: "" };
+  } else if (payload.discountType === "amount" && payload.discountAmount !== undefined) {
+    updateOperations.$unset = { discountPercentage: "" };
+  }
+
+  const updatedOrder = await OrderModel.findByIdAndUpdate(
+    id,
+    updateOperations,
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
 
   if (!updatedOrder) {
     throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
   }
+  
   return updatedOrder;
 };
 
