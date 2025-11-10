@@ -9,7 +9,9 @@ const route_1 = __importDefault(require("./route"));
 const app = (0, express_1.default)();
 const corsOptions = {
     origin: [
+        'https://youngcast.classicecommerce.com',
         'http://localhost:5173',
+        'http://localhost:5174',
     ],
     credentials: true,
 };
