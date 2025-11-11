@@ -84,12 +84,18 @@ const OrderSchema = new mongoose_1.Schema({
     },
     customerName: {
         type: String,
+        required: true,
     },
     customerPhone: {
         type: String,
+        required: true,
     },
     customerAddress: {
         type: String,
+    },
+    dealerName: {
+        type: String,
+        required: true,
     },
 }, { timestamps: true });
 exports.OrderModel = mongoose_1.default.models.Order || mongoose_1.default.model("Order", OrderSchema);
