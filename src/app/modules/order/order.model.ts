@@ -64,12 +64,18 @@ const OrderSchema: Schema<IOrderDocument> = new Schema(
     },
     customerName: {
       type: String,
+      required: true,
     },
     customerPhone: {
       type: String,
+      required: true,
     },
     customerAddress: {
       type: String,
+    },
+    dealerName: {
+      type: String,
+      required: true,
     },
   },
   { timestamps: true }

@@ -23,9 +23,10 @@ export interface IOrder {
   paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
   subTotal: number;
   grandTotal: number;
-  customerName?: string;
-  customerPhone?: string;
+  customerName: string;
+  customerPhone: string;
   customerAddress?: string;
+  dealerName: string;
 }
 
 export type IFilterOption = {
@@ -45,7 +46,8 @@ export interface IOrderPayload {
   subTotal: number;
   grandTotal: number;
   discountType?: string;
-  customerName?: string;
-  customerPhone?: string;
+  customerName: string;
+  customerPhone: string;
   customerAddress?: string;
+  dealerName: string;
 }
