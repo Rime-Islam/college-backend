@@ -1,0 +1,137 @@
+import { SortOrder } from "mongoose";
+import ApiError from "../../../errors/ApiError";
+import { paginationHelper } from "../../../helpers/paginationHelper";
+import { IPaginationOptions } from "../../../interfaces/paginationType";
+import { IFilterOption } from "../order/order.interface";
+import { IBranch } from "./branch.interface";
+import { BranchModel } from "./branch.model";
+import httpStatus from "http-status";
+
+const createBranch = async (data: IBranch) => {
+  const existingBranch = await BranchModel.findOne({ phone: data.phone });
+  if (existingBranch) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "Branch with this phone number already exists"
+    );
+  }
+
+  const branch = await BranchModel.create(data);
+  if (!branch) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create branch");
+  }
+
+  return branch;
+};
+
+const getAllBranches = async (
+  filters: IFilterOption,
+  paginationOptions: IPaginationOptions
+) => {
+  const { searchTerm, ...filterData } = filters;
+
+  const searchFields = ["name", "phone"];
+  const andCondition = [];
+
+  // Search term condition
+  if (searchTerm) {
+    andCondition.push({
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  // Filter conditions
+  if (Object.keys(filterData).length) {
+    andCondition.push({
+      $and: Object.entries(filterData).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  }
+
+  const data = await BranchModel.find(whereCondition)
+    // .populate("manager", "name email phone")
+    // .populate("staff", "name email phone position")
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit);
+
+  const total = await BranchModel.countDocuments(whereCondition);
+
+  return {
+    meta: { page, limit, total },
+    data,
+  };
+};
+
+const getSingleBranch = async (id: string) => {
+  const branch = await BranchModel.findById(id)
+    // .populate("manager", "name email phone")
+    // .populate("staff", "name email phone position");
+
+  if (!branch) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Branch not found");
+  }
+  return branch;
+};
+
+const updateBranch = async (id: string, payload: Partial<IBranch>) => {
+  // If phone is being updated, check if it's already in use by another branch
+  if (payload.phone) {
+    const existingBranch = await BranchModel.findOne({
+      phone: payload.phone,
+      _id: { $ne: id },
+    });
+    if (existingBranch) {
+      throw new ApiError(
+        httpStatus.CONFLICT,
+        "Branch with this phone number already exists"
+      );
+    }
+  }
+
+  const updatedBranch = await BranchModel.findByIdAndUpdate(
+    id,
+    { $set: payload },
+    {
+      new: true,
+      runValidators: true,
+    }
+  )
+    // .populate("manager", "name email phone")
+    // .populate("staff", "name email phone position");
+
+  if (!updatedBranch) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Branch not found");
+  }
+
+  return updatedBranch;
+};
+
+const deleteBranch = async (id: string) => {
+  const deletedBranch = await BranchModel.findByIdAndDelete(id);
+  if (!deletedBranch) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Branch not found");
+  }
+  return deletedBranch;
+};
+
+export const BranchService = {
+  createBranch,
+  getAllBranches,
+  getSingleBranch,
+  updateBranch,
+  deleteBranch,
+};
