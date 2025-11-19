@@ -6,7 +6,7 @@ export interface IManufacture {
   quantity: number;
   unit: string;
   price: number;
-  branchId: Types.ObjectId;
+  branchId?: Types.ObjectId;
   notes?: string;
   createdAt?: Date;
 }
