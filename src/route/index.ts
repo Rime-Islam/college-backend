@@ -1,6 +1,7 @@
 import express from 'express';
 import { UserRoutes } from '../app/modules/user/user.route';
 import { OrderRoutes } from '../app/modules/order/order.route';
+import { SupplierRoutes } from '../app/modules/supplier/supplier.route';
 
 const router = express.Router();
 
@@ -12,6 +13,10 @@ const moduleRoutes = [
   {
     path: '/orders',
     route: OrderRoutes,
+  },
+  {
+    path: '/suppliers',
+    route: SupplierRoutes,
   },
 
 ];
