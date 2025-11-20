@@ -1,17 +1,9 @@
 import mongoose, { Schema } from "mongoose";
-import { IMaterial, ISupplier } from "./supplier.interface";
+import { ISupplier } from "./supplier.interface";
 
 export type ISupplierFilterOption = {
   searchTerm?: string;
 };
-
-const MaterialSchema = new Schema<IMaterial>({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-});
 
 const SupplierSchema = new Schema<ISupplier>(
   {
@@ -37,10 +29,12 @@ const SupplierSchema = new Schema<ISupplier>(
       default: 0,
     },
 
-    materials: {
-      type: [MaterialSchema],
-      default: [],
-    },
+    materials: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Material",
+      },
+    ],
 
     branchId: {
       type: Schema.Types.ObjectId,
