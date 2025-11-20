@@ -61,13 +61,13 @@ const updateSupplier = catchAsync(async (req: Request, res: Response) => {
 
 const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await SupplierService.deleteSupplier(id);
+  await SupplierService.deleteSupplier(id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Supplier deleted successfully",
-    data: result,
+    data: '',
   });
 });
 
