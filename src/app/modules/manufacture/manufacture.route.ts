@@ -1,12 +1,19 @@
-import express from "express";
-import { ManufactureController } from "./manufacture.controller";
+import express from 'express';
+import { MaterialsRoutes } from './material/material.route';
+import { PurchaseRoutes } from './purchase/purchase.route';
+const ManufactureRouter = express.Router();
+const manufacture = [
+  {
+    path: '/materials',
+    route: MaterialsRoutes,
+  },{
+    path: '/purchases',
+    route: PurchaseRoutes,
+  },
 
-const router = express.Router();
+];
+manufacture.forEach((route) => {
+  ManufactureRouter.use(route.path, route.route);
+});
 
-router.post("/", ManufactureController.createManufacture);
-router.get("/", ManufactureController.getAllManufactures);
-router.get("/:id", ManufactureController.getSingleManufacture);
-router.patch("/:id", ManufactureController.updateManufacture);
-router.delete("/:id", ManufactureController.deleteManufacture);
-
-export const ManufactureRoutes = router;
+export default ManufactureRouter;

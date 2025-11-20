@@ -1,0 +1,83 @@
+import catchAsync from "../../../../shared/catchAsync";
+import sendResponse from "../../../../shared/sendResponse";
+import httpStatus from "http-status";
+import { PurchaseService } from "./purchase.service";
+import { IPurchasePayload } from "./purchase.interface";
+import { Request, Response } from "express";
+import { paginationFields } from "../../../../constants/paginationConst";
+import pick from "../../../../shared/pick";
+
+const createPurchase = catchAsync(async (req: Request, res: Response) => {
+  const materialData: IPurchasePayload = req.body;
+  const result = await PurchaseService.createPurchase(materialData);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Purchase created successfully",
+    data: result,
+  });
+});
+
+// Get All Purchases
+const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, ["name", "unit", "searchTerm"]);
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await PurchaseService.getAllPurchases(
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Purchases fetched successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+// Get Single Purchase
+const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
+  const result = await PurchaseService.getSinglePurchase(req.params.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Purchase fetched successfully",
+    data: result,
+  });
+});
+
+// Update Purchase
+const updatePurchase = catchAsync(async (req: Request, res: Response) => {
+  const result = await PurchaseService.updatePurchase(req.params.id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Purchase updated successfully",
+    data: result,
+  });
+});
+
+// Delete Purchase
+const deletePurchase = catchAsync(async (req: Request, res: Response) => {
+  await PurchaseService.deletePurchase(req.params.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Purchase deleted successfully",
+    data: "",
+  });
+});
+
+export const PurchaseController = {
+  createPurchase,
+  getAllPurchases,
+  getSinglePurchase,
+  updatePurchase,
+  deletePurchase,
+};

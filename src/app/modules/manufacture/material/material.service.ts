@@ -1,0 +1,108 @@
+import { SortOrder } from "mongoose";
+import ApiError from "../../../../errors/ApiError";
+import { paginationHelper } from "../../../../helpers/paginationHelper";
+import { IPaginationOptions } from "../../../../interfaces/paginationType";
+import { IFilterOption } from "../../order/order.interface";
+import { IMaterial, IMaterialPayload } from "./material.interface";
+import { ManufactureMaterial } from "./material.model";
+import httpStatus from "http-status";
+
+const createMaterial = async (data: IMaterialPayload) => {
+  const Material = await ManufactureMaterial.create(data);
+  if (!Material) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Material");
+  }
+
+  return Material;
+};
+
+const getAllMaterials = async (
+  filters: IFilterOption,
+  paginationOptions: IPaginationOptions
+) => {
+  const { searchTerm, ...filterData } = filters;
+
+  const searchFields = ["name", "unit"];
+  const andCondition = [];
+ 
+  if (searchTerm) {
+    andCondition.push({
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  // Filter conditions
+  if (Object.keys(filterData).length) {
+    andCondition.push({
+      $and: Object.entries(filterData).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
+
+  const { page, limit, skip, sortBy, sortOrder } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  }
+
+  const data = await ManufactureMaterial.find(whereCondition)
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit);
+
+  const total = await ManufactureMaterial.countDocuments(whereCondition);
+
+  return {
+    meta: { page, limit, total },
+    data,
+  };
+};
+
+const getSingleMaterial = async (id: string) => {
+  const Material = await ManufactureMaterial.findById(id);
+
+  if (!Material) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
+  }
+  return Material;
+};
+
+const updateMaterial = async (id: string, payload: Partial<IMaterial>) => {
+  const updatedMaterial = await ManufactureMaterial.findByIdAndUpdate(
+    id,
+    { $set: payload },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  if (!updatedMaterial) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
+  }
+
+  return updatedMaterial;
+};
+
+const deleteMaterial = async (id: string) => {
+  const deletedMaterial = await ManufactureMaterial.findByIdAndDelete(id);
+  if (!deletedMaterial) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
+  }
+  return deletedMaterial;
+};
+
+export const MaterialService = {
+  createMaterial,
+  getAllMaterials,
+  getSingleMaterial,
+  updateMaterial,
+  deleteMaterial,
+};

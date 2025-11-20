@@ -28,14 +28,12 @@ const SupplierSchema = new Schema<ISupplier>(
       type: Number,
       default: 0,
     },
-
-    materials: [
+    soldMaterials: [
       {
         type: Schema.Types.ObjectId,
-        ref: "Material",
+        ref: "ManufacturePurchase",
       },
     ],
-
     branchId: {
       type: Schema.Types.ObjectId,
       ref: "Branch",
@@ -46,6 +44,13 @@ const SupplierSchema = new Schema<ISupplier>(
     timestamps: true,
   }
 );
+
+SupplierSchema.pre("validate", function (next) {
+  if (this.isNew) {
+    this.wallet = 0;
+  }
+  next();
+});
 
 export const SupplierModel =
   mongoose.models.Supplier ||

@@ -10,7 +10,9 @@ export interface ISupplier {
   phone: string;
   notes?: string;
   wallet?: number;
-  materials?: IMaterial[] | Types.ObjectId[];
+
+  soldMaterials?: IMaterial[] | Types.ObjectId[];
+
   branchId: Types.ObjectId;
 }
 export interface ISupplierPayload {
