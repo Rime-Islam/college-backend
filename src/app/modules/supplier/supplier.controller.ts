@@ -1,0 +1,80 @@
+import httpStatus from "http-status";
+import catchAsync from "../../../shared/catchAsync";
+import { Request, Response } from "express";
+import sendResponse from "../../../shared/sendResponse";
+import { SupplierService } from "./supplier.service";
+import { ISupplierPayload } from "./supplier.interface";
+import pick from "../../../shared/pick";
+import { paginationFields } from "../../../constants/paginationConst";
+import { filterField } from "./supplier.const";
+
+const createSupplier = catchAsync(async (req: Request, res: Response) => {
+  const supplierInfo: ISupplierPayload = req.body;
+  const result = await SupplierService.createSupplier(supplierInfo);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Supplier created successfully",
+    data: result,
+  });
+});
+
+const getSuppliers = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, filterField);
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await SupplierService.getSuppliers(filters, paginationOptions);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Suppliers retrieved successfully",
+    data: result,
+  });
+});
+
+const getSupplierById = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await SupplierService.getSupplierById(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Supplier retrieved successfully",
+    data: result,
+  });
+});
+
+const updateSupplier = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const updateData: ISupplierPayload = req.body;
+  const result = await SupplierService.updateSupplier(id, updateData);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Supplier updated successfully",
+    data: result,
+  });
+});
+
+const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await SupplierService.deleteSupplier(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Supplier deleted successfully",
+    data: result,
+  });
+});
+
+export const SupplierController = {
+  createSupplier,
+  getSuppliers,
+  getSupplierById,
+  updateSupplier,
+  deleteSupplier,
+};
