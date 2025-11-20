@@ -6,8 +6,9 @@ import { SupplierService } from "./supplier.service";
 import { ISupplierPayload } from "./supplier.interface";
 import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/paginationConst";
-import { filterField } from "./supplier.const";
+import { filterField, relationField } from "./supplier.const";
 
+// Create Supplier
 const createSupplier = catchAsync(async (req: Request, res: Response) => {
   const supplierInfo: ISupplierPayload = req.body;
   const result = await SupplierService.createSupplier(supplierInfo);
@@ -20,11 +21,13 @@ const createSupplier = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Get Suppliers with filtering and pagination
 const getSuppliers = catchAsync(async (req: Request, res: Response) => {
+  const relation = pick(req.query, relationField);
   const filters = pick(req.query, filterField);
   const paginationOptions = pick(req.query, paginationFields);
 
-  const result = await SupplierService.getSuppliers(filters, paginationOptions);
+  const result = await SupplierService.getSuppliers(filters, paginationOptions,Object.keys(relation));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -34,6 +37,7 @@ const getSuppliers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Get Supplier by ID
 const getSupplierById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await SupplierService.getSupplierById(id);
@@ -46,6 +50,7 @@ const getSupplierById = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Update Supplier
 const updateSupplier = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const updateData: ISupplierPayload = req.body;
@@ -59,6 +64,7 @@ const updateSupplier = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Delete Supplier
 const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   await SupplierService.deleteSupplier(id);
@@ -67,7 +73,7 @@ const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Supplier deleted successfully",
-    data: '',
+    data: "",
   });
 });
 

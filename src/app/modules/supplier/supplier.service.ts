@@ -6,14 +6,15 @@ import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { ISupplierPayload } from "./supplier.interface";
 import { ISupplierFilterOption, SupplierModel } from "./supplier.model";
 import httpStatus from "http-status";
-import { searchableFields } from "./supplier.const";
+import { relationField, searchableFields } from "./supplier.const";
 
 const getSuppliers = async (
   filters: ISupplierFilterOption,
-  paginationOptions: IPaginationOptions
+  paginationOptions: IPaginationOptions,
+  relationFields: typeof relationField
 ) => {
   const { searchTerm, ...filterData } = filters;
-
+  console.log("relationFields", relationFields);
   const andConditions = [];
   // Search condition
   if (searchTerm) {
@@ -43,7 +44,21 @@ const getSuppliers = async (
     sortConditions[sortBy] = sortOrder;
   }
 
-  const data = await SupplierModel.find(whereCondition)
+  const data = await SupplierModel.find(whereCondition, { wallet: 0 })
+    .populate("soldMaterials", {
+      _id: 1,
+      materialId: 1,
+      quantity: 1,
+      buyingPrice: 1,
+      expireDate: 1,
+      createdAt: 1,
+    })
+    .populate("branchId", {
+      _id: 1,
+      name: 1,
+      phone: 1,
+    })
+
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -57,7 +72,20 @@ const getSuppliers = async (
 };
 
 const getSupplierById = async (id: string) => {
-  const supplier = await SupplierModel.findById(id);
+  const supplier = await SupplierModel.findById(id)
+    .populate("soldMaterials", {
+      _id: 1,
+      materialId: 1,
+      quantity: 1,
+      buyingPrice: 1,
+      expireDate: 1,
+      createdAt: 1,
+    })
+    .populate("branchId", {
+      _id: 1,
+      name: 1,
+      phone: 1,
+    });
   if (!supplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
   }
@@ -65,13 +93,7 @@ const getSupplierById = async (id: string) => {
 };
 
 const updateSupplier = async (id: string, updateData: ISupplierPayload) => {
-  const updatedSupplier = await SupplierModel.findByIdAndUpdate(
-    id,
-    updateData,
-    {
-      new: true,
-    }
-  );
+  const updatedSupplier = await SupplierModel.findByIdAndUpdate(id, updateData);
   if (!updatedSupplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
   }

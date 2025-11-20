@@ -1,17 +1,9 @@
 import mongoose, { Schema } from "mongoose";
-import { IMaterial, ISupplier } from "./supplier.interface";
+import { ISupplier } from "./supplier.interface";
 
 export type ISupplierFilterOption = {
   searchTerm?: string;
 };
-
-const MaterialSchema = new Schema<IMaterial>({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-});
 
 const SupplierSchema = new Schema<ISupplier>(
   {
@@ -36,23 +28,29 @@ const SupplierSchema = new Schema<ISupplier>(
       type: Number,
       default: 0,
     },
-
-    materials: {
-      type: [MaterialSchema],
-      default: [],
-    },
-
+    soldMaterials: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "ManufacturePurchase",
+      },
+    ],
     branchId: {
-      
-      // type: Schema.Types.ObjectId,
-      // ref: "Branch",
-      // required: true,
+      type: Schema.Types.ObjectId,
+      ref: "Branch",
+      required: true,
     },
   },
   {
     timestamps: true,
   }
 );
+
+SupplierSchema.pre("validate", function (next) {
+  if (this.isNew) {
+    this.wallet = 0;
+  }
+  next();
+});
 
 export const SupplierModel =
   mongoose.models.Supplier ||

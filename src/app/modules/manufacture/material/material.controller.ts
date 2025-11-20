@@ -1,0 +1,81 @@
+import catchAsync from "../../../../shared/catchAsync";
+import sendResponse from "../../../../shared/sendResponse";
+import httpStatus from "http-status";
+import { Request, Response } from "express";
+import pick from "../../../../shared/pick";
+import { paginationFields } from "../../../../constants/paginationConst";
+import { MaterialService } from "./material.service";
+
+const createMaterial = catchAsync(async (req: Request, res: Response) => {
+  const result = await MaterialService.createMaterial(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Material created successfully",
+    data: result,
+  });
+});
+
+// Get All Materials
+const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, ["name", "unit", "searchTerm"]);
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await MaterialService.getAllMaterials(
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Materials fetched successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+// Get Single Material
+const getSingleMaterial = catchAsync(async (req: Request, res: Response) => {
+  const result = await MaterialService.getSingleMaterial(req.params.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Material fetched successfully",
+    data: result,
+  });
+});
+
+// Update Material
+const updateMaterial = catchAsync(async (req: Request, res: Response) => {
+  const result = await MaterialService.updateMaterial(req.params.id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Material updated successfully",
+    data: result,
+  });
+});
+
+// Delete Material
+const deleteMaterial = catchAsync(async (req: Request, res: Response) => {
+  await MaterialService.deleteMaterial(req.params.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Material deleted successfully",
+    data: "",
+  });
+});
+
+export const MaterialController = {
+  createMaterial,
+  getAllMaterials,
+  getSingleMaterial,
+  updateMaterial,
+  deleteMaterial,
+};
