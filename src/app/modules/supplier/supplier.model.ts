@@ -43,10 +43,9 @@ const SupplierSchema = new Schema<ISupplier>(
     },
 
     branchId: {
-      
-      // type: Schema.Types.ObjectId,
-      // ref: "Branch",
-      // required: true,
+      type: Schema.Types.ObjectId,
+      ref: "Branch",
+      required: true,
     },
   },
   {
