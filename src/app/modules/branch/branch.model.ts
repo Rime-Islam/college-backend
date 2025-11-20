@@ -3,10 +3,28 @@ import { IBranch } from "./branch.interface";
 
 const BranchSchema: Schema<IBranch> = new Schema(
   {
-    name: { type: String, required: true },
-    phone: { type: String, required: true },
-    manager: { type: Schema.Types.ObjectId, ref: "Manager" },
-    staff: [{ type: Schema.Types.ObjectId, ref: "Staff" }],
+    name: 
+    { 
+      type: String, 
+      required: true 
+    },
+    phone: 
+    { 
+      type: String, 
+      required: true 
+    },
+    manager: 
+    { 
+      type: Schema.Types.ObjectId, 
+      ref: "Manager" 
+    },
+    staff: 
+    [
+      { 
+        type: Schema.Types.ObjectId, 
+        ref: "Staff" 
+      }
+    ],
   },
   { timestamps: true }
 );

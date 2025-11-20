@@ -3,7 +3,7 @@ import { ObjectId } from "mongoose";
 export interface orderProduct {
   productName: string;
   productPrice: number;
-  unitName: string; // e.g., kg, liter, piece
+  unitName: string; 
   productQuantity: number;
   discountPercentage?: number;
   discountAmount?: number;
@@ -15,12 +15,12 @@ export interface IOrder {
   _id?: ObjectId;
   orderId: string;
   orderProducts: orderProduct[];
-  orderStatus: 'pending' | 'completed' | 'canceled'; //by default "completed"
+  orderStatus: 'pending' | 'completed' | 'canceled'; 
   discountPercentage?: number;
   discountAmount?: number;
   vatPercentage?: number;
-  paymentStatus?: 'paid' | 'unpaid' | 'partial'; // by default "paid"
-  paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other'; // by default "cash"
+  paymentStatus?: 'paid' | 'unpaid' | 'partial';
+  paymentMethod?: 'cash' | 'card' | 'mobile_banking' | 'other';
   subTotal: number;
   grandTotal: number;
   customerName: string;

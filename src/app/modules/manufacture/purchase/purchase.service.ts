@@ -129,7 +129,7 @@ const deletePurchase = async (id: string) => {
   if (!deletedPurchase) {
     throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
   }
-  return deletedPurchase;
+  return '';
 };
 
 export const PurchaseService = {
