@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
 export interface IManufacture {
-  supplierId: Types.ObjectId
+  supplierId?: Types.ObjectId
   name: string;
   quantity: number;
   unit: string;
