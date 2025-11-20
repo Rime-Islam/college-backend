@@ -96,7 +96,7 @@ const deleteMaterial = async (id: string) => {
   if (!deletedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
-  return deletedMaterial;
+  return '';
 };
 
 export const MaterialService = {

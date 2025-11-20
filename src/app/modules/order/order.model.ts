@@ -5,14 +5,35 @@ export interface IOrderDocument extends Omit<IOrder, "_id">, Document {}
 
 const OrderProductSchema: Schema<orderProduct> = new Schema(
   {
-    productName: { type: String, required: true },
-    productPrice: { type: Number, required: true },
-    unitName: { type: String, required: true },
-    productQuantity: { type: Number, required: true },
-    discountPercentage: { type: Number },
-    discountAmount: { type: Number },
-    vatPercentage: { type: Number },
-    totalPrice: { type: Number, required: true },
+    productName: {
+      type: String,
+      required: true,
+    },
+    productPrice: {
+      type: Number,
+      required: true,
+    },
+    unitName: {
+      type: String,
+      required: true,
+    },
+    productQuantity: {
+      type: Number,
+      required: true,
+    },
+    discountPercentage: {
+      type: Number,
+    },
+    discountAmount: {
+      type: Number,
+    },
+    vatPercentage: {
+      type: Number,
+    },
+    totalPrice: {
+      type: Number,
+      required: true,
+    },
   },
   { _id: false }
 );

@@ -4,6 +4,8 @@ import { OrderRoutes } from "../app/modules/order/order.route";
 import { SupplierRoutes } from "../app/modules/supplier/supplier.route";
 import { BranchRoutes } from "../app/modules/branch/branch.route"; 
 import Manufacturerouter from "../app/modules/manufacture/manufacture.route";
+import { ProductRoutes } from '../app/modules/product/product/product.route';
+import { SellingProductRoutes } from '../app/modules/product/sellingProduct/sellingProduct.route';
 
 const router = express.Router();
 
@@ -28,6 +30,15 @@ const moduleRoutes = [
     path: "/branches",
     route: BranchRoutes,
   },
+  {
+    path: '/product',
+    route: ProductRoutes,
+  },
+  {
+    path: '/selling-product',
+    route: SellingProductRoutes,
+  },
+
 ];
 
 moduleRoutes.forEach((route) => {

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-useless-catch */
 import {
   DeleteObjectCommand,
@@ -8,8 +8,8 @@ import {
 } from '@aws-sdk/client-s3';
 import multer from 'multer';
 import * as fs from 'fs';
-const path = require('path');
-const uuid = require('uuid');
+import path from 'path';
+import crypto from 'crypto'; // built-in for unique IDs
 
 // Set up AWS configuration
 const region = 'ap-south-1';
@@ -28,7 +28,7 @@ const SpaceName = 'cit-node';
 const storage = multer.diskStorage({
   destination: 'uploads/',
   filename: function (req, file, cb) {
-    const uniqueSuffix = uuid.v4();
+    const uniqueSuffix = crypto.randomUUID(); // unique ID without uuid package
     cb(null, uniqueSuffix + '-' + file.originalname);
   },
 });
@@ -37,7 +37,7 @@ const ImageUpload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
     const supportedImage =
-      /png|jpg|webp|jpeg|gif|PNG|JPG|WEBP|JPEG|GIF|pdf|PDF/; // Added gif and GIF
+      /png|jpg|webp|jpeg|gif|PNG|JPG|WEBP|JPEG|GIF|pdf|PDF/;
     const extension = path.extname(file.originalname);
     if (supportedImage.test(extension)) {
       cb(null, true);
@@ -50,7 +50,6 @@ const ImageUpload = multer({
   },
 });
 
-// Function to determine content type based on file extension
 const getContentType = (filename: string) => {
   const extension = path.extname(filename).toLowerCase();
   switch (extension) {
@@ -83,8 +82,6 @@ const getContentType = (filename: string) => {
   }
 };
 
-// Upload image to DigitalOcean Spaces
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const uploadToSpaces = async (file: any) => {
   const fileStream = fs.createReadStream(file.path);
   const contentType = getContentType(file.filename);
@@ -102,21 +99,16 @@ const uploadToSpaces = async (file: any) => {
     const httpStatusCode = data?.$metadata?.httpStatusCode;
     const { Key } = uploadParams;
     const Location = `https://cit-node.blr1.cdn.digitaloceanspaces.com/${Key}`;
-    const sendData = {
-      Location,
-      Key,
-    };
-    // Normalize the file path to ensure cross-platform compatibility
-    const normalizedPath = path.normalize(file.path);
-    fs.unlinkSync(normalizedPath);
-    if (httpStatusCode == 200) return sendData;
+    const sendData = { Location, Key };
+
+    fs.unlinkSync(path.normalize(file.path)); // remove local file
+    if (httpStatusCode === 200) return sendData;
     else return null;
   } catch (error) {
     throw error;
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const deleteFromSpaces = async (key: any) => {
   const deleteParams = {
     Bucket: SpaceName,
@@ -126,7 +118,7 @@ const deleteFromSpaces = async (key: any) => {
   try {
     const data = await s3.send(new DeleteObjectCommand(deleteParams));
     const httpStatusCode = data?.$metadata?.httpStatusCode;
-    if (httpStatusCode == 204) return true;
+    if (httpStatusCode === 204) return true;
     else return null;
   } catch (error) {
     throw error;
