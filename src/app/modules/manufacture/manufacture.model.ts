@@ -7,7 +7,6 @@ const ManufactureSchema: Schema<IManufacture> = new Schema(
     supplierId: {
       type: Schema.Types.ObjectId,
       ref: "Supplier",
-      required: true,
     },
     name: {
       type: String,
