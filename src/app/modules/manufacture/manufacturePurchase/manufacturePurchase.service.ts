@@ -4,8 +4,8 @@ import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
 import httpStatus from "http-status";
-import { ManufacturePurchase } from "./purchase.model";
-import { IPurchase, IPurchasePayload } from "./purchase.interface";
+import { ManufacturePurchase } from "./manufacturePurchase.model";
+import { IPurchase, IPurchasePayload } from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 
 const createPurchase = async (data: IPurchasePayload) => {
@@ -132,7 +132,7 @@ const deletePurchase = async (id: string) => {
   return '';
 };
 
-export const PurchaseService = {
+export const manufacturePurchaseService = {
   createPurchase,
   getAllPurchases,
   getSinglePurchase,

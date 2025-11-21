@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { IMaterial } from "../material/material.interface";
+import { IMaterial } from "../manufactureMaterial/manufactureMaterial.interface";
 import { ISupplier } from "../../supplier/supplier.interface";
 
 export interface IPurchase {

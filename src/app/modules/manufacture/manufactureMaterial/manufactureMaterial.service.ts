@@ -3,8 +3,8 @@ import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
-import { IMaterial, IMaterialPayload } from "./material.interface";
-import { ManufactureMaterial } from "./material.model";
+import { IMaterial, IMaterialPayload } from "./manufactureMaterial.interface";
+import { ManufactureMaterial } from "./manufactureMaterial.model";
 import httpStatus from "http-status";
 
 const createMaterial = async (data: IMaterialPayload) => {
@@ -99,7 +99,7 @@ const deleteMaterial = async (id: string) => {
   return '';
 };
 
-export const MaterialService = {
+export const manufactureMaterialService = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,

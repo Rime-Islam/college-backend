@@ -1,15 +1,15 @@
 import catchAsync from "../../../../shared/catchAsync";
 import sendResponse from "../../../../shared/sendResponse";
 import httpStatus from "http-status";
-import { PurchaseService } from "./purchase.service";
-import { IPurchasePayload } from "./purchase.interface";
+import { manufacturePurchaseService } from "./manufacturePurchase.service";
+import { IPurchasePayload } from "./manufacturePurchase.interface";
 import { Request, Response } from "express";
 import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
   const materialData: IPurchasePayload = req.body;
-  const result = await PurchaseService.createPurchase(materialData);
+  const result = await manufacturePurchaseService.createPurchase(materialData);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -24,7 +24,7 @@ const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, ["name", "unit", "searchTerm"]);
   const paginationOptions = pick(req.query, paginationFields);
 
-  const result = await PurchaseService.getAllPurchases(
+  const result = await manufacturePurchaseService.getAllPurchases(
     filters,
     paginationOptions
   );
@@ -40,7 +40,7 @@ const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
 
 // Get Single Purchase
 const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await PurchaseService.getSinglePurchase(req.params.id);
+  const result = await manufacturePurchaseService.getSinglePurchase(req.params.id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -52,7 +52,7 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Update Purchase
 const updatePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await PurchaseService.updatePurchase(req.params.id, req.body);
+  const result = await manufacturePurchaseService.updatePurchase(req.params.id, req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -64,7 +64,7 @@ const updatePurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Delete Purchase
 const deletePurchase = catchAsync(async (req: Request, res: Response) => {
-  await PurchaseService.deletePurchase(req.params.id);
+  await manufacturePurchaseService.deletePurchase(req.params.id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -74,7 +74,7 @@ const deletePurchase = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const PurchaseController = {
+export const manufacturePurchaseController = {
   createPurchase,
   getAllPurchases,
   getSinglePurchase,

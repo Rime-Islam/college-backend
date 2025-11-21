@@ -1,19 +1,18 @@
 import express from 'express';
-import { MaterialsRoutes } from './material/material.route';
-import { PurchaseRoutes } from './manufacturePurchase/purchase.route';
-const ManufactureRouter = express.Router();
+import { manufactureMaterialRoutes } from './manufactureMaterial/manufactureMaterial.route';
+import { manufacturePurchaseRoutes } from './manufacturePurchase/manufacturePurchase.route';
+export const ManufactureRouter = express.Router();
 const manufacture = [
   {
     path: '/materials',
-    route: MaterialsRoutes,
+    route: manufactureMaterialRoutes,
   },{
     path: '/purchases',
-    route: PurchaseRoutes,
+    route: manufacturePurchaseRoutes,
   },
 
 ];
 manufacture.forEach((route) => {
   ManufactureRouter.use(route.path, route.route);
 });
-
-export default ManufactureRouter;
+ 

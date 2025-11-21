@@ -1,5 +1,5 @@
 import mongoose, { Schema, Model } from "mongoose"; 
-import { IMaterial } from "./material.interface";
+import { IMaterial } from "./manufactureMaterial.interface";
 
 
 const MaterialSchema: Schema<IMaterial> = new Schema(

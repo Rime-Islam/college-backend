@@ -1,5 +1,5 @@
 import mongoose, { Schema, Model, Types } from "mongoose";
-import { IPurchase } from "./purchase.interface";
+import { IPurchase } from "./manufacturePurchase.interface";
  
 const PurchaseSchema: Schema<IPurchase> = new Schema(
   {
