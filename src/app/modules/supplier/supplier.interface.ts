@@ -1,6 +1,6 @@
 import { ObjectId, Types } from "mongoose";
 
-export interface IMaterial {
+export interface IManufactureMaterial {
   name: string;
 }
 
@@ -11,7 +11,7 @@ export interface ISupplier {
   notes?: string;
   wallet?: number;
 
-  soldMaterials?: IMaterial[] | Types.ObjectId[];
+  soldMaterials?: IManufactureMaterial[] | Types.ObjectId[];
 
   branchId: Types.ObjectId;
 }

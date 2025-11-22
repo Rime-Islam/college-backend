@@ -1,7 +1,7 @@
 import mongoose, { Schema, Model, Types } from "mongoose";
-import { IPurchase } from "./manufacturePurchase.interface";
+import { IManufacturePurchase } from "./manufacturePurchase.interface";
  
-const PurchaseSchema: Schema<IPurchase> = new Schema(
+const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
   {
     supplierId: {
       type: Types.ObjectId,
@@ -28,7 +28,7 @@ const PurchaseSchema: Schema<IPurchase> = new Schema(
   { timestamps: true }
 );
 
-PurchaseSchema.pre("save", async function (next) {
+ManufacturePurchaseSchema.pre("save", async function (next) {
   const supplierExists = await mongoose.models.Supplier.exists({ _id: this.supplierId });
   if (!supplierExists) {
     return next(new Error("Invalid supplierId"));
@@ -44,6 +44,6 @@ PurchaseSchema.pre("save", async function (next) {
 
 
 
-export const ManufacturePurchase: Model<IPurchase> =
+export const ManufacturePurchase: Model<IManufacturePurchase> =
   mongoose.models.ManufacturePurchase ||
-  mongoose.model<IPurchase>("ManufacturePurchase", PurchaseSchema);
+  mongoose.model<IManufacturePurchase>("ManufacturePurchase", ManufacturePurchaseSchema);

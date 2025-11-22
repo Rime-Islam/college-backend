@@ -1,8 +1,8 @@
 import mongoose, { Schema, Model } from "mongoose"; 
-import { IMaterial } from "./manufactureMaterial.interface";
+import { IManufactureMaterial } from "./manufactureMaterial.interface";
 
 
-const MaterialSchema: Schema<IMaterial> = new Schema(
+const ManufactureMaterialSchema: Schema<IManufactureMaterial> = new Schema(
   {
     name: {
       type: String,
@@ -17,6 +17,6 @@ const MaterialSchema: Schema<IMaterial> = new Schema(
   { timestamps: true }
 );
 
-export const ManufactureMaterial: Model<IMaterial> =
+export const ManufactureMaterial: Model<IManufactureMaterial> =
   mongoose.models.ManufactureMaterial ||
-  mongoose.model<IMaterial>("ManufactureMaterial", MaterialSchema);
+  mongoose.model<IManufactureMaterial>("ManufactureMaterial", ManufactureMaterialSchema);

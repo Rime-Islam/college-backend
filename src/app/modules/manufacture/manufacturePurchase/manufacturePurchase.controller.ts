@@ -2,13 +2,13 @@ import catchAsync from "../../../../shared/catchAsync";
 import sendResponse from "../../../../shared/sendResponse";
 import httpStatus from "http-status";
 import { manufacturePurchaseService } from "./manufacturePurchase.service";
-import { IPurchasePayload } from "./manufacturePurchase.interface";
+import { IManufacturePurchasePayload } from "./manufacturePurchase.interface";
 import { Request, Response } from "express";
 import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
-  const materialData: IPurchasePayload = req.body;
+  const materialData: IManufacturePurchasePayload = req.body;
   const result = await manufacturePurchaseService.createPurchase(materialData);
 
   sendResponse(res, {

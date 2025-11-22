@@ -3,11 +3,11 @@ import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
-import { IMaterial, IMaterialPayload } from "./manufactureMaterial.interface";
+import { IManufactureMaterial, IManufactureMaterialPayload } from "./manufactureMaterial.interface";
 import { ManufactureMaterial } from "./manufactureMaterial.model";
 import httpStatus from "http-status";
 
-const createMaterial = async (data: IMaterialPayload) => {
+const createMaterial = async (data: IManufactureMaterialPayload) => {
   const Material = await ManufactureMaterial.create(data);
   if (!Material) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Material");
@@ -74,7 +74,7 @@ const getSingleMaterial = async (id: string) => {
   return Material;
 };
 
-const updateMaterial = async (id: string, payload: Partial<IMaterial>) => {
+const updateMaterial = async (id: string, payload: Partial<IManufactureMaterial>) => {
   const updatedMaterial = await ManufactureMaterial.findByIdAndUpdate(
     id,
     { $set: payload },

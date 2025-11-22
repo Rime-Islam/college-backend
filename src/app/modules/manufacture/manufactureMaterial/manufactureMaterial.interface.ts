@@ -1,4 +1,4 @@
-export interface IMaterial {
+export interface IManufactureMaterial {
   _id?: string;
   name: string;
   unit: string;
@@ -6,7 +6,7 @@ export interface IMaterial {
   updatedAt?: Date;
 }
 
-export interface IMaterialPayload {
+export interface IManufactureMaterialPayload {
   name: string;
   unit: string;
 }

@@ -5,10 +5,10 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
 import httpStatus from "http-status";
 import { ManufacturePurchase } from "./manufacturePurchase.model";
-import { IPurchase, IPurchasePayload } from "./manufacturePurchase.interface";
+import { IManufacturePurchase, IManufacturePurchasePayload } from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 
-const createPurchase = async (data: IPurchasePayload) => {
+const createPurchase = async (data: IManufacturePurchasePayload) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -107,7 +107,7 @@ const getSinglePurchase = async (id: string) => {
   return Purchase;
 };
 
-const updatePurchase = async (id: string, payload: Partial<IPurchase>) => {
+const updatePurchase = async (id: string, payload: Partial<IManufacturePurchase>) => {
   const updatedPurchase = await ManufacturePurchase.findByIdAndUpdate(
     id,
     { $set: payload },

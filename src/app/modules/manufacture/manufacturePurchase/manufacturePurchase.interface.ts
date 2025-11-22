@@ -1,11 +1,11 @@
 import { Types } from "mongoose";
-import { IMaterial } from "../manufactureMaterial/manufactureMaterial.interface";
+import { IManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.interface";
 import { ISupplier } from "../../supplier/supplier.interface";
 
-export interface IPurchase {
+export interface IManufacturePurchase {
   _id?: string;
 
-  materialId: Types.ObjectId | IMaterial;
+  materialId: Types.ObjectId | IManufactureMaterial;
   supplierId: Types.ObjectId | ISupplier;
 
   buyingPrice: number;
@@ -16,7 +16,7 @@ export interface IPurchase {
   updatedAt?: Date;
 }
 
-export interface IPurchasePayload {
+export interface IManufacturePurchasePayload {
   materialId: Types.ObjectId;
   supplierId: Types.ObjectId;
 
