@@ -1,6 +1,6 @@
 import express from 'express';
 import { MaterialsRoutes } from './material/material.route';
-import { PurchaseRoutes } from './purchase/purchase.route';
+import { PurchaseRoutes } from './manufacturePurchase/purchase.route';
 const ManufactureRouter = express.Router();
 const manufacture = [
   {
