@@ -1,4 +1,4 @@
-import { SortOrder } from "mongoose";
+import mongoose, { SortOrder } from "mongoose";
 import httpStatus from "http-status";
 import { ISellingProduct } from "./sellingProduct.interface";
 import { SellingProductModel } from "./sellingProduct.model";
@@ -6,16 +6,64 @@ import ApiError from "../../../../errors/ApiError";
 import { IFilterOption } from "../../order/order.interface";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
+import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 
 
 const createSellingProduct = async (data: ISellingProduct) => {
-  const sellingProduct = await SellingProductModel.create(data);
+  const session = await mongoose.startSession();
 
-  if (!sellingProduct) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create selling product");
+  try {
+    session.startTransaction();
+
+    for (const item of data.manufacture) {
+      if (!item.manufacturePurchase || !item.manufactureQuantity) continue;
+
+      const purchase = await ManufacturePurchase.findById(
+        item.manufacturePurchase
+      ).session(session);
+
+      if (!purchase) {
+        throw new ApiError(
+          httpStatus.NOT_FOUND,
+          `Manufacture purchase not found: ${item.manufacturePurchase}`
+        );
+      }
+
+      if (purchase.quantity < item.manufactureQuantity) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          `Not enough quantity in purchase ${purchase._id}`
+        );
+      }
+
+      purchase.quantity -= item.manufactureQuantity;
+
+      await purchase.save({ session });
+    }
+
+    const createdSellingProduct = await SellingProductModel.create([data], {
+      session,
+    });
+
+
+    if (!createdSellingProduct || createdSellingProduct.length === 0) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Failed to create selling product"
+      );
+    }
+
+    // STEP 3: Commit the transaction
+    await session.commitTransaction();
+    session.endSession();
+
+    return createdSellingProduct[0];
+  } catch (error) {
+    // Rollback everything on error
+    await session.abortTransaction();
+    session.endSession();
+    throw error;
   }
-
-  return sellingProduct;
 };
 
 const getAllSellingProducts = async (
