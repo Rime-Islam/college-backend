@@ -53,13 +53,11 @@ const createSellingProduct = async (data: ISellingProduct) => {
       );
     }
 
-    // STEP 3: Commit the transaction
     await session.commitTransaction();
     session.endSession();
 
     return createdSellingProduct[0];
   } catch (error) {
-    // Rollback everything on error
     await session.abortTransaction();
     session.endSession();
     throw error;
