@@ -8,9 +8,18 @@ import {
   updateRoleService,
   deleteRoleService,
 } from "./role.services";
+import ApiError from "../../../../errors/ApiError";
 
+// CREATE ROLE
 export const createRole: RequestHandler = async (req, res, next) => {
   try {
+    // user must be authenticated
+    if (!req.user || !req.user.id) {
+      throw new ApiError(401, "Login required!");
+    }
+
+    req.body.rolePublisherId = req.user.id;
+
     const result = await createRoleService(req.body);
 
     sendResponse(res, {
@@ -24,46 +33,68 @@ export const createRole: RequestHandler = async (req, res, next) => {
   }
 };
 
+// GET ALL ROLES
 export const getRoles: RequestHandler = async (req, res, next) => {
   try {
     const result = await getRolesService();
+
     sendResponse(res, {
       success: true,
       message: "Roles fetched",
       data: result,
-      statusCode: httpStatus.FOUND,
+      statusCode: httpStatus.OK,
     });
   } catch (err) {
     next(err);
   }
 };
 
+// UPDATE ROLE
 export const updateRole: RequestHandler = async (req, res, next) => {
   try {
+    if (!req.user || !req.user.id) {
+      throw new ApiError(401, "Login required!");
+    }
+
     const { _id, ...rest } = req.body;
+
+    if (!_id) {
+      throw new ApiError(400, "Role ID (_id) is required!");
+    }
+
+    delete rest.rolePublisherId;
+
+    rest.roleUpdatedBy = req.user.id;
+
     const result = await updateRoleService(_id, rest);
 
     sendResponse(res, {
       success: true,
       message: "Role updated",
       data: result,
-      statusCode: 0,
+      statusCode: httpStatus.OK,
     });
   } catch (err) {
     next(err);
   }
 };
 
+// DELETE ROLE
 export const deleteRole: RequestHandler = async (req, res, next) => {
   try {
     const { _id } = req.body;
+
+    if (!_id) {
+      throw new ApiError(400, "Role ID (_id) is required!");
+    }
+
     const result = await deleteRoleService(_id);
 
     sendResponse(res, {
       success: true,
       message: "Role deleted",
       data: result,
-      statusCode: 0,
+      statusCode: httpStatus.OK,
     });
   } catch (err) {
     next(err);

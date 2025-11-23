@@ -6,7 +6,6 @@ export const createRoleService = async (data: IRoleInterface) => {
 };
 
 export const getRolesService = async () => {
- 
   return await RoleModel.find().sort({ _id: -1 }).select("-__v");
 };
 

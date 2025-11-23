@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import ApiError from "../errors/ApiError";
 import { jwtHelpers } from "./jwtHelpers";

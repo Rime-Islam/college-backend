@@ -4,6 +4,7 @@ import { Request, Response } from "express";
 import sendResponse from "../../../../shared/sendResponse";
 import { UserService } from "./user.service";
 import ApiError from "../../../../errors/ApiError";
+import config from "../../../../config";
 
 const createUser = catchAsync(async (req: Request, res: Response) => {
   const userData = req.body;
@@ -38,7 +39,7 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   if (!oldPassword || !newPassword) {
     throw new ApiError(400, "Old password and new password are required!");
   }
- 
+
   if (!req.user) {
     throw new ApiError(401, "User unauthorized!");
   }
@@ -62,7 +63,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 
   const result = await UserService.loginUser(userPhone, userPassword);
 
-  res.cookie("auth_token", result.token, {
+  res.cookie(config.token_cookie_key, result.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -86,10 +87,26 @@ const getUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const logoutUser = catchAsync(async (req: Request, res: Response) => {
+  res.clearCookie(config.token_cookie_key, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Logout successful",
+    data: null,
+  });
+});
+
 export const UserController = {
   createUser,
   loginUser,
   getUser,
   updateUser,
   changePassword,
+  logoutUser,
 };

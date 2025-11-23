@@ -12,6 +12,7 @@ const roleSchema = new Schema<IRoleInterface>(
     rolePublisherId: {
       type: Schema.Types.ObjectId,
       ref: "users",
+      required: true,
     },
 
     roleUpdatedBy: {
@@ -19,14 +20,10 @@ const roleSchema = new Schema<IRoleInterface>(
       ref: "users",
     },
 
-    /** -----------------------
-     *   DASHBOARD
-     * ----------------------- */
+    //   DASHBOARD
     dashboardShow: { type: Boolean, default: false },
 
-    /** -----------------------
-     *   USER / ADMIN
-     * ----------------------- */
+    //   USER / ADMIN
     userCreate: { type: Boolean, default: false },
     userUpdate: { type: Boolean, default: false },
     userDelete: { type: Boolean, default: false },
@@ -37,23 +34,21 @@ const roleSchema = new Schema<IRoleInterface>(
     adminDelete: { type: Boolean, default: false },
     adminShow: { type: Boolean, default: false },
 
-
-     //  ROLE PERMISSIONS
+    //  ROLE PERMISSIONS
     roleCreate: { type: Boolean, default: false },
     roleUpdate: { type: Boolean, default: false },
     roleDelete: { type: Boolean, default: false },
     roleShow: { type: Boolean, default: false },
 
-     //   ORDER MODULE
+    //   ORDER MODULE
     orderCreate: { type: Boolean, default: false },
     orderUpdate: { type: Boolean, default: false },
     orderDelete: { type: Boolean, default: false },
     orderShow: { type: Boolean, default: false },
     orderList: { type: Boolean, default: false },
 
-   
-     //   SUPPLIER
-     
+    //   SUPPLIER
+
     supplierCreate: { type: Boolean, default: false },
     supplierUpdate: { type: Boolean, default: false },
     supplierDelete: { type: Boolean, default: false },
