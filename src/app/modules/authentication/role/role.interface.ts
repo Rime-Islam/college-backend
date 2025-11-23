@@ -32,28 +32,29 @@ export interface IRoleInterface {
   orderUpdate?: boolean;
   orderDelete?: boolean;
   orderShow?: boolean;
-  orderList?: boolean;
 
   /** SUPPLIERS */
   supplierCreate?: boolean;
   supplierUpdate?: boolean;
   supplierDelete?: boolean;
   supplierShow?: boolean;
-  supplierList?: boolean;
 
   /** MANUFACTURE → MATERIAL */
   materialCreate?: boolean;
   materialUpdate?: boolean;
   materialDelete?: boolean;
   materialShow?: boolean;
-  materialList?: boolean;
 
   /** MANUFACTURE → PURCHASE */
   purchaseCreate?: boolean;
   purchaseUpdate?: boolean;
   purchaseDelete?: boolean;
   purchaseShow?: boolean;
-  purchaseList?: boolean;
+  /** MANUFACTURE → PURCHASE */
+  walletCreate?: boolean;
+  walletShow?: boolean;
+  walletUpdate?: boolean;
+  walletDelete?: boolean;
 
   /** SITE SETTINGS */
   siteSettingUpdate?: boolean;

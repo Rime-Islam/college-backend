@@ -1,0 +1,44 @@
+import express from "express";
+import { BankBalanceController } from "./bankBalance.controller";
+// import { verifyToken } from "../../../helpers/verify.token";
+
+const router = express.Router();
+
+// Create bank account
+router.post(
+  "/",
+  // verifyToken("walletCreate"),
+  BankBalanceController.createBankBalance
+);
+
+
+// Get all bank accounts
+router.get(
+  "/",
+  // verifyToken("walletShow"),
+  BankBalanceController.getAllBankBalances
+);
+
+// Update ONLY the balance
+router.patch(
+  "/balance",
+ 
+  // verifyToken("walletUpdate"),
+  BankBalanceController.changeBankBalance
+);
+
+// Get single bank account
+router.get(
+  "/:id",
+  // verifyToken("walletShow"),
+  BankBalanceController.getSingleBankBalance
+);
+
+// Update bank account INFO (NOT balance)
+router.patch(
+  "/:id",
+  // verifyToken("walletUpdate"),
+  BankBalanceController.updateBankBalance
+);
+
+export const BankBalanceRoute = router;

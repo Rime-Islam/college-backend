@@ -1,0 +1,81 @@
+import httpStatus from "http-status";
+import ApiError from "../../../../errors/ApiError";
+import { ICashBalance } from "./cashBalance.interface";
+import { CashBalanceModel } from "./cashBalance.model";
+
+// Get Cash Balance (single document)
+const getCashBalance = async () => {
+  const cashBalance = await CashBalanceModel.findOne();
+
+  if (!cashBalance) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+  }
+
+  return cashBalance;
+};
+
+// Create Cash Balance (cannot include balance)
+const createCashBalance = async (data: ICashBalance) => {
+  const existing = await CashBalanceModel.findOne();
+
+  if (existing) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Cash balance already exists! Use /balance instead."
+    );
+  }
+
+  // Prevent setting balance inside create
+  if (data.cashBalance !== undefined) {
+    delete (data as any).cashBalance;
+  }
+
+  const created = await CashBalanceModel.create({
+    cashBalance: 0, // always starts at zero
+  });
+
+  return created;
+};
+
+// Update fields EXCEPT balance
+// const updateCashBalance = async (payload: Partial<ICashBalance>) => {
+//   const existing = await CashBalanceModel.findOne();
+
+//   if (!existing) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+//   }
+
+//   //  DO NOT update balance here
+//   if (payload.cashBalance !== undefined) {
+//     delete payload.cashBalance;
+//   }
+
+//   const updated = await CashBalanceModel.findByIdAndUpdate(
+//     existing._id,
+//     { $set: payload },
+//     { new: true, runValidators: true }
+//   );
+
+//   return updated;
+// };
+
+// Change balance (only allowed route)
+const changeBalance = async (balance: number) => {
+  const existing = await CashBalanceModel.findOne();
+
+  if (!existing) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+  }
+
+  existing.cashBalance = balance;
+  await existing.save();
+
+  return existing;
+};
+
+export const CashBalanceService = {
+  getCashBalance,
+  createCashBalance,
+  // updateCashBalance,
+  changeBalance,
+};

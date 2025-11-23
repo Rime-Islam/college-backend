@@ -1,0 +1,96 @@
+import { Request, Response } from "express";
+import httpStatus from "http-status";
+import catchAsync from "../../../../shared/catchAsync";
+import sendResponse from "../../../../shared/sendResponse";
+import { BankBalanceService } from "./bankBalance.service";
+import pick from "../../../../shared/pick";
+import { paginationFields } from "../../../../constants/paginationConst";
+import mongoose from "mongoose";
+import ApiError from "../../../../errors/ApiError";
+
+// Create a new bank account
+const createBankBalance = catchAsync(async (req: Request, res: Response) => {
+  const result = await BankBalanceService.createBankBalance(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Bank account created successfully",
+    data: result,
+  });
+});
+
+// Get all bank accounts
+const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, ["accountName", "bankName", "searchTerm"]);
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await BankBalanceService.getAllBankBalances(
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Bank accounts fetched successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+// Get single account
+const getSingleBankBalance = catchAsync(async (req: Request, res: Response) => {
+  const result = await BankBalanceService.getSingleBankBalance(req.params.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Bank account fetched successfully",
+    data: result,
+  });
+});
+
+// Update account info (NOT balance)
+const updateBankBalance = catchAsync(async (req: Request, res: Response) => {
+  const result = await BankBalanceService.updateBankBalance(
+    req.params.id,
+    req.body
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Bank account updated successfully",
+    data: result,
+  });
+});
+
+// Change ONLY the balance
+const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
+  const { id, newBalance } = req.body;
+
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, "Bank account ID is required!");
+  }
+  if (typeof newBalance !== "number") {
+    throw new Error("newBalance must be a number");
+  }
+
+  const result = await BankBalanceService.updateBalance(id, newBalance);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Bank balance updated successfully",
+    data: result,
+  });
+});
+
+export const BankBalanceController = {
+  createBankBalance,
+  getAllBankBalances,
+  getSingleBankBalance,
+  updateBankBalance,
+  changeBankBalance,
+};

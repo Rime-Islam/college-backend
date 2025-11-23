@@ -7,6 +7,7 @@ import { ManufactureRouter } from "../app/modules/manufacture/manufacture.route"
 import { ProductRoutes } from "../app/modules/product/product/product.route";
 import { SellingProductRoutes } from "../app/modules/product/sellingProduct/sellingProduct.route";
 import { AuthenticationRouter } from "../app/modules/authentication/auth.route";
+import { WalletRouter } from "../app/modules/wallet/wallet.route";
 
 const router = express.Router();
 
@@ -42,6 +43,10 @@ const moduleRoutes = [
   {
     path: "/auth",
     route: AuthenticationRouter,
+  },
+  {
+    path: "/wallet",
+    route: WalletRouter,
   },
 ];
 
