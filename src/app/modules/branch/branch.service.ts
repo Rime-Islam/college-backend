@@ -64,7 +64,10 @@ const getAllBranches = async (
   const data = await BranchModel.find(whereCondition)
     // .populate("manager", "name email phone")
     // .populate("staff", "name email phone position")
-    .sort(sortConditions)
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
     .skip(skip)
     .limit(limit);
 
@@ -77,9 +80,9 @@ const getAllBranches = async (
 };
 
 const getSingleBranch = async (id: string) => {
-  const branch = await BranchModel.findById(id)
-    // .populate("manager", "name email phone")
-    // .populate("staff", "name email phone position");
+  const branch = await BranchModel.findById(id);
+  // .populate("manager", "name email phone")
+  // .populate("staff", "name email phone position");
 
   if (!branch) {
     throw new ApiError(httpStatus.NOT_FOUND, "Branch not found");
@@ -109,9 +112,9 @@ const updateBranch = async (id: string, payload: Partial<IBranch>) => {
       new: true,
       runValidators: true,
     }
-  )
-    // .populate("manager", "name email phone")
-    // .populate("staff", "name email phone position");
+  );
+  // .populate("manager", "name email phone")
+  // .populate("staff", "name email phone position");
 
   if (!updatedBranch) {
     throw new ApiError(httpStatus.NOT_FOUND, "Branch not found");

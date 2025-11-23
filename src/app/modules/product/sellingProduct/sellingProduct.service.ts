@@ -8,7 +8,6 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 
-
 const createSellingProduct = async (data: ISellingProduct) => {
   const session = await mongoose.startSession();
 
@@ -45,7 +44,6 @@ const createSellingProduct = async (data: ISellingProduct) => {
       session,
     });
 
-
     if (!createdSellingProduct || createdSellingProduct.length === 0) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -70,7 +68,7 @@ const getAllSellingProducts = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["sellingPrice", "quantity"]; 
+  const searchFields = ["sellingPrice", "quantity"];
   const andCondition = [];
 
   if (searchTerm) {
@@ -102,7 +100,10 @@ const getAllSellingProducts = async (
   const data = await SellingProductModel.find(whereCondition)
     .populate("productId")
     .populate("manufacturePurchase")
-    .sort(sortConditions)
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
     .skip(skip)
     .limit(limit);
 

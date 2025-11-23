@@ -29,7 +29,12 @@ const getAllOrders = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["orderId", "customerName", "customerPhone", "customerAddress"];
+  const searchFields = [
+    "orderId",
+    "customerName",
+    "customerPhone",
+    "customerAddress",
+  ];
   const andCondition = [];
 
   // Search term condition
@@ -61,7 +66,10 @@ const getAllOrders = async (
   }
 
   const data = await OrderModel.find(whereCondition)
-    .sort(sortConditions)
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
     .skip(skip)
     .limit(limit);
 
@@ -81,20 +89,25 @@ const getSingleOrder = async (id: string) => {
   return order;
 };
 
-const updateOrder = async (id: string, payload: IOrderPayload ) => {
-
+const updateOrder = async (id: string, payload: IOrderPayload) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const updateOperations: any = { $set: {} };
-  
-  Object.keys(payload).forEach(key => {
+
+  Object.keys(payload).forEach((key) => {
     if (payload[key as keyof IOrder] !== undefined) {
       updateOperations.$set[key] = payload[key as keyof IOrder];
     }
   });
-  
-  if (payload.discountType === "percentage" && payload.discountPercentage !== undefined) {
+
+  if (
+    payload.discountType === "percentage" &&
+    payload.discountPercentage !== undefined
+  ) {
     updateOperations.$unset = { discountAmount: "" };
-  } else if (payload.discountType === "amount" && payload.discountAmount !== undefined) {
+  } else if (
+    payload.discountType === "amount" &&
+    payload.discountAmount !== undefined
+  ) {
     updateOperations.$unset = { discountPercentage: "" };
   }
 
@@ -110,7 +123,7 @@ const updateOrder = async (id: string, payload: IOrderPayload ) => {
   if (!updatedOrder) {
     throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
   }
-  
+
   return updatedOrder;
 };
 
