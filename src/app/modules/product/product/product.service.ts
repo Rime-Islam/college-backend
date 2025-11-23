@@ -71,7 +71,10 @@ const getAllProducts = async (
   }
 
   const data = await Product.find(whereCondition)
-    .sort(sortConditions)
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
     .skip(skip)
     .limit(limit);
 
