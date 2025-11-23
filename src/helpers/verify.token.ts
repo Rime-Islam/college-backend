@@ -1,0 +1,61 @@
+import { Request, Response, NextFunction, RequestHandler } from "express";
+import ApiError from "../errors/ApiError";
+import { jwtHelpers } from "./jwtHelpers";
+import { UserModel } from "../app/modules/authentication/user/user.model";
+
+export const verifyToken = (permission: string | "self"): RequestHandler => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = req.cookies.auth_token;
+      if (!token) throw new ApiError(401, "Login required!");
+
+      if (!permission) throw new ApiError(400, "Permission required!");
+
+      // decode token → { id }
+      const decoded = await jwtHelpers.decodeToken(token);
+      const userId = decoded?.id;
+
+      if (!userId) throw new ApiError(401, "Invalid token!");
+
+      // if permission self assign on getUser or get my profile route, no need to check permission
+      if (permission === "self") {
+        const user = await UserModel.findById(userId).select([
+          "-userPassword",
+          "-userRole",
+          "-__v",
+        ]);
+
+        if (!user) throw new ApiError(401, "User unauthorized!");
+
+        req.user = user;
+        return next();
+      }
+
+      // ROLE CHECK
+      const user = await UserModel.findById(userId)
+        .populate("userRole")
+        .select("-userPassword");
+
+      if (!user) throw new ApiError(401, "User not found!");
+
+      const roleDoc = user.userRole;
+      const roleData =
+        typeof (roleDoc as any)?.toObject === "function"
+          ? (roleDoc as any).toObject()
+          : roleDoc;
+
+      if (!roleData) {
+        throw new ApiError(401, "User unauthorized!");
+      }
+
+      if (!roleData?.[permission]) {
+        throw new ApiError(403, "Permission denied!");
+      }
+
+      req.user = decoded;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};

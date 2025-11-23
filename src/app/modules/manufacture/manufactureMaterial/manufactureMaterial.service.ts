@@ -3,7 +3,10 @@ import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
-import { IManufactureMaterial, IManufactureMaterialPayload } from "./manufactureMaterial.interface";
+import {
+  IManufactureMaterial,
+  IManufactureMaterialPayload,
+} from "./manufactureMaterial.interface";
 import { ManufactureMaterial } from "./manufactureMaterial.model";
 import httpStatus from "http-status";
 
@@ -24,7 +27,7 @@ const getAllMaterials = async (
 
   const searchFields = ["name", "unit"];
   const andCondition = [];
- 
+
   if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
@@ -74,7 +77,10 @@ const getSingleMaterial = async (id: string) => {
   return Material;
 };
 
-const updateMaterial = async (id: string, payload: Partial<IManufactureMaterial>) => {
+const updateMaterial = async (
+  id: string,
+  payload: Partial<IManufactureMaterial>
+) => {
   const updatedMaterial = await ManufactureMaterial.findByIdAndUpdate(
     id,
     { $set: payload },
@@ -96,7 +102,7 @@ const deleteMaterial = async (id: string) => {
   if (!deletedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
-  return '';
+  return "";
 };
 
 export const manufactureMaterialService = {

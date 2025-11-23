@@ -1,0 +1,95 @@
+import httpStatus from "http-status";
+import catchAsync from "../../../../shared/catchAsync";
+import { Request, Response } from "express";
+import sendResponse from "../../../../shared/sendResponse";
+import { UserService } from "./user.service";
+import ApiError from "../../../../errors/ApiError";
+
+const createUser = catchAsync(async (req: Request, res: Response) => {
+  const userData = req.body;
+  const result = await UserService.createUser(userData);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "User created successfully",
+    data: result,
+  });
+});
+
+const updateUser = catchAsync(async (req: Request, res: Response) => {
+  const userData = req.body;
+
+  if (!req.user) {
+    throw new ApiError(401, "User unauthorized!");
+  }
+  const result = await UserService.updateUser(req.user, userData);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User Update successfully",
+    data: result,
+  });
+});
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+  const { oldPassword, newPassword } = req.body;
+
+  // check required fields
+  if (!oldPassword || !newPassword) {
+    throw new ApiError(400, "Old password and new password are required!");
+  }
+ 
+  if (!req.user) {
+    throw new ApiError(401, "User unauthorized!");
+  }
+
+  // call service with correct payload
+  const result = await UserService.changePassword(req.user, {
+    oldPassword,
+    newPassword,
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Password changed successfully",
+    data: result,
+  });
+});
+
+const loginUser = catchAsync(async (req: Request, res: Response) => {
+  const { userPhone, userPassword } = req.body;
+
+  const result = await UserService.loginUser(userPhone, userPassword);
+
+  res.cookie("auth_token", result.token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Login successful",
+    data: result,
+  });
+});
+
+const getUser = catchAsync(async (req: Request, res: Response) => {
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Fetch successful",
+    data: req.user,
+  });
+});
+
+export const UserController = {
+  createUser,
+  loginUser,
+  getUser,
+  updateUser,
+  changePassword,
+};

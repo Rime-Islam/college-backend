@@ -1,11 +1,12 @@
 import express from "express";
-import { UserRoutes } from "../app/modules/user/user.route";
+import { UserRoutes } from "../app/modules/authentication/user/user.route";
 import { OrderRoutes } from "../app/modules/order/order.route";
 import { SupplierRoutes } from "../app/modules/supplier/supplier.route";
-import { BranchRoutes } from "../app/modules/branch/branch.route"; 
-import {ManufactureRouter} from "../app/modules/manufacture/manufacture.route";
-import { ProductRoutes } from '../app/modules/product/product/product.route';
-import { SellingProductRoutes } from '../app/modules/product/sellingProduct/sellingProduct.route';
+import { BranchRoutes } from "../app/modules/branch/branch.route";
+import { ManufactureRouter } from "../app/modules/manufacture/manufacture.route";
+import { ProductRoutes } from "../app/modules/product/product/product.route";
+import { SellingProductRoutes } from "../app/modules/product/sellingProduct/sellingProduct.route";
+import { AuthenticationRouter } from "../app/modules/authentication/auth.route";
 
 const router = express.Router();
 
@@ -31,14 +32,17 @@ const moduleRoutes = [
     route: BranchRoutes,
   },
   {
-    path: '/product',
+    path: "/product",
     route: ProductRoutes,
   },
   {
-    path: '/selling-product',
+    path: "/selling-product",
     route: SellingProductRoutes,
   },
-
+  {
+    path: "/auth",
+    route: AuthenticationRouter,
+  },
 ];
 
 moduleRoutes.forEach((route) => {

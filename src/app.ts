@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { Application, NextFunction, Request, Response } from 'express';
 import router from './route';
 
+import cookieParser from "cookie-parser";
 
 const app: Application = express();
 
@@ -15,6 +16,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+app.use(cookieParser());
 
 //parser
 app.use(express.json());
