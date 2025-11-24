@@ -15,27 +15,27 @@ const createSellingProduct = async (data: ISellingProduct) => {
     session.startTransaction();
 
     for (const item of data.manufacture) {
-      if (!item.manufacturePurchase || !item.manufactureQuantity) continue;
+      if (!item.manufacture_purchase || !item.manufacture_quantity) continue;
 
       const purchase = await ManufacturePurchase.findById(
-        item.manufacturePurchase
+        item.manufacture_purchase
       ).session(session);
 
       if (!purchase) {
         throw new ApiError(
           httpStatus.NOT_FOUND,
-          `Manufacture purchase not found: ${item.manufacturePurchase}`
+          `Manufacture purchase not found: ${item.manufacture_purchase}`
         );
       }
 
-      if (purchase.quantity < item.manufactureQuantity) {
+      if (purchase.quantity < item.manufacture_quantity) {
         throw new ApiError(
           httpStatus.BAD_REQUEST,
           `Not enough quantity in purchase ${purchase._id}`
         );
       }
 
-      purchase.quantity -= item.manufactureQuantity;
+      purchase.quantity -= item.manufacture_quantity;
 
       await purchase.save({ session });
     }
@@ -66,15 +66,15 @@ const getAllSellingProducts = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
 
-  const searchFields = ["sellingPrice", "quantity"];
+  const searchFields = ["selling_price", "quantity"];
   const andCondition = [];
 
-  if (searchTerm) {
+  if (search_term) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -89,17 +89,17 @@ const getAllSellingProducts = async (
 
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: { [key: string]: SortOrder } = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
   const data = await SellingProductModel.find(whereCondition)
-    .populate("productId")
-    .populate("manufacturePurchase")
+    .populate("product_id")
+    .populate("manufacture_purchase")
     .sort({
       ...sortConditions,
       createdAt: -1,
@@ -117,8 +117,8 @@ const getAllSellingProducts = async (
 
 const getSingleSellingProduct = async (id: string) => {
   const sellingProduct = await SellingProductModel.findById(id)
-    .populate("productId")
-    .populate("manufacturePurchase");
+    .populate("product_id")
+    .populate("manufacture_purchase");
 
   if (!sellingProduct) {
     throw new ApiError(httpStatus.NOT_FOUND, "Selling product not found");
@@ -136,8 +136,8 @@ const updateSellingProduct = async (
     { $set: payload },
     { new: true, runValidators: true }
   )
-    .populate("productId")
-    .populate("manufacturePurchase");
+    .populate("product_id")
+    .populate("manufacture_purchase");
 
   if (!updatedSellingProduct) {
     throw new ApiError(httpStatus.NOT_FOUND, "Selling product not found");

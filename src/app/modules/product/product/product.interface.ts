@@ -1,10 +1,25 @@
+import { Types } from "mongoose";
+
 export interface IImage {
   location: string | undefined;
   key: string | undefined;
 }
 
+export interface IManufacture {
+  manufacture_cost: number;
+  manufacture_purchase?: Types.ObjectId | null;
+  manufacture_quantity?: number;
+}
 export interface IProduct {
-  name: string;
-  image: IImage;
-  unitName: string; 
+  product_name: string;
+  product_image: IImage;
+  unit_name: string;
+  selling_price: number;
+  quantity: number;
+  discount_percentage?: number;
+  discount_amount?: number;
+  manufacture: {
+    total_manufacture_cost: number;
+    manufacture_products: IManufacture[];
+  };
 }

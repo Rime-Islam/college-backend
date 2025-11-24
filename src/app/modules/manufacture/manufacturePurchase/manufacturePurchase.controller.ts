@@ -21,7 +21,7 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Purchases
 const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "unit", "searchTerm"]);
+  const filters = pick(req.query, ["name", "unit", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await manufacturePurchaseService.getAllPurchases(

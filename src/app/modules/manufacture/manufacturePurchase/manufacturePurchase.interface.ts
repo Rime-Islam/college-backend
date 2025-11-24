@@ -5,22 +5,22 @@ import { ISupplier } from "../../supplier/supplier.interface";
 export interface IManufacturePurchase {
   _id?: string;
 
-  materialId: Types.ObjectId | IManufactureMaterial;
-  supplierId: Types.ObjectId | ISupplier;
+  material_id: Types.ObjectId | IManufactureMaterial;
+  supplier_id: Types.ObjectId | ISupplier;
 
-  buyingPrice: number;
+  buying_price: number;
   quantity: number;
-  expireDate?: Date;
+  expire_date?: Date;
 
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 export interface IManufacturePurchasePayload {
-  materialId: Types.ObjectId;
-  supplierId: Types.ObjectId;
+  material_id: Types.ObjectId;
+  supplier_id: Types.ObjectId;
 
-  buyingPrice: number;
+  buying_price: number;
   quantity: number;
-  expireDate?: Date;
+  expire_date?: Date;
 }

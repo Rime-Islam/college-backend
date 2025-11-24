@@ -26,12 +26,12 @@ const createCashBalance = async (data: ICashBalance) => {
   }
 
   // Prevent setting balance inside create
-  if (data.cashBalance !== undefined) {
-    delete (data as any).cashBalance;
+  if (data.cash_balance !== undefined) {
+    delete (data as any).cash_balance;
   }
 
   const created = await CashBalanceModel.create({
-    cashBalance: 0, // always starts at zero
+    cash_balance: 0, // always starts at zero
   });
 
   return created;
@@ -67,7 +67,7 @@ const changeBalance = async (balance: number) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
   }
 
-  existing.cashBalance = balance;
+  existing.cash_balance = balance;
   await existing.save();
 
   return existing;

@@ -6,7 +6,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import ApiError from "../../../../errors/ApiError";
 
 const createUser = async (data: IUser) => {
-  const existingUser = await UserModel.findOne({ userPhone: data.userPhone });
+  const existingUser = await UserModel.findOne({ user_phone: data.user_phone });
   if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User already exists");
   }
@@ -24,7 +24,7 @@ const updateUser = async (user: JwtPayload, data: IUser) => {
   // Just update name
   const updatedUser = await UserModel.findByIdAndUpdate(
     userId,
-    { name: data.userName },
+    { name: data.user_name },
     { new: true, runValidators: true }
   );
 
@@ -37,25 +37,25 @@ const updateUser = async (user: JwtPayload, data: IUser) => {
 
 const changePassword = async (
   user: JwtPayload,
-  payload: { oldPassword: string; newPassword: string }
+  payload: { old_password: string; new_password: string }
 ) => {
-  const { oldPassword, newPassword } = payload;
+  const { old_password, new_password } = payload;
   const userId = user.id;
 
   // find user
-  const existingUser = await UserModel.findById(userId).select("+userPassword");
+  const existingUser = await UserModel.findById(userId).select("+user_password");
 
   if (!existingUser) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   }
 
   // compare old password
-  const isMatch = await bcrypt.compare(oldPassword, existingUser.userPassword);
+  const isMatch = await bcrypt.compare(old_password, existingUser.user_password);
   if (!isMatch) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Old password is incorrect");
   }
 
-  existingUser.userPassword = newPassword;
+  existingUser.user_password = new_password;
 
   await existingUser.save();
 
@@ -70,7 +70,7 @@ const loginUser = async (phone: string, password: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  const isMatch = await bcrypt.compare(password, user.userPassword);
+  const isMatch = await bcrypt.compare(password, user.user_password);
   if (!isMatch) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid credentials");
   }
@@ -78,8 +78,8 @@ const loginUser = async (phone: string, password: string) => {
   const token = jwt.sign(
     {
       id: user._id,
-      role: user.userRole,
-      phone: user.userPhone,
+      role: user.user_role,
+      phone: user.user_phone,
     },
     process.env.JWT_SECRET || "SECRET_KEY",
     { expiresIn: "1d" }

@@ -9,16 +9,16 @@ export interface ISupplier {
   name: string;
   phone: string;
   notes?: string;
-  accountBalance: number;
-  accountType: "toPay" | "toReceive";
+  account_balance: number;
+  account_type: "to_pay" | "to_receive";
 
-  soldMaterials?: IManufactureMaterial[] | Types.ObjectId[];
+  sold_materials?: IManufactureMaterial[] | Types.ObjectId[];
 
-  branchId: Types.ObjectId;
+  branch_id: Types.ObjectId;
 }
 export interface ISupplierPayload {
   name: string;
   phone: string;
   notes?: string;
-  branchId: Types.ObjectId;
+  branch_id: Types.ObjectId;
 }

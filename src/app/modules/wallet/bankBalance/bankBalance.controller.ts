@@ -22,7 +22,7 @@ const createBankBalance = catchAsync(async (req: Request, res: Response) => {
 
 // Get all bank accounts
 const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["accountName", "bankName", "searchTerm"]);
+  const filters = pick(req.query, ["account_name", "bank_name", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await BankBalanceService.getAllBankBalances(
@@ -68,16 +68,16 @@ const updateInfoBankBalance = catchAsync(async (req: Request, res: Response) => 
 
 // Change ONLY the balance
 const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const { id, newBalance } = req.body;
+  const { id, new_balance } = req.body;
 
   if (!id || !mongoose.Types.ObjectId.isValid(id)) {
     throw new ApiError(400, "Bank account ID is required!");
   }
-  if (typeof newBalance !== "number") {
-    throw new Error("newBalance must be a number");
+  if (typeof new_balance !== "number") {
+    throw new Error("new_balance must be a number");
   }
 
-  const result = await BankBalanceService.updateBalance(id, newBalance);
+  const result = await BankBalanceService.updateBalance(id, new_balance);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

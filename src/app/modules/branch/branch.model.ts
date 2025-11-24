@@ -13,11 +13,7 @@ const BranchSchema: Schema<IBranch> = new Schema(
       type: String, 
       required: true 
     },
-    manager: 
-    { 
-      type: Schema.Types.ObjectId, 
-      ref: "Manager" 
-    },
+ 
     staff: 
     [
       { 

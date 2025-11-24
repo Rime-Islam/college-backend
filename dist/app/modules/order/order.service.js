@@ -40,14 +40,14 @@ const createOrder = (data) => __awaiter(void 0, void 0, void 0, function* () {
     return order;
 });
 const getAllOrders = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
-    const { searchTerm } = filters, filterData = __rest(filters, ["searchTerm"]);
-    const searchFields = ["orderId", "customerName", "customerPhone", "customerAddress"];
+    const { search_term } = filters, filterData = __rest(filters, ["search_term"]);
+    const searchFields = ["orderId", "customer_name", "customer_phone", "customer_address"];
     const andCondition = [];
     // Search term condition
-    if (searchTerm) {
+    if (search_term) {
         andCondition.push({
             $or: searchFields.map((field) => ({
-                [field]: { $regex: searchTerm, $options: "i" },
+                [field]: { $regex: search_term, $options: "i" },
             })),
         });
     }
@@ -60,10 +60,10 @@ const getAllOrders = (filters, paginationOptions) => __awaiter(void 0, void 0, v
         });
     }
     const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-    const { page, limit, skip, sortBy, sortOrder } = paginationHelper_1.paginationHelper.calculatePagination(paginationOptions);
+    const { page, limit, skip, sort_by, sort_order } = paginationHelper_1.paginationHelper.calculatePagination(paginationOptions);
     const sortConditions = {};
-    if (sortBy && sortOrder) {
-        sortConditions[sortBy] = sortOrder;
+    if (sort_by && sort_order) {
+        sortConditions[sort_by] = sort_order;
     }
     const data = yield order_model_1.OrderModel.find(whereCondition)
         .sort(sortConditions)
@@ -90,11 +90,11 @@ const updateOrder = (id, payload) => __awaiter(void 0, void 0, void 0, function*
             updateOperations.$set[key] = payload[key];
         }
     });
-    if (payload.discountType === "percentage" && payload.discountPercentage !== undefined) {
-        updateOperations.$unset = { discountAmount: "" };
+    if (payload.discount_type === "percentage" && payload.discount_percentage !== undefined) {
+        updateOperations.$unset = { discount_amount: "" };
     }
-    else if (payload.discountType === "amount" && payload.discountAmount !== undefined) {
-        updateOperations.$unset = { discountPercentage: "" };
+    else if (payload.discount_type === "amount" && payload.discount_amount !== undefined) {
+        updateOperations.$unset = { discount_percentage: "" };
     }
     const updatedOrder = yield order_model_1.OrderModel.findByIdAndUpdate(id, updateOperations, {
         new: true,

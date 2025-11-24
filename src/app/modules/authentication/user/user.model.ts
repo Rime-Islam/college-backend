@@ -6,20 +6,20 @@ export interface IUserDocument extends Omit<IUser, "_id">, Document {}
 
 const UserSchema: Schema<IUserDocument> = new Schema(
   {
-    userName: {
+    user_name: {
       type: String,
       required: true,
     },
-    userPhone: {
+    user_phone: {
       type: String,
       required: true,
       unique: true,
     },
-    userPassword: {
+    user_password: {
       type: String,
       required: true,
     },
-    userRole: {
+    user_role: {
       type: Schema.Types.ObjectId,
       ref: "roles",
       required: true,
@@ -30,10 +30,10 @@ const UserSchema: Schema<IUserDocument> = new Schema(
 
 // Hash password before saving
 UserSchema.pre("save", async function (next) {
-  if (!this.isModified("userPassword")) return next();
+  if (!this.isModified("user_password")) return next();
 
   const salt = await bcrypt.genSalt(10);
-  this.userPassword = await bcrypt.hash(this.userPassword, salt);
+  this.user_password = await bcrypt.hash(this.user_password, salt);
   next();
 });
 

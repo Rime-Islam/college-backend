@@ -33,10 +33,10 @@ const updateUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 const changePassword = catchAsync(async (req: Request, res: Response) => {
-  const { oldPassword, newPassword } = req.body;
+  const { old_password, new_password } = req.body;
 
   // check required fields
-  if (!oldPassword || !newPassword) {
+  if (!old_password || !new_password) {
     throw new ApiError(400, "Old password and new password are required!");
   }
 
@@ -46,8 +46,8 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 
   // call service with correct payload
   const result = await UserService.changePassword(req.user, {
-    oldPassword,
-    newPassword,
+    old_password,
+    new_password,
   });
 
   sendResponse(res, {
@@ -59,9 +59,9 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const loginUser = catchAsync(async (req: Request, res: Response) => {
-  const { userPhone, userPassword } = req.body;
+  const { user_phone, user_password } = req.body;
 
-  const result = await UserService.loginUser(userPhone, userPassword);
+  const result = await UserService.loginUser(user_phone, user_password);
 
   res.cookie(config.token_cookie_key, result.token, {
     httpOnly: true,

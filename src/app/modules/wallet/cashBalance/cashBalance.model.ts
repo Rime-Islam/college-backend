@@ -3,7 +3,7 @@ import { ICashBalance } from "./cashBalance.interface";
 
 const CashBalanceSchema: Schema<ICashBalance> = new Schema(
   {
-    cashBalance: {
+    cash_balance: {
       type: Number,
       required: true,
       default:0

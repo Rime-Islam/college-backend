@@ -18,7 +18,7 @@ const createSellingProduct = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllSellingProducts = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["productId", "searchTerm"]);
+  const filters = pick(req.query, ["product_id", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await SellingProductService.getAllSellingProducts(

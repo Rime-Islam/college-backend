@@ -3,59 +3,60 @@ import { Types } from "mongoose";
 export interface IRoleInterface {
   _id?: Types.ObjectId;
 
-  roleName: string;
-  rolePublisherId?: Types.ObjectId;
-  roleUpdatedBy?: Types.ObjectId;
+  role_name: string;
+  role_publisher_id?: Types.ObjectId;
+  role_updated_by?: Types.ObjectId;
 
-  /** DASHBOARD */
-  dashboardShow?: boolean;
+  /** dashboard */
+  dashboard_show?: boolean;
 
-  /** USER / ADMIN */
-  userCreate?: boolean;
-  userUpdate?: boolean;
-  userDelete?: boolean;
-  userShow?: boolean;
+  /** user / admin */
+  user_create?: boolean;
+  user_update?: boolean;
+  user_delete?: boolean;
+  user_show?: boolean;
 
-  adminCreate?: boolean;
-  adminUpdate?: boolean;
-  adminDelete?: boolean;
-  adminShow?: boolean;
+  admin_create?: boolean;
+  admin_update?: boolean;
+  admin_delete?: boolean;
+  admin_show?: boolean;
 
-  /** ROLE PERMISSIONS */
-  roleCreate?: boolean;
-  roleUpdate?: boolean;
-  roleDelete?: boolean;
-  roleShow?: boolean;
+  /** role permissions */
+  role_create?: boolean;
+  role_update?: boolean;
+  role_delete?: boolean;
+  role_show?: boolean;
 
-  /** ORDERS */
-  orderCreate?: boolean;
-  orderUpdate?: boolean;
-  orderDelete?: boolean;
-  orderShow?: boolean;
+  /** orders */
+  order_create?: boolean;
+  order_update?: boolean;
+  order_delete?: boolean;
+  order_show?: boolean;
 
-  /** SUPPLIERS */
-  supplierCreate?: boolean;
-  supplierUpdate?: boolean;
-  supplierDelete?: boolean;
-  supplierShow?: boolean;
+  /** suppliers */
+  supplier_create?: boolean;
+  supplier_update?: boolean;
+  supplier_delete?: boolean;
+  supplier_show?: boolean;
 
-  /** MANUFACTURE → MATERIAL */
-  materialCreate?: boolean;
-  materialUpdate?: boolean;
-  materialDelete?: boolean;
-  materialShow?: boolean;
+  /** manufacture → material */
+  material_create?: boolean;
+  material_update?: boolean;
+  material_delete?: boolean;
+  material_show?: boolean;
 
-  /** MANUFACTURE → PURCHASE */
-  purchaseCreate?: boolean;
-  purchaseUpdate?: boolean;
-  purchaseDelete?: boolean;
-  purchaseShow?: boolean;
-  /** MANUFACTURE → PURCHASE */
-  walletCreate?: boolean;
-  walletShow?: boolean;
-  walletUpdate?: boolean;
-  walletDelete?: boolean;
+  /** manufacture → purchase */
+  purchase_create?: boolean;
+  purchase_update?: boolean;
+  purchase_delete?: boolean;
+  purchase_show?: boolean;
 
-  /** SITE SETTINGS */
-  siteSettingUpdate?: boolean;
+  /** wallet */
+  wallet_create?: boolean;
+  wallet_show?: boolean;
+  wallet_update?: boolean;
+  wallet_delete?: boolean;
+
+  /** site settings */
+  site_setting_update?: boolean;
 }

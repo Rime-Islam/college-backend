@@ -43,19 +43,18 @@ const getCashBalance = catchAsync(async (req: Request, res: Response) => {
 
 //   Increase or Decrease Cash Balance
 const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
-  const { newBalance } = req.body;
-  console.log({newBalance });
+  const { new_balance } = req.body; 
 
 
-  if (!newBalance && newBalance !== 0) {
+  if (!new_balance && new_balance !== 0) {
     throw new ApiError(400, "Balance value is required!");
   }
 
-  if (typeof newBalance !== "number") {
+  if (typeof new_balance !== "number") {
     throw new ApiError(400, "Balance must be a valid number!");
   }
 
-  const result = await CashBalanceService.changeBalance(newBalance);
+  const result = await CashBalanceService.changeBalance(new_balance);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

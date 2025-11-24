@@ -62,9 +62,9 @@ export const updateRole: RequestHandler = async (req, res, next) => {
       throw new ApiError(400, "Role ID (_id) is required!");
     }
 
-    delete rest.rolePublisherId;
+    delete rest.role_publisher_id;
 
-    rest.roleUpdatedBy = req.user.id;
+    rest.role_updated_by = req.user.id;
 
     const result = await updateRoleService(_id, rest);
 

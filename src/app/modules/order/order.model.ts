@@ -5,32 +5,32 @@ export interface IOrderDocument extends Omit<IOrder, "_id">, Document {}
 
 const OrderProductSchema: Schema<orderProduct> = new Schema(
   {
-    productName: {
+    product_name: {
       type: String,
       required: true,
     },
-    productPrice: {
+    product_price: {
       type: Number,
       required: true,
     },
-    unitName: {
+    unit_name: {
       type: String,
       required: true,
     },
-    productQuantity: {
+    product_quantity: {
       type: Number,
       required: true,
     },
-    discountPercentage: {
+    discount_percentage: {
       type: Number,
     },
-    discountAmount: {
+    discount_amount: {
       type: Number,
     },
-    vatPercentage: {
+    vat_percentage: {
       type: Number,
     },
-    totalPrice: {
+    total_price: {
       type: Number,
       required: true,
     },
@@ -41,60 +41,60 @@ const OrderProductSchema: Schema<orderProduct> = new Schema(
 //! ----------------------------------------Main order schema-----------------------------------------
 const OrderSchema: Schema<IOrderDocument> = new Schema(
   {
-    orderId: {
+    order_id: {
       type: String,
       required: true,
       unique: true,
     },
 
-    orderProducts: {
+    order_products: {
       type: [OrderProductSchema],
       required: true,
     },
 
-    orderStatus: {
+    order_status: {
       type: String,
       enum: ["pending", "completed", "canceled"],
       default: "completed",
     },
 
-    discountPercentage: { type: Number },
-    discountAmount: { type: Number },
-    vatPercentage: { type: Number },
+    discount_percentage: { type: Number },
+    discount_amount: { type: Number },
+    vat_percentage: { type: Number },
 
-    paymentStatus: {
+    payment_status: {
       type: String,
       enum: ["paid", "unpaid", "partial"],
       default: "paid",
     },
 
-    paymentMethod: {
+    payment_method: {
       type: String,
       enum: ["cash", "card", "mobile_banking", "other"],
       default: "cash",
     },
 
-    subTotal: {
+    sub_total: {
       type: Number,
       required: true,
     },
 
-    grandTotal: {
+    grand_total: {
       type: Number,
       required: true,
     },
-    customerName: {
+    customer_name: {
       type: String,
       required: true,
     },
-    customerPhone: {
+    customer_phone: {
       type: String,
       required: true,
     },
-    customerAddress: {
+    customer_address: {
       type: String,
     },
-    dealerName: {
+    dealer_name: {
       type: String,
       required: true,
     },

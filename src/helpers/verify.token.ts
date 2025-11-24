@@ -21,8 +21,8 @@ export const verifyToken = (permission: string | "self"): RequestHandler => {
       // if permission self assign on getUser or get my profile route, no need to check permission
       if (permission === "self") {
         const user = await UserModel.findById(userId).select([
-          "-userPassword",
-          "-userRole",
+          "-user_password",
+          "-user_pole",
           "-__v",
         ]);
 
@@ -34,12 +34,12 @@ export const verifyToken = (permission: string | "self"): RequestHandler => {
 
       // ROLE CHECK
       const user = await UserModel.findById(userId)
-        .populate("userRole")
-        .select("-userPassword"); 
+        .populate("user_role")
+        .select("-user_password"); 
 
       if (!user) throw new ApiError(401, "User not found!");
 
-      const roleDoc = user.userRole;
+      const roleDoc = user.user_role;
       const roleData =
         typeof (roleDoc as any)?.toObject === "function"
           ? (roleDoc as any).toObject()

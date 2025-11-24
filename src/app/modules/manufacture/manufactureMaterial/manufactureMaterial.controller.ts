@@ -19,7 +19,7 @@ const createMaterial = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Materials
 const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "unit", "searchTerm"]);
+  const filters = pick(req.query, ["name", "unit", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await manufactureMaterialService.getAllMaterials(
