@@ -3,13 +3,13 @@ import { ISellingProduct } from "./sellingProduct.interface";
 
 const SellingProductSchema = new Schema<ISellingProduct>(
   {
-    productId: {
+    product_id: {
       type: Schema.Types.ObjectId,
       ref: "Product",
       required: true,
     },
 
-    sellingPrice: {
+    selling_price: {
       type: Number,
       required: true,
     },
@@ -22,28 +22,28 @@ const SellingProductSchema = new Schema<ISellingProduct>(
     // ✔ FIXED: manufacture must be an ARRAY of objects
     manufacture: [
       {
-        manufactureCost: {
+        manufacture_cost: {
           type: Number,
           required: true,
         },
-        manufacturePurchase: {
+        manufacture_purchase: {
           type: Schema.Types.ObjectId,
           ref: "ManufacturePurchase",
           default: null,
         },
-        manufactureQuantity: {
+        manufacture_quantity: {
           type: Number,
           default: 0,
         },
       },
     ],
 
-    discountPercentage: {
+    discount_percentage: {
       type: Number,
       default: 0,
     },
 
-    discountAmount: {
+    discount_amount: {
       type: Number,
       default: 0,
     },

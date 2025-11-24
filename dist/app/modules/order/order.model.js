@@ -36,13 +36,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderModel = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const OrderProductSchema = new mongoose_1.Schema({
-    productName: { type: String, required: true },
-    productPrice: { type: Number, required: true },
-    unitName: { type: String, required: true },
+    product_Name: { type: String, required: true },
+    product_price: { type: Number, required: true },
+    unit_name: { type: String, required: true },
     productQuantity: { type: Number, required: true },
-    discountPercentage: { type: Number },
-    discountAmount: { type: Number },
-    vatPercentage: { type: Number },
+    discount_percentage: { type: Number },
+    discount_amount: { type: Number },
+    vat_percentage: { type: Number },
     totalPrice: { type: Number, required: true },
 }, { _id: false });
 //! ----------------------------------------Main order schema-----------------------------------------
@@ -61,20 +61,20 @@ const OrderSchema = new mongoose_1.Schema({
         enum: ["pending", "completed", "canceled"],
         default: "completed",
     },
-    discountPercentage: { type: Number },
-    discountAmount: { type: Number },
-    vatPercentage: { type: Number },
-    paymentStatus: {
+    discount_percentage: { type: Number },
+    discount_amount: { type: Number },
+    vat_percentage: { type: Number },
+    payment_status: {
         type: String,
         enum: ["paid", "unpaid", "partial"],
         default: "paid",
     },
-    paymentMethod: {
+    payment_method: {
         type: String,
         enum: ["cash", "card", "mobile_banking", "other"],
         default: "cash",
     },
-    subTotal: {
+    sub_total: {
         type: Number,
         required: true,
     },
@@ -82,15 +82,15 @@ const OrderSchema = new mongoose_1.Schema({
         type: Number,
         required: true,
     },
-    customerName: {
+    customer_name: {
         type: String,
         required: true,
     },
-    customerPhone: {
+    customer_phone: {
         type: String,
         required: true,
     },
-    customerAddress: {
+    customer_address: {
         type: String,
     },
     dealerName: {

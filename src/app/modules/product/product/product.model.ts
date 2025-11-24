@@ -17,17 +17,48 @@ const ImageSchema = new Schema<IImage>(
 
 const ProductSchema = new Schema<IProduct & Document>(
   {
-    name: {
+    product_name: {
       type: String,
       required: true,
     },
-    image: {
+    product_image: {
       type: ImageSchema,
       required: true,
     },
-    unitName: {
+    unit_name: {
       type: String,
       required: true,
+    },
+    selling_price: {
+      type: Number,
+      required: true,
+    },
+    manufacture: [
+      {
+        manufacture_cost: {
+          type: Number,
+          required: true,
+        },
+        manufacture_purchase: {
+          type: Schema.Types.ObjectId,
+          ref: "ManufacturePurchase",
+          default: null,
+        },
+        manufacture_quantity: {
+          type: Number,
+          default: 0,
+        },
+      },
+    ],
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    discount_percentage: {
+      type: Number,
+    },
+    discount_amount: {
+      type: Number,
     },
   },
   {

@@ -7,35 +7,35 @@ const router = express.Router();
 // Create branch
 router.post(
   "/",
-//   verifyToken("branchCreate"),
+//   verifyToken("branch_create"),
   BranchController.createBranch
 );
 
 // Get all branches
 router.get(
   "/",
-//   verifyToken("branchList"),
+//   verifyToken("branch_list"),
   BranchController.getAllBranches
 );
 
 // Get single branch
 router.get(
   "/:id",
-//   verifyToken("branchShow"),
+//   verifyToken("branch_show"),
   BranchController.getSingleBranch
 );
 
 // Update branch
 router.patch(
   "/:id",
-//   verifyToken("branchUpdate"),
+//   verifyToken("branch_update"),
   BranchController.updateBranch
 );
 
 // Delete branch
 router.delete(
   "/:id",
-//   verifyToken("branchDelete"),
+//   verifyToken("branch_delete"),
   BranchController.deleteBranch
 );
 

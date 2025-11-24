@@ -37,7 +37,7 @@ const moduleRoutes = [
     route: ProductRoutes,
   },
   {
-    path: "/selling-product",
+    path: "/selling_product",
     route: SellingProductRoutes,
   },
   {

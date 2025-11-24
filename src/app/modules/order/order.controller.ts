@@ -21,11 +21,11 @@ const createOrder = catchAsync(async (req: Request, res: Response) => {
 // Get All Orders
 const getAllOrders = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
-    "orderId",
-    "customerName",
-    "customerPhone",
-    "customerAddress",
-    "searchTerm",
+    "order_id",
+    "customer_name",
+    "customer_phone",
+    "customer_address",
+    "search_term",
   ]);
   const paginationOptions = pick(req.query, paginationFields);
 

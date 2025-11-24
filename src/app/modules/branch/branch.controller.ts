@@ -19,7 +19,7 @@ const createBranch = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Branches
 const getAllBranches = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "phone", "manager", "searchTerm"]);
+  const filters = pick(req.query, ["name", "phone", "manager", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await BranchService.getAllBranches(filters, paginationOptions);

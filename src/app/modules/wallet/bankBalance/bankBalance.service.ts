@@ -10,7 +10,7 @@ import { paginationHelper } from "../../../../helpers/paginationHelper";
 // Create Bank Account
 const createBankBalance = async (data: IBankBalance) => {
   const exists = await BankBalanceModel.findOne({
-    accountNumber: data.accountNumber,
+    accountNumber: data.account_number,
   });
 
   if (exists) {
@@ -30,16 +30,16 @@ const getAllBankBalances = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
 
-  const searchFields = ["accountName", "accountNumber", "bankName"];
+  const searchFields = ["account_name", "account_number", "bank_name"];
 
   const andConditions = [];
 
-  if (searchTerm) {
+  if (search_term) {
     andConditions.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -55,12 +55,12 @@ const getAllBankBalances = async (
   const whereCondition =
     andConditions.length > 0 ? { $and: andConditions } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: { [key: string]: SortOrder } = {};
 
-  if (sortBy && sortOrder) sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) sortConditions[sort_by] = sort_order;
 
   const data = await BankBalanceModel.find(whereCondition,{"__v":0})
     .sort(sortConditions)
@@ -97,9 +97,9 @@ const updateInfoBankBalance = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
   }
 
-  if (payload.accountNumber) {
+  if (payload.account_number) {
     const exists = await BankBalanceModel.findOne({
-      accountNumber: payload.accountNumber,
+      accountNumber: payload.account_number,
       _id: { $ne: id },
     });
 
@@ -112,8 +112,8 @@ const updateInfoBankBalance = async (
   }
 
   // Prevent balance update here
-  if (payload.bankBalance !== undefined) {
-    delete payload.bankBalance;
+  if (payload.bank_balance !== undefined) {
+    delete payload.bank_balance;
   }
 
   const updated = await BankBalanceModel.findByIdAndUpdate(
@@ -133,7 +133,7 @@ const updateBalance = async (id: Types.ObjectId, newBalance: number) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
   }
   // log: store the records
-  account.bankBalance = newBalance;
+  account.bank_balance = newBalance;
   await account.save();
 
   return account;

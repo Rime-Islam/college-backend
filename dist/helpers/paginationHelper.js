@@ -6,14 +6,14 @@ const calculatePagination = (options) => {
     const limit = Number(options.limit || 10);
     const skip = (page - 1) * limit;
     // Queries
-    const sortBy = options.sortBy || 'createdAt';
-    const sortOrder = options.sortOrder || 'asc';
+    const sort_by = options.sort_by || 'createdAt';
+    const sort_order = options.sort_order || 'asc';
     return {
         page,
         limit,
         skip,
-        sortBy,
-        sortOrder,
+        sort_by,
+        sort_order,
     };
 };
 exports.paginationHelper = {

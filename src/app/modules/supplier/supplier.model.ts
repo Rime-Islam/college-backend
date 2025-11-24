@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import { ISupplier } from "./supplier.interface";
 
 export type ISupplierFilterOption = {
-  searchTerm?: string;
+  search_term?: string;
 };
 
 const SupplierSchema = new Schema<ISupplier>(
@@ -24,24 +24,24 @@ const SupplierSchema = new Schema<ISupplier>(
       default: "",
     },
 
-    accountBalance: {
+    account_balance: {
       type: Number,
       default: 0,
     },
 
-    accountType: {
+    account_type: {
       type: String,
-      enum: ["toPay", "toReceive"], // Allowed string values
+      enum: ["to_pay", "to_receive"], // Allowed string values
       required: true,
     },
     
-    soldMaterials: [
+    sold_materials: [
       {
         type: Schema.Types.ObjectId,
         ref: "ManufacturePurchase",
       },
     ],
-    branchId: {
+    branch_id: {
       type: Schema.Types.ObjectId,
       ref: "Branch",
       required: true,
@@ -54,7 +54,7 @@ const SupplierSchema = new Schema<ISupplier>(
 
 SupplierSchema.pre("validate", function (next) {
   if (this.isNew) {
-    this.accountBalance = 0;
+    this.account_balance = 0;
   }
   next();
 });

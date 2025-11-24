@@ -22,10 +22,10 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
       throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Purchase");
     }
 
-    const totalCost = purchase.buyingPrice * purchase.quantity;
+    const total_cost = purchase.buying_price * purchase.quantity;
 
     // 1. Read previous supplier balance
-    const supplier = await SupplierModel.findById(purchase.supplierId).session(
+    const supplier = await SupplierModel.findById(purchase.supplier_id).session(
       session
     );
 
@@ -33,24 +33,24 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
       throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
     }
 
-    const previousBalance = supplier.accountBalance || 0;
+    const previous_balance = supplier.account_balance || 0;
 
     // 2. Calculate updated balance
-    const updatedBalance = previousBalance + totalCost;
+    const updated_balance = previous_balance + total_cost;
 
     // 3. Decide accountType based on updated balance
-    const accountType = updatedBalance < 0 ? "toReceive" : "toPay";
+    const account_type = updated_balance < 0 ? "toReceive" : "toPay";
 
     // 4. Update supplier with correct values
     await SupplierModel.findByIdAndUpdate(
-      purchase.supplierId,
+      purchase.supplier_id,
       {
         $set: {
-          accountBalance: updatedBalance,
-          accountType,
+          account_balance: updated_balance,
+          account_type,
         },
         $push: {
-          soldMaterials: purchase._id,
+          sold_materials: purchase._id,
         },
       },
       { session }
@@ -62,7 +62,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
 
     return {
       ...purchase.toObject(),
-      totalCost,
+      totalCost: total_cost,
     };
   } catch (error) {
     await session.abortTransaction();
@@ -75,15 +75,15 @@ const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
 
-  const searchFields = ["materialId", "supplierId"];
+  const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 
-  if (searchTerm) {
+  if (search_term) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -99,19 +99,19 @@ const getAllPurchases = async (
 
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: { [key: string]: SortOrder } = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
   const data = await ManufacturePurchase.find(whereCondition)
-    .populate("materialId", { _id: 0 })
-    .populate("supplierId", {
+    .populate("material_id", { _id: 0 })
+    .populate("supplier_id", {
       _id: 0,
-      accountBalance: 0,
+      account_balance: 0,
       createdAt: 0,
       updatedAt: 0,
     })

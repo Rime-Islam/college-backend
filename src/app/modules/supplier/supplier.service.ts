@@ -13,14 +13,14 @@ const getSuppliers = async (
   paginationOptions: IPaginationOptions,
   relationFields: typeof relationField
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
   console.log("relationFields", relationFields);
   const andConditions = [];
   // Search condition
-  if (searchTerm) {
+  if (search_term) {
     andConditions.push({
       $or: searchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -35,25 +35,25 @@ const getSuppliers = async (
   const whereCondition =
     andConditions.length > 0 ? { $and: andConditions } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: Record<string, SortOrder> = {};
 
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
-  const data = await SupplierModel.find(whereCondition, { accountBalance: 0 })
-    .populate("soldMaterials", {
+  const data = await SupplierModel.find(whereCondition, { account_balance: 0 })
+    .populate("sold_materials", {
       _id: 1,
-      materialId: 1,
+      material_id: 1,
       quantity: 1,
-      buyingPrice: 1,
-      expireDate: 1,
+      buying_price: 1,
+      expire_date: 1,
       createdAt: 1,
     })
-    .populate("branchId", {
+    .populate("branch_id", {
       _id: 1,
       name: 1,
       phone: 1,
@@ -73,19 +73,19 @@ const getSuppliers = async (
 
 const getSupplierById = async (id: string) => {
   const supplier = await SupplierModel.findById(id)
-    .populate("soldMaterials", {
+   .populate("sold_materials", {
       _id: 1,
-      materialId: 1,
+      material_id: 1,
       quantity: 1,
-      buyingPrice: 1,
-      expireDate: 1,
+      buying_price: 1,
+      expire_date: 1,
       createdAt: 1,
     })
-    .populate("branchId", {
+    .populate("branch_id", {
       _id: 1,
       name: 1,
       phone: 1,
-    });
+    })
   if (!supplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
   }

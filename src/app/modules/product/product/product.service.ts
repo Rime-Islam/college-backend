@@ -14,7 +14,7 @@ const createProduct = async (
 ) => {
   try {
     if (parsedData) {
-      parsedData.image = {
+      parsedData.product_image = {
         location: productFile,
         key: productFile_key,
       };
@@ -39,15 +39,15 @@ const getAllProducts = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
 
-  const searchFields = ["name", "unitName"];
+  const searchFields = ["product_name", "unit_name"];
   const andCondition = [];
 
-  if (searchTerm) {
+  if (search_term) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -62,12 +62,12 @@ const getAllProducts = async (
 
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: { [key: string]: SortOrder } = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
   const data = await Product.find(whereCondition)
@@ -104,7 +104,7 @@ const updateProduct = async (
 ) => {
   try {
     if (productFile && productFile_key) {
-      parsedData.image = {
+      parsedData.product_image = {
         location: productFile,
         key: productFile_key,
       };

@@ -7,7 +7,7 @@ import { IFilterOption, IOrder, IOrderPayload } from "./order.interface";
 import { OrderModel } from "./order.model";
 
 const createOrder = async (data: IOrder) => {
-  const orderIdExists = await OrderModel.findOne({ orderId: data.orderId });
+  const orderIdExists = await OrderModel.findOne({ order_id: data.order_id });
   if (orderIdExists) {
     throw new ApiError(
       httpStatus.CONFLICT,
@@ -27,21 +27,21 @@ const getAllOrders = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { searchTerm, ...filterData } = filters;
+  const { search_term, ...filterData } = filters;
 
   const searchFields = [
-    "orderId",
-    "customerName",
-    "customerPhone",
-    "customerAddress",
+    "order_id",
+    "customer_name",
+    "customer_phone",
+    "customer_address",
   ];
   const andCondition = [];
 
   // Search term condition
-  if (searchTerm) {
+  if (search_term) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: search_term, $options: "i" },
       })),
     });
   }
@@ -57,12 +57,12 @@ const getAllOrders = async (
 
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
 
-  const { page, limit, skip, sortBy, sortOrder } =
+  const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
   const sortConditions: { [key: string]: SortOrder } = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
   const data = await OrderModel.find(whereCondition)
@@ -100,15 +100,15 @@ const updateOrder = async (id: string, payload: IOrderPayload) => {
   });
 
   if (
-    payload.discountType === "percentage" &&
-    payload.discountPercentage !== undefined
+    payload.discount_type === "percentage" &&
+    payload.discount_percentage !== undefined
   ) {
-    updateOperations.$unset = { discountAmount: "" };
+    updateOperations.$unset = { discount_amount: "" };
   } else if (
-    payload.discountType === "amount" &&
-    payload.discountAmount !== undefined
+    payload.discount_type === "amount" &&
+    payload.discount_amount !== undefined
   ) {
-    updateOperations.$unset = { discountPercentage: "" };
+    updateOperations.$unset = { discount_percentage: "" };
   }
 
   const updatedOrder = await OrderModel.findByIdAndUpdate(

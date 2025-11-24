@@ -1,6 +1,6 @@
 const pick = <T extends Record<string, unknown>, k extends keyof T>(
   obj: T,
-  keys: k[], // ['page', 'limit', 'sortBy', 'sortOrder']
+  keys: k[], // ['page', 'limit', 'sort_by', 'sort_order']
 ): Partial<T> => {
   const finalObj: Partial<T> = {};
   for (const key of keys) {

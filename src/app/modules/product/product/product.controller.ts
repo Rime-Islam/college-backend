@@ -47,7 +47,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "unitName", "searchTerm"]);
+  const filters = pick(req.query, ["name", "unit_name", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await ProductService.getAllProducts(
@@ -104,8 +104,8 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
     productId,
     parsedData,
     productFile,
-    productFile_key,
-);
+    productFile_key
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

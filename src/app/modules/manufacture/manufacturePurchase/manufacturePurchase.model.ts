@@ -3,12 +3,12 @@ import { IManufacturePurchase } from "./manufacturePurchase.interface";
  
 const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
   {
-    supplierId: {
+    supplier_id: {
       type: Types.ObjectId,
       ref: "Supplier",
       required: true,
     },
-    materialId: {
+    material_id: {
       type: Types.ObjectId,
       ref: "ManufactureMaterial",
       required: true,
@@ -17,11 +17,11 @@ const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
       type: Number,
       required: true,
     },
-    buyingPrice: {
+    buying_price: {
       type: Number,
       required: true,
     },
-    expireDate: {
+    expire_date: {
       type: Date,
     },
   },
@@ -29,14 +29,14 @@ const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
 );
 
 ManufacturePurchaseSchema.pre("save", async function (next) {
-  const supplierExists = await mongoose.models.Supplier.exists({ _id: this.supplierId });
+  const supplierExists = await mongoose.models.Supplier.exists({ _id: this.supplier_id });
   if (!supplierExists) {
-    return next(new Error("Invalid supplierId"));
+    return next(new Error("Invalid supplier_id"));
   }
 
-  const materialExists = await mongoose.models.ManufactureMaterial.exists({ _id: this.materialId });
+  const materialExists = await mongoose.models.ManufactureMaterial.exists({ _id: this.material_id });
   if (!materialExists) {
-    return next(new Error("Invalid materialId"));
+    return next(new Error("Invalid material_id"));
   }
 
   next();

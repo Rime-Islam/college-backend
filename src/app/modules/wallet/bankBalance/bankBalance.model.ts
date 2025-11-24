@@ -3,19 +3,19 @@ import { IBankBalance } from "./bankBalance.interface";
 
 const BankBalanceSchema: Schema<IBankBalance> = new Schema(
   {
-    accountName: {
+    account_name: {
       type: String,
       required: true,
     },
-    accountNumber: {
+    account_number: {
       type: String,
       required: true,
     },
-    bankName: {
+    bank_name: {
       type: String,
       required: true,
     },
-    bankBalance: {
+    bank_balance: {
       type: Number,
       required: true,
       default: 0,

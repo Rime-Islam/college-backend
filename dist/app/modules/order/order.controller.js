@@ -33,10 +33,10 @@ const createOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
 const getAllOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, [
         "orderId",
-        "customerName",
-        "customerPhone",
-        "customerAddress",
-        "searchTerm",
+        "customer_name",
+        "customer_phone",
+        "customer_address",
+        "search_term",
     ]);
     const paginationOptions = (0, pick_1.default)(req.query, paginationConst_1.paginationFields);
     const result = yield order_service_1.OrderService.getAllOrders(filters, paginationOptions);
