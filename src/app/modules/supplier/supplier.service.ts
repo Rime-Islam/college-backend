@@ -44,7 +44,7 @@ const getSuppliers = async (
     sortConditions[sortBy] = sortOrder;
   }
 
-  const data = await SupplierModel.find(whereCondition, { wallet: 0 })
+  const data = await SupplierModel.find(whereCondition, { accountBalance: 0 })
     .populate("soldMaterials", {
       _id: 1,
       materialId: 1,
