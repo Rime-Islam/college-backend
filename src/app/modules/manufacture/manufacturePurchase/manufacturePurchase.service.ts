@@ -24,16 +24,30 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
 
     const totalCost = purchase.buyingPrice * purchase.quantity;
 
-    const accountType = totalCost > 0 ? "toPay" : "toReceive";
+    // 1. Read previous supplier balance
+    const supplier = await SupplierModel.findById(purchase.supplierId).session(
+      session
+    );
 
+    if (!supplier) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
+    }
+
+    const previousBalance = supplier.accountBalance || 0;
+
+    // 2. Calculate updated balance
+    const updatedBalance = previousBalance + totalCost;
+
+    // 3. Decide accountType based on updated balance
+    const accountType = updatedBalance < 0 ? "toPay" : "toReceive";
+
+    // 4. Update supplier with correct values
     await SupplierModel.findByIdAndUpdate(
       purchase.supplierId,
       {
-        $inc: {
-          accountBalance: totalCost, // + or - directly applies
-        },
         $set: {
-          accountType: accountType,
+          accountBalance: updatedBalance,
+          accountType,
         },
         $push: {
           soldMaterials: purchase._id,
@@ -42,11 +56,10 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
       { session }
     );
 
-    //  Commit transaction
+    // Commit transaction
     await session.commitTransaction();
     session.endSession();
 
-    //  Return purchase with totalCost
     return {
       ...purchase.toObject(),
       totalCost,
