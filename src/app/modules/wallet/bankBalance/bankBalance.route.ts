@@ -38,7 +38,7 @@ router.get(
 router.patch(
   "/:id",
   // verifyToken("walletUpdate"),
-  BankBalanceController.updateBankBalance
+  BankBalanceController.updateInfoBankBalance
 );
 
 export const BankBalanceRoute = router;
