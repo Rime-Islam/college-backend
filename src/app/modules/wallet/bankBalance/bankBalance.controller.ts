@@ -52,8 +52,8 @@ const getSingleBankBalance = catchAsync(async (req: Request, res: Response) => {
 });
 
 // Update account info (NOT balance)
-const updateBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const result = await BankBalanceService.updateBankBalance(
+const updateInfoBankBalance = catchAsync(async (req: Request, res: Response) => {
+  const result = await BankBalanceService.updateInfoBankBalance(
     req.params.id,
     req.body
   );
@@ -61,7 +61,7 @@ const updateBankBalance = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Bank account updated successfully",
+    message: "Account Info updated successfully",
     data: result,
   });
 });
@@ -91,6 +91,6 @@ export const BankBalanceController = {
   createBankBalance,
   getAllBankBalances,
   getSingleBankBalance,
-  updateBankBalance,
+  updateInfoBankBalance,
   changeBankBalance,
 };

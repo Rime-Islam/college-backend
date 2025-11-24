@@ -9,7 +9,8 @@ export interface ISupplier {
   name: string;
   phone: string;
   notes?: string;
-  wallet?: number;
+  accountBalance: number;
+  accountType: "toPay" | "toReceive";
 
   soldMaterials?: IManufactureMaterial[] | Types.ObjectId[];
 

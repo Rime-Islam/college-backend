@@ -24,10 +24,17 @@ const SupplierSchema = new Schema<ISupplier>(
       default: "",
     },
 
-    wallet: {
+    accountBalance: {
       type: Number,
       default: 0,
     },
+
+    accountType: {
+      type: String,
+      enum: ["toPay", "toReceive"], // Allowed string values
+      required: true,
+    },
+    
     soldMaterials: [
       {
         type: Schema.Types.ObjectId,
@@ -47,7 +54,7 @@ const SupplierSchema = new Schema<ISupplier>(
 
 SupplierSchema.pre("validate", function (next) {
   if (this.isNew) {
-    this.wallet = 0;
+    this.accountBalance = 0;
   }
   next();
 });

@@ -5,7 +5,7 @@ import { CashBalanceModel } from "./cashBalance.model";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
-  const cashBalance = await CashBalanceModel.findOne();
+  const cashBalance = await CashBalanceModel.findOne({},{"__v":0});
 
   if (!cashBalance) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
@@ -61,7 +61,7 @@ const createCashBalance = async (data: ICashBalance) => {
 
 // Change balance (only allowed route)
 const changeBalance = async (balance: number) => {
-  const existing = await CashBalanceModel.findOne();
+  const existing = await CashBalanceModel.findOne({},{"__v":0});
 
   if (!existing) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");

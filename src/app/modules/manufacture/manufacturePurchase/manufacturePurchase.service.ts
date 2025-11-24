@@ -5,7 +5,10 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
 import httpStatus from "http-status";
 import { ManufacturePurchase } from "./manufacturePurchase.model";
-import { IManufacturePurchase, IManufacturePurchasePayload } from "./manufacturePurchase.interface";
+import {
+  IManufacturePurchase,
+  IManufacturePurchasePayload,
+} from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 
 const createPurchase = async (data: IManufacturePurchasePayload) => {
@@ -13,7 +16,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
   session.startTransaction();
 
   try {
-    // 1️⃣ Create purchase record
+    // Create purchase record
     const [purchase] = await ManufacturePurchase.create([data], { session });
     if (!purchase) {
       throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Purchase");
@@ -21,21 +24,29 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
 
     const totalCost = purchase.buyingPrice * purchase.quantity;
 
-    // 2️⃣ Update supplier: wallet & soldMaterials array
+    const accountType = totalCost > 0 ? "toPay" : "toReceive";
+
     await SupplierModel.findByIdAndUpdate(
       purchase.supplierId,
       {
-        $inc: { wallet: totalCost }, // increment wallet
-        $push: { soldMaterials: purchase._id }, // push purchase id
+        $inc: {
+          accountBalance: totalCost, // + or - directly applies
+        },
+        $set: {
+          accountType: accountType,
+        },
+        $push: {
+          soldMaterials: purchase._id,
+        },
       },
       { session }
     );
 
-    // 3️⃣ Commit transaction
+    //  Commit transaction
     await session.commitTransaction();
     session.endSession();
 
-    // 4️⃣ Return purchase with totalCost
+    //  Return purchase with totalCost
     return {
       ...purchase.toObject(),
       totalCost,
@@ -85,7 +96,12 @@ const getAllPurchases = async (
 
   const data = await ManufacturePurchase.find(whereCondition)
     .populate("materialId", { _id: 0 })
-    .populate("supplierId", { _id: 0, wallet: 0, createdAt: 0, updatedAt: 0 })
+    .populate("supplierId", {
+      _id: 0,
+      accountBalance: 0,
+      createdAt: 0,
+      updatedAt: 0,
+    })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -107,7 +123,12 @@ const getSinglePurchase = async (id: string) => {
   return Purchase;
 };
 
-const updatePurchase = async (id: string, payload: Partial<IManufacturePurchase>) => {
+/* the update and delete purchase are not available yet   */
+
+const updatePurchase = async (
+  id: string,
+  payload: Partial<IManufacturePurchase>
+) => {
   const updatedPurchase = await ManufacturePurchase.findByIdAndUpdate(
     id,
     { $set: payload },
@@ -129,7 +150,7 @@ const deletePurchase = async (id: string) => {
   if (!deletedPurchase) {
     throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
   }
-  return '';
+  return "";
 };
 
 export const manufacturePurchaseService = {

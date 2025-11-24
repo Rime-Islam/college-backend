@@ -6,7 +6,7 @@ import ApiError from "../../../../errors/ApiError";
 import { IFilterOption } from "../../order/order.interface";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
- 
+
 // Create Bank Account
 const createBankBalance = async (data: IBankBalance) => {
   const exists = await BankBalanceModel.findOne({
@@ -62,7 +62,7 @@ const getAllBankBalances = async (
 
   if (sortBy && sortOrder) sortConditions[sortBy] = sortOrder;
 
-  const data = await BankBalanceModel.find(whereCondition)
+  const data = await BankBalanceModel.find(whereCondition,{"__v":0})
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -77,7 +77,7 @@ const getAllBankBalances = async (
 
 // Get Single Bank Account
 const getSingleBankBalance = async (id: string) => {
-  const account = await BankBalanceModel.findById(id);
+  const account = await BankBalanceModel.findById(id,{"__v":0});
 
   if (!account) {
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
@@ -87,7 +87,7 @@ const getSingleBankBalance = async (id: string) => {
 };
 
 // Update Bank Info (NOT BALANCE)
-const updateBankBalance = async (
+const updateInfoBankBalance = async (
   id: string,
   payload: Partial<IBankBalance>
 ) => {
@@ -127,13 +127,12 @@ const updateBankBalance = async (
 
 // Update Balance ONLY
 const updateBalance = async (id: Types.ObjectId, newBalance: number) => {
- 
   const account = await BankBalanceModel.findById(id);
 
   if (!account) {
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
   }
-// log: store the records
+  // log: store the records
   account.bankBalance = newBalance;
   await account.save();
 
@@ -155,7 +154,7 @@ export const BankBalanceService = {
   createBankBalance,
   getAllBankBalances,
   getSingleBankBalance,
-  updateBankBalance,
+  updateInfoBankBalance,
   updateBalance,
   deleteBankBalance,
 };
