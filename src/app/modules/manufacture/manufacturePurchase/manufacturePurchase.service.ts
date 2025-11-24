@@ -39,7 +39,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
     const updatedBalance = previousBalance + totalCost;
 
     // 3. Decide accountType based on updated balance
-    const accountType = updatedBalance < 0 ? "toPay" : "toReceive";
+    const accountType = updatedBalance < 0 ?  "toReceive":"toPay" ;
 
     // 4. Update supplier with correct values
     await SupplierModel.findByIdAndUpdate(
