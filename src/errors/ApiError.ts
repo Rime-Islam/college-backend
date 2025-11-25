@@ -3,7 +3,7 @@ class ApiError extends Error {
 
   constructor(status_code: number, message: string | undefined, stack = '') {
     super(message);
-    this.statusCode = statusCode;
+    this.status_code = status_code;
     if (stack) {
       this.stack = stack;
     } else {
