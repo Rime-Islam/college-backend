@@ -27,7 +27,11 @@ const getSuppliers = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, filterField);
   const paginationOptions = pick(req.query, paginationFields);
 
-  const result = await SupplierService.getSuppliers(filters, paginationOptions,Object.keys(relation));
+  const result = await SupplierService.getSuppliers(
+    filters, 
+    paginationOptions,
+    // Object.keys(relation)
+  );
 
   sendResponse(res, {
     status_code: httpStatus.OK,
