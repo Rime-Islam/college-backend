@@ -1,10 +1,10 @@
 import { Types } from "mongoose";
 
-export type TExpenseCategoryPayload = {
+export type IExpenseCategoryPayload = {
   expense_category_name: string;
 };
 
-export type TExpenseCategory = TExpenseCategoryPayload & {
+export type IExpenseCategory = IExpenseCategoryPayload & {
   _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;

@@ -22,8 +22,7 @@ const ProductSchema = new Schema<IProduct & Document>(
       required: true,
     },
     product_image: {
-      type: ImageSchema,
-      required: true,
+      type: ImageSchema, 
     },
     unit_name: {
       type: String,

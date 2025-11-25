@@ -5,10 +5,22 @@ import sendResponse from "../../../../shared/sendResponse";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import { ExpenseService } from "./expense.service";
+import { IExpensePayload } from "./expense.interface";
 
 // Create Expense
 const createExpense = catchAsync(async (req: Request, res: Response) => {
-  const result = await ExpenseService.createExpense(req.body);
+  const data: IExpensePayload = {
+    expense_title: req.body.expense_title,
+    expense_date: req.body.expense_date,
+    expense_category: req.body.expense_category,
+    expense_amount: req.body.expense_amount,
+    expense_note: req.body.expense_note,
+    damage_goods_quantity: req.body.damage_goods_quantity,
+    expense_stock_id: req.body.expense_stock_id,
+    created_by: req.user?.id || req.body.created_by,
+  };
+
+  const result = await ExpenseService.createExpense(data);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,

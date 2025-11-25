@@ -1,9 +1,9 @@
 import mongoose, { Model, Schema } from "mongoose";
-import { TExpensePayload } from "./expense.interface";
+import { IExpensePayload } from "./expense.interface";
 
-const expenseSchema: Schema<TExpensePayload> = new Schema(
+const expenseSchema: Schema<IExpensePayload> = new Schema(
   {
-    expense_title: { type: String, required: true, trim: true },
+    expense_title: { type: String, trim: true },
 
     expense_date: { type: Date, required: true },
 
@@ -16,10 +16,21 @@ const expenseSchema: Schema<TExpensePayload> = new Schema(
     expense_amount: { type: Number, required: true },
 
     expense_note: { type: String, trim: true },
+    damage_goods_quantity: { type: Number, default: 0 },
+    expense_product_name: { type: String, trim: true },
+    expense_stock_id: {
+      type: Schema.Types.ObjectId,
+      ref: "stock",
+    },
+    created_by: {
+      type: Schema.Types.ObjectId,
+      ref: "user",
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
-export const Expense: Model<TExpensePayload> =
+export const Expense: Model<IExpensePayload> =
   mongoose.models.Expense ||
-  mongoose.model<TExpensePayload>("expense", expenseSchema);
+  mongoose.model<IExpensePayload>("expense", expenseSchema);

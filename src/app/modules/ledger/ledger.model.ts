@@ -20,7 +20,7 @@ const ledgerSchema: Schema<TLedgerPayload> = new Schema(
 
     ledger_notes: { type: String, trim: true },
 
-    createdBy: { type: Schema.Types.ObjectId, ref: "user" },
+    created_by: { type: Schema.Types.ObjectId, ref: "user" },
   },
   { timestamps: true }
 );

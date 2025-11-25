@@ -12,7 +12,7 @@ export interface IManufacture {
 }
 export interface IProduct {
   product_name: string;
-  product_image: IImage;
+  product_image?: IImage;
   unit_name: string;
   selling_price: number;
   product_quantity: number;

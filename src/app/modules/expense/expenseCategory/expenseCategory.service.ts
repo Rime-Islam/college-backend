@@ -1,10 +1,38 @@
 import httpStatus from "http-status";
 import { ExpenseCategory } from "./expenseCategory.model";
 import ApiError from "../../../../errors/ApiError";
-import { TExpenseCategoryPayload } from "./expenseCategory.interface";
+import { IExpenseCategoryPayload } from "./expenseCategory.interface";
 
-const createExpenseCategory = async (payload: TExpenseCategoryPayload) => {
-  const result = await ExpenseCategory.create(payload);
+const createExpenseCategory = async ({
+  expense_category_name,
+}: IExpenseCategoryPayload) => {
+  // Validate
+  if (!expense_category_name || typeof expense_category_name !== "string") {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "expense_category_name is required"
+    );
+  }
+
+  // Check duplicate
+  const normalizedName = expense_category_name.trim().toLowerCase();
+
+  const exist = await ExpenseCategory.findOne({
+    expense_category_name: { $regex: new RegExp(`^${normalizedName}$`, "i") },
+  });
+
+  if (exist) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "expense_category_name already exists"
+    );
+  }
+
+  // Create
+  const result = await ExpenseCategory.create({
+    expense_category_name,
+  });
+
   return result;
 };
 
@@ -68,7 +96,7 @@ const getSingleExpenseCategory = async (id: string) => {
 
 const updateExpenseCategory = async (
   id: string,
-  payload: Partial<TExpenseCategoryPayload>
+  payload: Partial<IExpenseCategoryPayload>
 ) => {
   if (payload.expense_category_name) {
     const exist = await ExpenseCategory.findOne({
@@ -97,13 +125,13 @@ const updateExpenseCategory = async (
 };
 
 const deleteExpenseCategory = async (id: string) => {
-  console.log(id)
+  console.log(id);
   const deleted = await ExpenseCategory.findByIdAndDelete(id);
-  console.log(deleted)
+  console.log(deleted);
 
   if (!deleted) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");
-  } 
+  }
 
   return deleted;
 };

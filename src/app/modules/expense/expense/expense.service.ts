@@ -1,11 +1,95 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { TExpensePayload } from "./expense.interface";
+import { IExpensePayload } from "./expense.interface";
 import { Expense } from "./expense.model";
+import mongoose, { Types } from "mongoose";
+import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
+import { DAMAGE_TITLE, validateDamageExpense } from "./expense.utils";
+import { Stock } from "../../stock/stock.model";
 
-const createExpense = async (payload: TExpensePayload) => {
-  const result = await Expense.create(payload);
-  return result;
+export const createExpense = async (payload: IExpensePayload) => {
+  const session = await mongoose.startSession();
+
+  try {
+    session.startTransaction();
+
+    if (!Types.ObjectId.isValid(payload.expense_category as Types.ObjectId)) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "expense_category must be a valid ObjectId"
+      );
+    }
+
+    const category = await ExpenseCategory.findById(
+      payload.expense_category
+    ).session(session);
+    if (!category) {
+      throw new ApiError(httpStatus.NOT_FOUND, "expense_category not found");
+    }
+
+    const isDamage =
+      category.expense_category_name?.trim().toLowerCase() === DAMAGE_TITLE;
+
+    if (isDamage) {
+      if (!payload.expense_stock_id) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "expense_stock_id is required for damage goods"
+        );
+      }
+
+      if (!Types.ObjectId.isValid(payload.expense_stock_id as Types.ObjectId)) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "expense_stock_id must be a valid ObjectId"
+        );
+      }
+
+      const stock = await Stock.findById(payload.expense_stock_id)
+        .populate("product_id")
+        .session(session);
+      if (!stock) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
+      }
+
+      const product: any = stock.product_id;
+      console.log(product)
+      if (!product) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Stock product not found");
+      }
+
+      const availableQty = Number(product.product_quantity || 0);
+      const damageQty = Number(payload.damage_goods_quantity || 0);
+
+      if (Number.isNaN(damageQty) || damageQty <= 0) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "damage_goods_quantity must be a positive number"
+        );
+      }
+
+      if (availableQty < damageQty) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Stock quantity not sufficient"
+        );
+      }
+
+      product.product_quantity = availableQty - damageQty;
+      await product.save({ session });
+    }
+
+    const [created] = await Expense.create([payload], { session });
+
+    await session.commitTransaction();
+
+    return created;
+  } catch (err) {
+    await session.abortTransaction();
+    throw err;
+  } finally {
+    session.endSession();
+  }
 };
 
 const getAllExpenses = async (
@@ -99,7 +183,7 @@ const getSingleExpense = async (id: string) => {
   return result;
 };
 
-const updateExpense = async (id: string, payload: Partial<TExpensePayload>) => {
+const updateExpense = async (id: string, payload: Partial<IExpensePayload>) => {
   const updated = await Expense.findByIdAndUpdate(id, payload, {
     new: true,
     runValidators: true,
