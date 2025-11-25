@@ -4,7 +4,7 @@ export type TLedgerCategory =
   | "order"
   | "manufacture_material"
   | "manufacture_purchase"
-  | "salary" 
+  | "salary";
 
 export type TLedgerPayload = {
   ledger_title: string;
@@ -14,6 +14,7 @@ export type TLedgerPayload = {
   ledger_credit_amount?: number;
 
   balance_after?: number;
+  payment_by?: "cash" | "bank";
 
   ledger_notes?: string;
 

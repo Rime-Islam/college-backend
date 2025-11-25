@@ -1,5 +1,5 @@
 import mongoose, { Model, Schema } from "mongoose";
-import { TLedgerPayload } from "./ledger.interface"; 
+import { TLedgerPayload } from "./ledger.interface";
 
 const ledgerSchema: Schema<TLedgerPayload> = new Schema(
   {
@@ -10,12 +10,17 @@ const ledgerSchema: Schema<TLedgerPayload> = new Schema(
     ledger_debit_amount: { type: Number, default: 0 },
 
     ledger_credit_amount: { type: Number, default: 0 },
+    payment_by: {
+      type: String,
+      enum: ["cash", "bank"],
+      default: null,
+    },
 
     balance_after: { type: Number, default: 0 },
 
     ledger_notes: { type: String, trim: true },
 
-    createdBy: { type: Schema.Types.ObjectId, ref: "users" },
+    createdBy: { type: Schema.Types.ObjectId, ref: "user" },
   },
   { timestamps: true }
 );

@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable no-console */
+ 
 import { ErrorRequestHandler, NextFunction } from 'express';
 import { IGenericErrorMessage } from '../../interfaces/error';
 import handleValidationError from '../../errors/handleValidationError';
@@ -24,20 +21,20 @@ const globalErrorHandler: ErrorRequestHandler = (
     errorLogger.error('🥂 GlobalErrorHandler: ', err);
   }
 
-  let statusCode = 500;
+  let status_code = 500;
   let message = 'Something went wrong';
-  let errorMessages: IGenericErrorMessage[] = [];
+  let error_messages: IGenericErrorMessage[] = [];
   //! to handle mongoose validation errors
   if (err?.name === 'ValidationError') {
     const simplifiedError = handleValidationError(err);
-    statusCode = simplifiedError.statusCode;
+    status_code = simplifiedError.status_code;
     message = simplifiedError.message;
-    errorMessages = simplifiedError.errorMessages;
+    error_messages = simplifiedError.error_messages;
   }
   //! to handle normal Errors
   else if (err instanceof Error) {
     message = err?.message;
-    errorMessages = err?.message
+    error_messages = err?.message
       ? [
           {
             path: '',
@@ -48,9 +45,9 @@ const globalErrorHandler: ErrorRequestHandler = (
   }
   //! to handle Api errors
   else if (err instanceof ApiError) {
-    statusCode = err?.statusCode;
+    status_code = err?.status_code;
     message = err?.message;
-    errorMessages = err?.message
+    error_messages = err?.message
       ? [
           {
             path: '',
@@ -62,22 +59,22 @@ const globalErrorHandler: ErrorRequestHandler = (
   //! to handle Zod validation errors
   else if (err instanceof ZodError) {
     const simplifiedError = handleZodHandler(err);
-    statusCode = simplifiedError.statusCode;
+    status_code = simplifiedError.status_code;
     message = simplifiedError.message;
-    errorMessages = simplifiedError.errorMessages;
+    error_messages = simplifiedError.error_messages;
   }
   //! to handle cast errors
   else if (err?.name === 'CastError') {
     const simplifiedError = handleCastError(err);
-    statusCode = simplifiedError.statusCode;
+    status_code = simplifiedError.status_code;
     message = simplifiedError.message;
-    errorMessages = simplifiedError.errorMessages;
+    error_messages = simplifiedError.error_messages;
   }
 
-  res.status(statusCode).json({
+  res.status(status_code).json({
     success: false,
     message,
-    errorMessages,
+    error_messages,
     stack: config.NODE_ENV != 'production' ? err?.stack : undefined,
   });
 };

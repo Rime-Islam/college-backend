@@ -28,14 +28,14 @@ const createSellingProduct = async (data: ISellingProduct) => {
         );
       }
 
-      if (purchase.quantity < item.manufacture_quantity) {
+      if (purchase.manufacture_purchase_quantity < item.manufacture_quantity) {
         throw new ApiError(
           httpStatus.BAD_REQUEST,
           `Not enough quantity in purchase ${purchase._id}`
         );
       }
 
-      purchase.quantity -= item.manufacture_quantity;
+      purchase.manufacture_purchase_quantity -= item.manufacture_quantity;
 
       await purchase.save({ session });
     }

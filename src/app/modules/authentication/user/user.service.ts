@@ -7,6 +7,7 @@ import ApiError from "../../../../errors/ApiError";
 
 const createUser = async (data: IUser) => {
   const existingUser = await UserModel.findOne({ user_phone: data.user_phone });
+   
   if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User already exists");
   }
@@ -65,7 +66,7 @@ const changePassword = async (
 };
 
 const loginUser = async (phone: string, password: string) => {
-  const user = await UserModel.findOne({ userPhone: phone });
+  const user = await UserModel.findOne({ user_phone: phone });
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
@@ -78,8 +79,8 @@ const loginUser = async (phone: string, password: string) => {
   const token = jwt.sign(
     {
       id: user._id,
-      role: user.user_role,
-      phone: user.user_phone,
+      user_role: user.user_role,
+      user_phone: user.user_phone,
     },
     process.env.JWT_SECRET || "SECRET_KEY",
     { expiresIn: "1d" }

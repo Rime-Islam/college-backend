@@ -21,7 +21,11 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Purchases
 const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "unit", "search_term"]);
+  const filters = pick(req.query, [
+    "material_id",
+    "supplier_id",
+    "search_term",
+  ]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await manufacturePurchaseService.getAllPurchases(
@@ -40,7 +44,9 @@ const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
 
 // Get Single Purchase
 const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufacturePurchaseService.getSinglePurchase(req.params.id);
+  const result = await manufacturePurchaseService.getSinglePurchase(
+    req.params.id
+  );
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -52,7 +58,10 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Update Purchase
 const updatePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufacturePurchaseService.updatePurchase(req.params.id, req.body);
+  const result = await manufacturePurchaseService.updatePurchase(
+    req.params.id,
+    req.body
+  );
 
   sendResponse(res, {
     status_code: httpStatus.OK,

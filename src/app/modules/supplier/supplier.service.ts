@@ -6,15 +6,13 @@ import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { ISupplierPayload } from "./supplier.interface";
 import { ISupplierFilterOption, SupplierModel } from "./supplier.model";
 import httpStatus from "http-status";
-import { relationField, searchableFields } from "./supplier.const";
+import { searchableFields } from "./supplier.const";
 
 const getSuppliers = async (
   filters: ISupplierFilterOption,
-  paginationOptions: IPaginationOptions,
-  relationFields: typeof relationField
+  paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
-  console.log("relationFields", relationFields);
+  const { search_term, ...filterData } = filters; 
   const andConditions = [];
   // Search condition
   if (search_term) {
@@ -47,9 +45,9 @@ const getSuppliers = async (
   const data = await SupplierModel.find(whereCondition, { account_balance: 0 }) 
     .populate("branch_id", {
       _id: 1,
-      name: 1,
-      phone: 1,
-    })
+      branch_name: 1,
+      branch_phone: 1,
+    }) 
 
     .sort(sortConditions)
     .skip(skip)
@@ -68,8 +66,8 @@ const getSupplierById = async (id: string) => {
    
     .populate("branch_id", {
       _id: 1,
-      name: 1,
-      phone: 1,
+      branch_name: 1,
+      branch_phone: 1,
     })
   if (!supplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");

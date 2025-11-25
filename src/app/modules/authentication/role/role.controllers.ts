@@ -14,11 +14,11 @@ import ApiError from "../../../../errors/ApiError";
 export const createRole: RequestHandler = async (req, res, next) => {
   try {
     // user must be authenticated
-    if (!req.user || !req.user.id) {
-      throw new ApiError(401, "Login required!");
-    }
+    // if (!req.user || !req.user.id) {
+    //   throw new ApiError(401, "Login required!");
+    // }
 
-    req.body.rolePublisherId = req.user.id;
+    // req.body.rolePublisherId = req.user.id;
 
     const result = await createRoleService(req.body);
 
@@ -52,9 +52,9 @@ export const getRoles: RequestHandler = async (req, res, next) => {
 // UPDATE ROLE
 export const updateRole: RequestHandler = async (req, res, next) => {
   try {
-    if (!req.user || !req.user.id) {
-      throw new ApiError(401, "Login required!");
-    }
+    // if (!req.user || !req.user.id) {
+    //   throw new ApiError(401, "Login required!");
+    // }
 
     const { _id, ...rest } = req.body;
 
@@ -64,7 +64,7 @@ export const updateRole: RequestHandler = async (req, res, next) => {
 
     delete rest.role_publisher_id;
 
-    rest.role_updated_by = req.user.id;
+    // rest.role_updated_by = req.user.id;
 
     const result = await updateRoleService(_id, rest);
 

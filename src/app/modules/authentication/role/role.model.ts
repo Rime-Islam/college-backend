@@ -11,13 +11,13 @@ const roleSchema = new Schema<IRoleInterface>(
 
 role_publisher_id: {
   type: Schema.Types.ObjectId,
-  ref: "users",
+  ref: "user",
   required: true,
 },
 
 role_updated_by: {
   type: Schema.Types.ObjectId,
-  ref: "users",
+  ref: "user",
 },
 
 // DASHBOARD
