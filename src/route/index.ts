@@ -5,7 +5,6 @@ import { SupplierRoutes } from "../app/modules/supplier/supplier.route";
 import { BranchRoutes } from "../app/modules/branch/branch.route";
 import { ManufactureRouter } from "../app/modules/manufacture/manufacture.route";
 import { ProductRoutes } from "../app/modules/product/product/product.route";
-import { SellingProductRoutes } from "../app/modules/product/sellingProduct/sellingProduct.route";
 import { AuthenticationRouter } from "../app/modules/authentication/auth.route";
 import { WalletRouter } from "../app/modules/wallet/wallet.route";
 import { ExpenseModuleRoutes } from "../app/modules/expense/expense.route";
@@ -37,10 +36,6 @@ const moduleRoutes = [
   {
     path: "/product",
     route: ProductRoutes,
-  },
-  {
-    path: "/selling_product",
-    route: SellingProductRoutes,
   },
   {
     path: "/auth",
