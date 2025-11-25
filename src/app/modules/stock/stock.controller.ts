@@ -20,7 +20,7 @@ const createStock = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Stocks
 const getAllStocks = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["supplierId", "productId", "stock_manage_status"]);
+  const filters = pick(req.query, ["supplier_id", "product_id", "stock_manage_status"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await StockService.getAllStocks(filters, paginationOptions);

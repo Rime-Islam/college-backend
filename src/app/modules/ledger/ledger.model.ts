@@ -1,5 +1,5 @@
 import mongoose, { Model, Schema } from "mongoose";
-import { TLedgerPayload } from "./ledger.interface";
+import { TLedgerPayload } from "./ledger.interface"; 
 
 const ledgerSchema: Schema<TLedgerPayload> = new Schema(
   {

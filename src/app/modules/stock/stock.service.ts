@@ -23,7 +23,7 @@ const getAllStocks = async (
 ) => {
   const { search_term, ...filterData } = filters;
 
-  const searchFields = ["supplierId", "productId", "stock_manage_status"];
+  const searchFields = ["supplier_id", "product_id", "stock_manage_status"];
 
   const andCondition = [];
 

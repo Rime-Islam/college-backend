@@ -3,15 +3,15 @@ import { IStock } from "./stock.interface";
 
 const StockSchema = new Schema<IStock>(
   {
-    supplierId: {
+    supplier_id: {
       type: Schema.Types.ObjectId,
-      ref: "Supplier",
+      ref: "supplier",
       required: true,
     },
 
-    productId: {
+    product_id: {
       type: Schema.Types.ObjectId,
-      ref: "Product",
+      ref: "product",
       required: true,
     },
 
@@ -53,13 +53,13 @@ const StockSchema = new Schema<IStock>(
 
     created_by: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: "user",
       required: true,
     },
 
     updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: "user",
       default: null,
     },
   },
@@ -68,4 +68,4 @@ const StockSchema = new Schema<IStock>(
   }
 );
 
-export const Stock = model<IStock>("Stock", StockSchema);
+export const Stock = model<IStock>("stock", StockSchema);
