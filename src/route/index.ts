@@ -9,6 +9,7 @@ import { SellingProductRoutes } from "../app/modules/product/sellingProduct/sell
 import { AuthenticationRouter } from "../app/modules/authentication/auth.route";
 import { WalletRouter } from "../app/modules/wallet/wallet.route";
 import { ExpenseModuleRoutes } from "../app/modules/expense/expense.route";
+import { StockRoutes } from "../app/modules/stock/stock.route";
 
 const router = express.Router();
 
@@ -51,6 +52,10 @@ const moduleRoutes = [
   },  {
     path: "/expense",
     route: ExpenseModuleRoutes,
+  },
+  {
+    path: "/stock",
+    route: StockRoutes,
   },
 ];
 
