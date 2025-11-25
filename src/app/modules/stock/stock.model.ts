@@ -3,11 +3,11 @@ import { IStock } from "./stock.interface";
 
 const StockSchema = new Schema<IStock>(
   {
-    supplier_id: {
-      type: Schema.Types.ObjectId,
-      ref: "supplier",
-      required: true,
-    },
+    // supplier_id: {
+    //   type: Schema.Types.ObjectId,
+    //   ref: "supplier",
+    //   required: true,
+    // },
 
     product_id: {
       type: Schema.Types.ObjectId,
@@ -25,10 +25,10 @@ const StockSchema = new Schema<IStock>(
       required: true,
     },
 
-    total_amount: {
-      type: Number,
-      required: true,
-    },
+    // total_amount: {
+    //   type: Number,
+    //   required: true,
+    // },
 
     due_amount: {
       type: Number,
@@ -54,7 +54,7 @@ const StockSchema = new Schema<IStock>(
     created_by: {
       type: Schema.Types.ObjectId,
       ref: "user",
-      required: true,
+    //   required: true,
     },
 
     updated_by: {

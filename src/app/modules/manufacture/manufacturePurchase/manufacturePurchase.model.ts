@@ -1,5 +1,7 @@
 import mongoose, { Schema, Model, Types } from "mongoose";
 import { IManufacturePurchase } from "./manufacturePurchase.interface";
+import { SupplierModel } from "../../supplier/supplier.model";
+import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
  
 const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
   {
@@ -29,12 +31,12 @@ const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
 );
 
 ManufacturePurchaseSchema.pre("save", async function (next) {
-  const supplierExists = await mongoose.models.Supplier.exists({ _id: this.supplier_id });
+  const supplierExists = await SupplierModel.exists({ _id: this.supplier_id });
   if (!supplierExists) {
     return next(new Error("Invalid supplier_id"));
   }
 
-  const materialExists = await mongoose.models.ManufactureMaterial.exists({ _id: this.material_id });
+  const materialExists = await ManufactureMaterial.exists({ _id: this.material_id });
   if (!materialExists) {
     return next(new Error("Invalid material_id"));
   }
