@@ -6,9 +6,9 @@ export type TLedgerCategory =
   | "manufacture_purchase"
   | "salary" 
 
-export type TLedgerCreate = {
+export type TLedgerPayload = {
   ledger_title: string;
-  category: TLedgerCategory | string;
+  ledger_category: TLedgerCategory | string;
 
   ledger_debit_amount?: number;
   ledger_credit_amount?: number;
@@ -20,7 +20,7 @@ export type TLedgerCreate = {
   createdBy?: Types.ObjectId;
 };
 
-export type TLedger = TLedgerCreate & {
+export type TLedger = TLedgerPayload & {
   _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
