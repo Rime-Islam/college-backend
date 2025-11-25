@@ -11,7 +11,7 @@ const createStock = catchAsync(async (req: Request, res: Response) => {
   const result = await StockService.createStock(req.body);
 
   sendResponse(res, {
-    status_code: httpStatus.CREATED,
+    status_code: httpStatus.OK,
     success: true,
     message: "Stock created successfully",
     data: result,

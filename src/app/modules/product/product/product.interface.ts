@@ -14,11 +14,11 @@ export interface IProduct {
   product_name: string;
   product_image?: IImage;
   unit_name: string;
-  selling_price: number;
-  product_quantity: number;
+  selling_price?: number;
+  product_quantity?: number;
   discount_percentage?: number;
   discount_amount?: number;
-  manufacture: {
+  manufacture?: {
     total_manufacture_cost: number;
     manufacture_products: IManufacture[];
   };
