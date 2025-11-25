@@ -1,12 +1,12 @@
 import express from "express";
-import { OrderController } from "../order/order.controller";
+import { StockController } from "./stock.controller";
 
 const router = express.Router();
 
-router.post("/", OrderController.createOrder);
-router.get("/", OrderController.getAllOrders);
-router.get("/:id", OrderController.getSingleOrder);
-router.patch("/:order_id", OrderController.updateOrder);
-router.delete("/:id", OrderController.deleteOrder);
+router.post("/", StockController.createStock);
+router.get("/", StockController.getAllStocks);
+router.get("/:id", StockController.getSingleStock);
+router.patch("/:stock_id", StockController.updateStock);
+router.delete("/:id", StockController.deleteStock);
 
 export const StockRoutes = router;
