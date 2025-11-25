@@ -33,8 +33,9 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
 // Get All Expenses
 const getAllExpenses = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
-    "title",
-    "categoryId",
+    "expense_date",
+    "expense_product_name",
+    "category_id",
     "payment_method",
     "search_term",
   ]);

@@ -2,11 +2,13 @@ import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import { IExpensePayload } from "./expense.interface";
 import { Expense } from "./expense.model";
-import mongoose, { Types } from "mongoose";
+import mongoose, { SortOrder, Types } from "mongoose";
 import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
 import { DAMAGE_TITLE } from "./expense.utils";
 import { Stock } from "../../stock/stock.model";
 import { Product } from "../../product/product/product.model";
+import { IPaginationOptions } from "../../../../interfaces/paginationType";
+import { paginationHelper } from "../../../../helpers/paginationHelper";
 
 export const createExpense = async (payload: IExpensePayload) => {
   const session = await mongoose.startSession();
@@ -73,7 +75,7 @@ export const createExpense = async (payload: IExpensePayload) => {
       if (!product) {
         throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
       }
-
+      payload.expense_product_name = product.product_name;
       const availableQty = Number(product.product_quantity || 0);
       const damageQty = Number(payload.damage_goods_quantity || 0);
 
@@ -109,29 +111,18 @@ export const createExpense = async (payload: IExpensePayload) => {
 
 const getAllExpenses = async (
   filters: Record<string, unknown>,
-  paginationOptions: any
+  paginationOptions: IPaginationOptions
 ) => {
-  const { page, limit, skip, sortBy, sortOrder } = paginationOptions;
-
-  const andConditions: any[] = [];
-
+  const { page, limit, skip, sort_by, sort_order } =
+    paginationHelper.calculatePagination(paginationOptions);
+  const andConditions = [];
+  const searchFields = ["material_id", "supplier_id"];
   // Search term
   if (filters.search_term) {
     andConditions.push({
-      $or: [
-        {
-          expense_title: {
-            $regex: filters.search_term as string,
-            $options: "i",
-          },
-        },
-        {
-          expense_note: {
-            $regex: filters.search_term as string,
-            $options: "i",
-          },
-        },
-      ],
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: filters.search_term, $options: "i" },
+      })),
     });
   }
 
@@ -164,9 +155,9 @@ const getAllExpenses = async (
     andConditions.length > 0 ? { $and: andConditions } : {};
 
   // Sorting
-  const sortConditions: any = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
   }
 
   // Data Fetch
