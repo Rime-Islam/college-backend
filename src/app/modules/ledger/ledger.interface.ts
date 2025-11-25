@@ -1,0 +1,27 @@
+import { Types } from "mongoose";
+
+export type TLedgerCategory =
+  | "order"
+  | "manufacture_material"
+  | "manufacture_purchase"
+  | "salary" 
+
+export type TLedgerCreate = {
+  ledger_title: string;
+  category: TLedgerCategory | string;
+
+  ledger_debit_amount?: number;
+  ledger_credit_amount?: number;
+
+  balance_after?: number;
+
+  ledger_notes?: string;
+
+  createdBy?: Types.ObjectId;
+};
+
+export type TLedger = TLedgerCreate & {
+  _id: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+};

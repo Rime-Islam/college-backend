@@ -9,7 +9,7 @@ export interface IManufacturePurchase {
   supplier_id: Types.ObjectId | ISupplier;
 
   buying_price: number;
-  quantity: number;
+  manufacture_purchase_quantity: number;
   expire_date?: Date;
 
   createdAt?: Date;
@@ -21,6 +21,6 @@ export interface IManufacturePurchasePayload {
   supplier_id: Types.ObjectId;
 
   buying_price: number;
-  quantity: number;
+  manufacture_purchase_quantity: number;
   expire_date?: Date;
 }

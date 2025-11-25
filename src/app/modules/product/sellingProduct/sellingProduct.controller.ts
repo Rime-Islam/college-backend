@@ -10,7 +10,7 @@ const createSellingProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await SellingProductService.createSellingProduct(req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Selling product created successfully",
     data: result,
@@ -27,7 +27,7 @@ const getAllSellingProducts = catchAsync(async (req: Request, res: Response) => 
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Selling products fetched successfully",
     meta: result.meta,
@@ -42,7 +42,7 @@ const getSingleSellingProduct = catchAsync(
     );
 
     sendResponse(res, {
-      statusCode: httpStatus.OK,
+      status_code: httpStatus.OK,
       success: true,
       message: "Selling product fetched successfully",
       data: result,
@@ -57,7 +57,7 @@ const updateSellingProduct = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Selling product updated successfully",
     data: result,
@@ -68,7 +68,7 @@ const deleteSellingProduct = catchAsync(async (req: Request, res: Response) => {
   await SellingProductService.deleteSellingProduct(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Selling product deleted successfully",
     data: "",

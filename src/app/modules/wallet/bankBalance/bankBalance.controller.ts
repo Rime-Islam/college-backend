@@ -13,7 +13,7 @@ const createBankBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await BankBalanceService.createBankBalance(req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Bank account created successfully",
     data: result,
@@ -31,7 +31,7 @@ const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Bank accounts fetched successfully",
     meta: result.meta,
@@ -44,7 +44,7 @@ const getSingleBankBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await BankBalanceService.getSingleBankBalance(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Bank account fetched successfully",
     data: result,
@@ -59,7 +59,7 @@ const updateInfoBankBalance = catchAsync(async (req: Request, res: Response) => 
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Account Info updated successfully",
     data: result,
@@ -80,7 +80,7 @@ const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await BankBalanceService.updateBalance(id, new_balance);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Bank balance updated successfully",
     data: result,

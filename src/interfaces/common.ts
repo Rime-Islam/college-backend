@@ -1,9 +1,9 @@
 import { IGenericErrorMessage } from './error';
 
 export type IGenericErrorResponse = {
-  statusCode: number;
+  status_code: number;
   message: string;
-  errorMessages: IGenericErrorMessage[];
+  error_messages: IGenericErrorMessage[];
 };
 
 export type IGenericPaginationResponse<T> = {

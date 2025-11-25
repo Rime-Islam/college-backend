@@ -5,7 +5,7 @@ const SellingProductSchema = new Schema<ISellingProduct>(
   {
     product_id: {
       type: Schema.Types.ObjectId,
-      ref: "Product",
+      ref: "product",
       required: true,
     },
 
@@ -28,7 +28,7 @@ const SellingProductSchema = new Schema<ISellingProduct>(
         },
         manufacture_purchase: {
           type: Schema.Types.ObjectId,
-          ref: "ManufacturePurchase",
+          ref: "manufacture_purchase",
           default: null,
         },
         manufacture_quantity: {
@@ -54,6 +54,6 @@ const SellingProductSchema = new Schema<ISellingProduct>(
 );
 
 export const SellingProductModel = model<ISellingProduct>(
-  "SellingProduct",
+  "selling_product",
   SellingProductSchema
 );

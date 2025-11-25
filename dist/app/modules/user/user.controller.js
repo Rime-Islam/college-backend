@@ -21,7 +21,7 @@ const createUser = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
     const userData = req.body;
     const result = yield user_service_1.UserService.createUser(userData);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.CREATED,
+        status_code: http_status_1.default.CREATED,
         success: true,
         message: 'User created successfully',
         data: result,
@@ -31,7 +31,7 @@ const loginUser = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void
     const { userPhone, userPassword } = req.body;
     const result = yield user_service_1.UserService.loginUser(userPhone, userPassword);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
+        status_code: http_status_1.default.OK,
         success: true,
         message: 'Login successful',
         data: result,

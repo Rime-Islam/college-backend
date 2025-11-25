@@ -5,15 +5,15 @@ const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
   {
     supplier_id: {
       type: Types.ObjectId,
-      ref: "Supplier",
+      ref: "supplier",
       required: true,
     },
     material_id: {
       type: Types.ObjectId,
-      ref: "ManufactureMaterial",
+      ref: "manufacture_material",
       required: true,
     },
-    quantity: {
+    manufacture_purchase_quantity: {
       type: Number,
       required: true,
     },
@@ -46,4 +46,4 @@ ManufacturePurchaseSchema.pre("save", async function (next) {
 
 export const ManufacturePurchase: Model<IManufacturePurchase> =
   mongoose.models.ManufacturePurchase ||
-  mongoose.model<IManufacturePurchase>("ManufacturePurchase", ManufacturePurchaseSchema);
+  mongoose.model<IManufacturePurchase>("manufacture_purchase", ManufacturePurchaseSchema);

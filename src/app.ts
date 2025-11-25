@@ -35,7 +35,7 @@ app.get('/', (req: Request, res: Response) => {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  const statusCode = err.statusCode || 500;
+  const statusCode = err.status_code || 500;
   const message = err.message || 'Internal Server Error';
 
   res.status(statusCode).json({

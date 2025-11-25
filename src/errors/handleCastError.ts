@@ -9,11 +9,11 @@ const handleCastError = (error: mongoose.Error.CastError) => {
     },
   ];
 
-  const statusCode = 400;
+  const status_code = 400;
   return {
-    statusCode,
+    status_code,
     message: 'Cast Error',
-    errorMessages: errors,
+    error_messages: errors,
   };
 };
 export default handleCastError;

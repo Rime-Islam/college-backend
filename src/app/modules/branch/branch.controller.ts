@@ -10,7 +10,7 @@ const createBranch = catchAsync(async (req: Request, res: Response) => {
   const result = await BranchService.createBranch(req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Branch created successfully",
     data: result,
@@ -19,13 +19,13 @@ const createBranch = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Branches
 const getAllBranches = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "phone", "manager", "search_term"]);
+  const filters = pick(req.query, ["branch_name", "branch_phone", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await BranchService.getAllBranches(filters, paginationOptions);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Branches fetched successfully",
     meta: result.meta,
@@ -38,7 +38,7 @@ const getSingleBranch = catchAsync(async (req: Request, res: Response) => {
   const result = await BranchService.getSingleBranch(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Branch fetched successfully",
     data: result,
@@ -50,7 +50,7 @@ const updateBranch = catchAsync(async (req: Request, res: Response) => {
   const result = await BranchService.updateBranch(req.params.id, req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Branch updated successfully",
     data: result,
@@ -62,7 +62,7 @@ const deleteBranch = catchAsync(async (req: Request, res: Response) => {
   await BranchService.deleteBranch(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Branch deleted successfully",
     data: "",

@@ -15,13 +15,18 @@ const UserSchema: Schema<IUserDocument> = new Schema(
       required: true,
       unique: true,
     },
+    user_address: {
+      type: String,
+    },
+    user_salary: { type: Number },
+    user_joining_date: { type: Date },
     user_password: {
       type: String,
       required: true,
     },
     user_role: {
       type: Schema.Types.ObjectId,
-      ref: "roles",
+      ref: "role",
       required: true,
     },
   },
@@ -38,4 +43,4 @@ UserSchema.pre("save", async function (next) {
 });
 
 export const UserModel: Model<IUserDocument> =
-  mongoose.models.User || mongoose.model<IUserDocument>("User", UserSchema);
+  mongoose.models.User || mongoose.model<IUserDocument>("user", UserSchema);

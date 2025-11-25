@@ -4,12 +4,12 @@ import { IManufactureMaterial } from "./manufactureMaterial.interface";
 
 const ManufactureMaterialSchema: Schema<IManufactureMaterial> = new Schema(
   {
-    name: {
+    manufacture_material_name: {
       type: String,
       required: true,
       unique: true,
     },
-    unit: {
+    manufacture_material_unit: {
       type: String,
       required: true,
     },
@@ -19,4 +19,4 @@ const ManufactureMaterialSchema: Schema<IManufactureMaterial> = new Schema(
 
 export const ManufactureMaterial: Model<IManufactureMaterial> =
   mongoose.models.ManufactureMaterial ||
-  mongoose.model<IManufactureMaterial>("ManufactureMaterial", ManufactureMaterialSchema);
+  mongoose.model<IManufactureMaterial>("manufacture_material", ManufactureMaterialSchema);

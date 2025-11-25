@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 
 
 export interface IBranch {
-  name: string;
-  phone: string; 
-  staff?: Types.ObjectId[];          
+  branch_name: string;
+  branch_phone: string; 
+  branch_staffs?: Types.ObjectId[];          
 }

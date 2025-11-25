@@ -10,7 +10,7 @@ import { paginationHelper } from "../../../../helpers/paginationHelper";
 // Create Bank Account
 const createBankBalance = async (data: IBankBalance) => {
   const exists = await BankBalanceModel.findOne({
-    accountNumber: data.account_number,
+    account_number: data.account_number,
   });
 
   if (exists) {
@@ -99,7 +99,7 @@ const updateInfoBankBalance = async (
 
   if (payload.account_number) {
     const exists = await BankBalanceModel.findOne({
-      accountNumber: payload.account_number,
+      account_number: payload.account_number,
       _id: { $ne: id },
     });
 

@@ -27,6 +27,7 @@ const createCashBalance = async (data: ICashBalance) => {
 
   // Prevent setting balance inside create
   if (data.cash_balance !== undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     delete (data as any).cash_balance;
   }
 

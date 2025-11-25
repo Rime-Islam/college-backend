@@ -1,24 +1,18 @@
 import { ObjectId, Types } from "mongoose";
-
-export interface IManufactureMaterial {
-  name: string;
-}
+ 
 
 export interface ISupplier {
   _id?: ObjectId;
-  name: string;
-  phone: string;
-  notes?: string;
+  supplier_name: string;
+  supplier_phone: string;
+  supplier_notes?: string;
   account_balance: number;
-  account_type: "to_pay" | "to_receive";
-
-  sold_materials?: IManufactureMaterial[] | Types.ObjectId[];
-
+  account_type: "to_pay" | "to_receive"; 
   branch_id: Types.ObjectId;
 }
 export interface ISupplierPayload {
-  name: string;
-  phone: string;
-  notes?: string;
+  supplier_name: string;
+  supplier_phone: string;
+  supplier_notes?: string;
   branch_id: Types.ObjectId;
 }

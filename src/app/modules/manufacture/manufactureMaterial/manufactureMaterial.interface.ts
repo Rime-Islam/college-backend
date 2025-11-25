@@ -1,12 +1,12 @@
 export interface IManufactureMaterial {
   _id?: string;
-  name: string;
-  unit: string;
+  manufacture_material_name: string;
+  manufacture_material_unit: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 export interface IManufactureMaterialPayload {
-  name: string;
-  unit: string;
+  manufacture_material_name: string;
+  manufacture_material_unit: string;
 }
