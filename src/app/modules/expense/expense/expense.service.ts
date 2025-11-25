@@ -4,8 +4,9 @@ import { IExpensePayload } from "./expense.interface";
 import { Expense } from "./expense.model";
 import mongoose, { Types } from "mongoose";
 import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
-import { DAMAGE_TITLE, validateDamageExpense } from "./expense.utils";
+import { DAMAGE_TITLE } from "./expense.utils";
 import { Stock } from "../../stock/stock.model";
+import { Product } from "../../product/product/product.model";
 
 export const createExpense = async (payload: IExpensePayload) => {
   const session = await mongoose.startSession();
@@ -38,6 +39,7 @@ export const createExpense = async (payload: IExpensePayload) => {
         );
       }
 
+      // VALIDATE STOCK ID
       if (!Types.ObjectId.isValid(payload.expense_stock_id as Types.ObjectId)) {
         throw new ApiError(
           httpStatus.BAD_REQUEST,
@@ -48,14 +50,28 @@ export const createExpense = async (payload: IExpensePayload) => {
       const stock = await Stock.findById(payload.expense_stock_id)
         .populate("product_id")
         .session(session);
+
       if (!stock) {
         throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
       }
 
-      const product: any = stock.product_id;
-      console.log(product)
-      if (!product) {
+      if (stock.stock_manage_status !== "completed") {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Stock is not completed. Cannot reduce damage quantity."
+        );
+      }
+
+      if (!stock.product_id) {
         throw new ApiError(httpStatus.NOT_FOUND, "Stock product not found");
+      }
+
+      const product = await Product.findById(stock.product_id._id).session(
+        session
+      );
+
+      if (!product) {
+        throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
       }
 
       const availableQty = Number(product.product_quantity || 0);
@@ -82,7 +98,6 @@ export const createExpense = async (payload: IExpensePayload) => {
     const [created] = await Expense.create([payload], { session });
 
     await session.commitTransaction();
-
     return created;
   } catch (err) {
     await session.abortTransaction();
