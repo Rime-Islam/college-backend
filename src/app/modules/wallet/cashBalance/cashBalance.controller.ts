@@ -10,7 +10,7 @@ const createCashBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await CashBalanceService.createCashBalance(req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Cash balance initialized successfully",
     data: result,
@@ -22,7 +22,7 @@ const getCashBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await CashBalanceService.getCashBalance();
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Cash balance fetched successfully",
     data: result,
@@ -34,7 +34,7 @@ const getCashBalance = catchAsync(async (req: Request, res: Response) => {
 //   const result = await CashBalanceService.updateCashBalance(req.body);
 
 //   sendResponse(res, {
-//     statusCode: httpStatus.OK,
+//     status_code: httpStatus.OK,
 //     success: true,
 //     message: "Cash balance updated successfully",
 //     data: result,
@@ -57,7 +57,7 @@ const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
   const result = await CashBalanceService.changeBalance(new_balance);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Cash balance updated successfully",
     data: result,

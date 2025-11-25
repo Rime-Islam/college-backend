@@ -14,7 +14,7 @@ const createSupplier = catchAsync(async (req: Request, res: Response) => {
   const result = await SupplierService.createSupplier(supplierInfo);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Supplier created successfully",
     data: result,
@@ -30,7 +30,7 @@ const getSuppliers = catchAsync(async (req: Request, res: Response) => {
   const result = await SupplierService.getSuppliers(filters, paginationOptions,Object.keys(relation));
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Suppliers retrieved successfully",
     data: result,
@@ -43,7 +43,7 @@ const getSupplierById = catchAsync(async (req: Request, res: Response) => {
   const result = await SupplierService.getSupplierById(id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Supplier retrieved successfully",
     data: result,
@@ -57,7 +57,7 @@ const updateSupplier = catchAsync(async (req: Request, res: Response) => {
   const result = await SupplierService.updateSupplier(id, updateData);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Supplier updated successfully",
     data: result,
@@ -70,7 +70,7 @@ const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
   await SupplierService.deleteSupplier(id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Supplier deleted successfully",
     data: "",

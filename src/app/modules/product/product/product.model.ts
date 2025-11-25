@@ -41,7 +41,7 @@ const ProductSchema = new Schema<IProduct & Document>(
         },
         manufacture_purchase: {
           type: Schema.Types.ObjectId,
-          ref: "ManufacturePurchase",
+          ref: "manufacture_purchase",
           default: null,
         },
         manufacture_quantity: {
@@ -50,7 +50,7 @@ const ProductSchema = new Schema<IProduct & Document>(
         },
       },
     ],
-    quantity: {
+    product_quantity: {
       type: Number,
       required: true,
     },
@@ -67,4 +67,4 @@ const ProductSchema = new Schema<IProduct & Document>(
 );
 
 export const Product: Model<IProduct & Document> =
-  mongoose.models.Product || mongoose.model("Product", ProductSchema);
+  mongoose.models.Product || mongoose.model("product", ProductSchema);

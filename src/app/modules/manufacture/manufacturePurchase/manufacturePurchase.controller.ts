@@ -12,7 +12,7 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
   const result = await manufacturePurchaseService.createPurchase(materialData);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Purchase created successfully",
     data: result,
@@ -30,7 +30,7 @@ const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Purchases fetched successfully",
     meta: result.meta,
@@ -43,7 +43,7 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
   const result = await manufacturePurchaseService.getSinglePurchase(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Purchase fetched successfully",
     data: result,
@@ -55,7 +55,7 @@ const updatePurchase = catchAsync(async (req: Request, res: Response) => {
   const result = await manufacturePurchaseService.updatePurchase(req.params.id, req.body);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Purchase updated successfully",
     data: result,
@@ -67,7 +67,7 @@ const deletePurchase = catchAsync(async (req: Request, res: Response) => {
   await manufacturePurchaseService.deletePurchase(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Purchase deleted successfully",
     data: "",

@@ -26,7 +26,7 @@ export const createRole: RequestHandler = async (req, res, next) => {
       success: true,
       message: "Role created",
       data: result,
-      statusCode: httpStatus.OK,
+      status_code: httpStatus.OK,
     });
   } catch (err) {
     next(err);
@@ -42,7 +42,7 @@ export const getRoles: RequestHandler = async (req, res, next) => {
       success: true,
       message: "Roles fetched",
       data: result,
-      statusCode: httpStatus.OK,
+      status_code: httpStatus.OK,
     });
   } catch (err) {
     next(err);
@@ -72,7 +72,7 @@ export const updateRole: RequestHandler = async (req, res, next) => {
       success: true,
       message: "Role updated",
       data: result,
-      statusCode: httpStatus.OK,
+      status_code: httpStatus.OK,
     });
   } catch (err) {
     next(err);
@@ -94,7 +94,7 @@ export const deleteRole: RequestHandler = async (req, res, next) => {
       success: true,
       message: "Role deleted",
       data: result,
-      statusCode: httpStatus.OK,
+      status_code: httpStatus.OK,
     });
   } catch (err) {
     next(err);

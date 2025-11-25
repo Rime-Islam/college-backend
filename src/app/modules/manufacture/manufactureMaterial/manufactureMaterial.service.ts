@@ -25,7 +25,7 @@ const getAllMaterials = async (
 ) => {
   const { search_term, ...filterData } = filters;
 
-  const searchFields = ["name", "unit"];
+  const searchFields = ["manufacture_material_name", "manufacture_material_unit"];
   const andCondition = [];
 
   if (search_term) {

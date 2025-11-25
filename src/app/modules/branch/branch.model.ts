@@ -3,22 +3,22 @@ import { IBranch } from "./branch.interface";
 
 const BranchSchema: Schema<IBranch> = new Schema(
   {
-    name: 
+    branch_name: 
     { 
       type: String, 
       required: true 
     },
-    phone: 
+    branch_phone: 
     { 
       type: String, 
       required: true 
     },
  
-    staff: 
+    branch_staffs: 
     [
       { 
         type: Schema.Types.ObjectId, 
-        ref: "Staff" 
+        ref: "user" 
       }
     ],
   },
@@ -26,4 +26,4 @@ const BranchSchema: Schema<IBranch> = new Schema(
 );
 
 export const BranchModel: Model<IBranch> =
-  mongoose.models.Branch || mongoose.model<IBranch>("Branch", BranchSchema);
+  mongoose.models.Branch || mongoose.model<IBranch>("branch", BranchSchema);

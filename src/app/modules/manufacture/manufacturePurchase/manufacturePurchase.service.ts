@@ -22,7 +22,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
       throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Purchase");
     }
 
-    const total_cost = purchase.buying_price * purchase.quantity;
+    const total_cost = purchase.buying_price * purchase.manufacture_purchase_quantity;
 
     // 1. Read previous supplier balance
     const supplier = await SupplierModel.findById(purchase.supplier_id).session(
@@ -39,7 +39,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
     const updated_balance = previous_balance + total_cost;
 
     // 3. Decide accountType based on updated balance
-    const account_type = updated_balance < 0 ? "toReceive" : "toPay";
+    const account_type = updated_balance < 0 ? "to_receive" : "to_pay";
 
     // 4. Update supplier with correct values
     await SupplierModel.findByIdAndUpdate(

@@ -11,7 +11,7 @@ const createUser = catchAsync(async (req: Request, res: Response) => {
   const result = await UserService.createUser(userData);
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "User created successfully",
     data: result,
@@ -26,7 +26,7 @@ const updateUser = catchAsync(async (req: Request, res: Response) => {
   }
   const result = await UserService.updateUser(req.user, userData);
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "User Update successfully",
     data: result,
@@ -51,7 +51,7 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   });
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Password changed successfully",
     data: result,
@@ -71,7 +71,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
   });
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Login successful",
     data: result,
@@ -80,7 +80,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 
 const getUser = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Fetch successful",
     data: req.user,
@@ -95,7 +95,7 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
   });
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Logout successful",
     data: null,

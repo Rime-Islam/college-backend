@@ -7,19 +7,19 @@ export type ISupplierFilterOption = {
 
 const SupplierSchema = new Schema<ISupplier>(
   {
-    name: {
+    supplier_name: {
       type: String,
       required: true,
       trim: true,
     },
 
-    phone: {
+    supplier_phone: {
       type: String,
       required: true,
       trim: true,
     },
 
-    notes: {
+    supplier_notes: {
       type: String,
       default: "",
     },
@@ -33,17 +33,10 @@ const SupplierSchema = new Schema<ISupplier>(
       type: String,
       enum: ["to_pay", "to_receive"], // Allowed string values
       required: true,
-    },
-    
-    sold_materials: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "ManufacturePurchase",
-      },
-    ],
+    }, 
     branch_id: {
       type: Schema.Types.ObjectId,
-      ref: "Branch",
+      ref: "branch",
       required: true,
     },
   },
@@ -61,4 +54,4 @@ SupplierSchema.pre("validate", function (next) {
 
 export const SupplierModel =
   mongoose.models.Supplier ||
-  mongoose.model<ISupplier>("Supplier", SupplierSchema);
+  mongoose.model<ISupplier>("supplier", SupplierSchema);

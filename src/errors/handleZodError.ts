@@ -11,11 +11,11 @@ const handleZodHandler = (error: ZodError): IGenericErrorResponse => {
       message: issue.message,
     };
   });
-  const statusCode = 400;
+  const status_code = 400;
   return {
-    statusCode,
+    status_code,
     message: 'Zod validation error',
-    errorMessages: errors,
+    error_messages: errors,
   };
 };
 

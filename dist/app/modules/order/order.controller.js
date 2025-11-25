@@ -23,7 +23,7 @@ const paginationConst_1 = require("../../../constants/paginationConst");
 const createOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield order_service_1.OrderService.createOrder(req.body);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.CREATED,
+        status_code: http_status_1.default.CREATED,
         success: true,
         message: "Order created successfully",
         data: result,
@@ -41,7 +41,7 @@ const getAllOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
     const paginationOptions = (0, pick_1.default)(req.query, paginationConst_1.paginationFields);
     const result = yield order_service_1.OrderService.getAllOrders(filters, paginationOptions);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
+        status_code: http_status_1.default.OK,
         success: true,
         message: "Orders fetched successfully",
         meta: result.meta,
@@ -52,7 +52,7 @@ const getAllOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
 const getSingleOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield order_service_1.OrderService.getSingleOrder(req.params.id);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
+        status_code: http_status_1.default.OK,
         success: true,
         message: "Order fetched successfully",
         data: result,
@@ -62,7 +62,7 @@ const getSingleOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
 const updateOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield order_service_1.OrderService.updateOrder(req.params.id, req.body);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
+        status_code: http_status_1.default.OK,
         success: true,
         message: "Order updated successfully",
         data: result,
@@ -72,7 +72,7 @@ const updateOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
 const deleteOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield order_service_1.OrderService.deleteOrder(req.params.id);
     (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
+        status_code: http_status_1.default.OK,
         success: true,
         message: "Order deleted successfully",
         data: result,

@@ -8,7 +8,7 @@ import { BranchModel } from "./branch.model";
 import httpStatus from "http-status";
 
 const createBranch = async (data: IBranch) => {
-  const existingBranch = await BranchModel.findOne({ phone: data.phone });
+  const existingBranch = await BranchModel.findOne({ phone: data.branch_phone });
   if (existingBranch) {
     throw new ApiError(
       httpStatus.CONFLICT,
@@ -30,7 +30,7 @@ const getAllBranches = async (
 ) => {
   const { search_term, ...filterData } = filters;
 
-  const searchFields = ["name", "phone"];
+  const searchFields = ["branch_name", "branch_phone"];
   const andCondition = [];
 
   // Search term condition
@@ -92,9 +92,9 @@ const getSingleBranch = async (id: string) => {
 
 const updateBranch = async (id: string, payload: Partial<IBranch>) => {
   // If phone is being updated, check if it's already in use by another branch
-  if (payload.phone) {
+  if (payload.branch_phone) {
     const existingBranch = await BranchModel.findOne({
-      phone: payload.phone,
+      phone: payload.branch_phone,
       _id: { $ne: id },
     });
     if (existingBranch) {

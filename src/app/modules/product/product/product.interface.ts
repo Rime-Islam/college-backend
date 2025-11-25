@@ -15,7 +15,7 @@ export interface IProduct {
   product_image: IImage;
   unit_name: string;
   selling_price: number;
-  quantity: number;
+  product_quantity: number;
   discount_percentage?: number;
   discount_amount?: number;
   manufacture: {

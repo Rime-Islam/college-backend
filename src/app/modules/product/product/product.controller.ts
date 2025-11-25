@@ -39,7 +39,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.CREATED,
+    status_code: httpStatus.CREATED,
     success: true,
     message: "Product created successfully",
     data: result,
@@ -47,7 +47,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["name", "unit_name", "search_term"]);
+  const filters = pick(req.query, ["product_name", "unit_name", "search_term"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await ProductService.getAllProducts(
@@ -56,7 +56,7 @@ const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Products fetched successfully",
     meta: result.meta,
@@ -68,7 +68,7 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await ProductService.getSingleProduct(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Product fetched successfully",
     data: result,
@@ -108,7 +108,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
   );
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Product updated successfully",
     data: result,
@@ -119,7 +119,7 @@ const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   await ProductService.deleteProduct(req.params.id);
 
   sendResponse(res, {
-    statusCode: httpStatus.OK,
+    status_code: httpStatus.OK,
     success: true,
     message: "Product deleted successfully",
     data: "",
