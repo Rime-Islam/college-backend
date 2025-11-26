@@ -7,6 +7,7 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { Stock } from "../../stock/stock.model";
+import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 
 const createProduct = async (
   parsedData: IProduct
@@ -101,14 +102,12 @@ const updateProduct = async (
   id: string,
   parsedData: Partial<IProduct>,
   userId: string
-  // productFile?: string | undefined,
-  // productFile_key?: string | undefined
 ) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    console.log(userId)
+    console.log(userId);
     const existingProduct = await Product.findById(id).session(session);
 
     if (!existingProduct) {
@@ -118,6 +117,7 @@ const updateProduct = async (
     let totalManufactureCost = 0;
 
     if (parsedData.manufacture?.manufacture_products?.length) {
+      // Calculate total manufacture cost
       parsedData.manufacture.manufacture_products.forEach((item) => {
         const cost =
           Number(item.manufacture_cost) * Number(item.manufacture_quantity);
@@ -125,6 +125,41 @@ const updateProduct = async (
       });
 
       parsedData.manufacture.total_manufacture_cost = totalManufactureCost;
+
+      // Update manufacture purchase quantities
+      for (const item of parsedData.manufacture.manufacture_products) {
+        if (item.manufacture_purchase && item.manufacture_quantity) {
+          const manufacturePurchase = await ManufacturePurchase.findById(
+            item.manufacture_purchase
+          ).session(session);
+
+          if (!manufacturePurchase) {
+            throw new ApiError(
+              httpStatus.NOT_FOUND,
+              `Manufacture purchase ${item.manufacture_purchase} not found`
+            );
+          }
+
+          const newQuantity =
+            manufacturePurchase.manufacture_purchase_quantity -
+            Number(item.manufacture_quantity);
+
+          if (newQuantity < 0) {
+            throw new ApiError(
+              httpStatus.BAD_REQUEST,
+              `Insufficient quantity in manufacture purchase ${item.manufacture_purchase}. Available: ${manufacturePurchase.manufacture_purchase_quantity}, Required: ${item.manufacture_quantity}`
+            );
+          }
+
+          await ManufacturePurchase.findByIdAndUpdate(
+            item.manufacture_purchase,
+            {
+              $set: { manufacture_purchase_quantity: newQuantity },
+            },
+            { session }
+          );
+        }
+      }
     }
 
     const updatedProduct = await Product.findByIdAndUpdate(
@@ -143,12 +178,13 @@ const updateProduct = async (
           product_id: updatedProduct._id,
           product_manufacture_cost: totalManufactureCost,
           selling_price:
-          parsedData.selling_price ?? updatedProduct.selling_price,
+            parsedData.selling_price ?? updatedProduct.selling_price,
           // created_by: userId,
         },
       ],
       { session }
     );
+
     await session.commitTransaction();
     session.endSession();
 
