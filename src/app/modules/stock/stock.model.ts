@@ -30,25 +30,28 @@ const StockSchema = new Schema<IStock>(
     //   required: true,
     // },
 
-    due_amount: {
-      type: Number,
-      default: 0,
-    },
-
-    paid_amount: {
-      type: Number,
-      default: 0,
-    },
-
-    // remaining_quantity: {
+    // due_amount: {
     //   type: Number,
     //   default: 0,
     // },
 
+    // paid_amount: {
+    //   type: Number,
+    //   default: 0,
+    // },
+    expiry_date:{
+      type: Date
+    },
+
+    quantity: {
+      type: Number,
+      default: 0,
+    },
+
     stock_manage_status: {
       type: String,
-      enum: ["pending", "completed", "cancel"],
-      default: "pending",
+      enum: ["active", "inactive"],
+      default: "active",
     },
 
     created_by: {

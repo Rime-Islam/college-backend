@@ -17,9 +17,10 @@ export interface IProduct {
   selling_price?: number;
   product_quantity?: number;
   discount_percentage?: number;
+  status: "active" | "inactive";     
   discount_amount?: number;
+  total_manufacture_cost: number;
   manufacture?: {
-    total_manufacture_cost: number;
     manufacture_products: IManufacture[];
   };
 }

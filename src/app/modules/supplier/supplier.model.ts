@@ -29,15 +29,9 @@ const SupplierSchema = new Schema<ISupplier>(
       default: 0,
     },
 
-    account_type: {
-      type: String,
-      enum: ["to_pay", "to_receive"], // Allowed string values
-      required: true,
-    }, 
     branch_id: {
       type: Schema.Types.ObjectId,
       ref: "branch",
-      required: true,
     },
   },
   {
