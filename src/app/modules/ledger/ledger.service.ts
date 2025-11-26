@@ -4,12 +4,51 @@ import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { Ledger } from "./ledger.model";
 import httpStatus from "http-status";
+import { TLedgerPayload } from "./ledger.interface";
 
 interface ILedgerFilter {
   ledger_category?: string;
   payment_by?: string;
   search_term?: string;
 }
+
+
+
+export const publishLedger = async (payload: TLedgerPayload) => {
+  if (!payload.ledger_title) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Ledger title is required");
+  }
+
+  if (!payload.ledger_category) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Ledger category is required");
+  }
+ 
+  payload.ledger_credit_amount = payload.ledger_credit_amount ?? 0;
+  payload.ledger_debit_amount = payload.ledger_debit_amount ?? 0;
+ 
+  if (
+    payload.ledger_credit_amount < 0 ||
+    payload.ledger_debit_amount < 0
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Amount cannot be negative"
+    );
+  }
+
+  const ledger = await Ledger.create(payload);
+
+  if (!ledger) {
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Failed to publish ledger"
+    );
+  }
+
+  return ledger;
+};
+
+
 
 const getAllLedgers = async (
   filters: ILedgerFilter,
