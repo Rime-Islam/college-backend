@@ -37,17 +37,17 @@ exports.Ledger = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const ledgerSchema = new mongoose_1.Schema({
     ledger_title: { type: String, required: true, trim: true },
-    ledger_category: { type: String, required: true },
-    ledger_debit_amount: { type: Number, default: 0 },
-    ledger_credit_amount: { type: Number, default: 0 },
+    ledger_category: { type: String, required: true, trim: true },
+    ledger_debit_amount: { type: Number, default: 0, min: 0 },
+    ledger_credit_amount: { type: Number, default: 0, min: 0 },
     payment_by: {
         type: String,
-        enum: ["cash", "bank"],
+        enum: ["cash", "bank", null],
         default: null,
     },
     balance_after: { type: Number, default: 0 },
-    ledger_notes: { type: String, trim: true },
-    createdBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "user" },
+    ledger_notes: { type: String, trim: true, default: "" },
+    created_by: { type: mongoose_1.Schema.Types.ObjectId, ref: "user", required: true },
 }, { timestamps: true });
 exports.Ledger = mongoose_1.default.models.Ledger ||
     mongoose_1.default.model("ledger", ledgerSchema);

@@ -78,7 +78,6 @@ const getSingleProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 
 const updateProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const { id } = req.params;
-    console.log(id);
     const data = req.body;
     const userId = (_a = req === null || req === void 0 ? void 0 : req.user) === null || _a === void 0 ? void 0 : _a._id;
     // let productFile;

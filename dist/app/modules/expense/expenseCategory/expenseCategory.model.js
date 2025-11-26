@@ -36,7 +36,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ExpenseCategory = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const expenseCategorySchema = new mongoose_1.Schema({
-    expense_category_name: { type: String, required: true, trim: true },
+    expense_category_name: {
+        type: String,
+        required: true,
+        trim: true,
+        unique: true,
+    },
 }, { timestamps: true });
 exports.ExpenseCategory = mongoose_1.default.models.ExpenseCategory ||
     mongoose_1.default.model("expense_category", expenseCategorySchema);

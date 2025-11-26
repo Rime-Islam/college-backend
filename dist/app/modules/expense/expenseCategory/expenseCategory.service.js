@@ -16,8 +16,23 @@ exports.ExpenseCategoryService = void 0;
 const http_status_1 = __importDefault(require("http-status"));
 const expenseCategory_model_1 = require("./expenseCategory.model");
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
-const createExpenseCategory = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield expenseCategory_model_1.ExpenseCategory.create(payload);
+const createExpenseCategory = (_a) => __awaiter(void 0, [_a], void 0, function* ({ expense_category_name, }) {
+    // Validate
+    if (!expense_category_name || typeof expense_category_name !== "string") {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, "expense_category_name is required");
+    }
+    // Check duplicate
+    const normalizedName = expense_category_name.trim().toLowerCase();
+    const exist = yield expenseCategory_model_1.ExpenseCategory.findOne({
+        expense_category_name: { $regex: new RegExp(`^${normalizedName}$`, "i") },
+    });
+    if (exist) {
+        throw new ApiError_1.default(http_status_1.default.CONFLICT, "expense_category_name already exists");
+    }
+    // Create
+    const result = yield expenseCategory_model_1.ExpenseCategory.create({
+        expense_category_name,
+    });
     return result;
 });
 const getAllExpenseCategories = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {

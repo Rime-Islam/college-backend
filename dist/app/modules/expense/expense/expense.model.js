@@ -36,15 +36,30 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Expense = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const expenseSchema = new mongoose_1.Schema({
-    expense_title: { type: String, required: true, trim: true },
+    expense_title: { type: String, trim: true },
     expense_date: { type: Date, required: true },
     expense_category: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "expense_category",
         required: true,
     },
-    expense_amount: { type: Number, required: true },
     expense_note: { type: String, trim: true },
+    expense_amount: { type: Number, required: true },
+    damage_goods_quantity: { type: Number, default: 0 },
+    expense_item_name: { type: String, trim: true },
+    expense_item_id: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        refPath: "expense_item_type",
+    },
+    expense_item_type: {
+        type: String,
+        enum: ["stock", "manufacture_purchase"],
+    },
+    created_by: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: "user",
+        required: true,
+    },
 }, { timestamps: true });
 exports.Expense = mongoose_1.default.models.Expense ||
     mongoose_1.default.model("expense", expenseSchema);

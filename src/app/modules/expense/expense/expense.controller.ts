@@ -71,7 +71,19 @@ const getSingleExpense = catchAsync(async (req: Request, res: Response) => {
 
 // Update Expense
 const updateExpense = catchAsync(async (req: Request, res: Response) => {
-  const result = await ExpenseService.updateExpense(req.params.id, req.body);
+  const data = {
+    ...(req.body.expense_title && { expense_title: req.body.expense_title }),
+    ...(req.body.expense_amount && { expense_amount: req.body.expense_amount }),
+    ...(req.body.expense_note && { expense_note: req.body.expense_note }),
+    // ...(req.body.damage_goods_quantity && {
+    //   damage_goods_quantity: req.body.damage_goods_quantity,
+    // }),
+    /* 
+    #Note: damage_goods_quantity cannot be change
+    
+    */
+  };
+  const result = await ExpenseService.updateExpense(req.params.id, data);
 
   sendResponse(res, {
     status_code: httpStatus.OK,

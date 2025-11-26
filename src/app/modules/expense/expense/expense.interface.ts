@@ -27,6 +27,21 @@ export type IExpensePayload = {
   created_by: Types.ObjectId;
 };
 
+export type IExpenseUpdatePayload = {
+  expense_title?: string;
+  expense_note?: string;
+
+  damage_goods_quantity?: number;
+
+  expense_amount: number;
+  expense_item_id?:
+    | Types.ObjectId
+    | IStock
+    | IStockPayload
+    | IManufactureMaterialPayload
+    | IManufactureMaterial;
+};
+
 export type IExpense = IExpensePayload & {
   _id: Types.ObjectId;
   createdAt: Date;

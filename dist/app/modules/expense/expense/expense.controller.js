@@ -21,7 +21,19 @@ const paginationConst_1 = require("../../../../constants/paginationConst");
 const expense_service_1 = require("./expense.service");
 // Create Expense
 const createExpense = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield expense_service_1.ExpenseService.createExpense(req.body);
+    var _a;
+    const data = {
+        expense_title: req.body.expense_title,
+        expense_date: req.body.expense_date,
+        expense_category: req.body.expense_category,
+        expense_amount: req.body.expense_amount,
+        expense_note: req.body.expense_note,
+        damage_goods_quantity: req.body.damage_goods_quantity,
+        expense_item_type: req.body.expense_item_type,
+        expense_item_id: req.body.expense_item_id,
+        created_by: ((_a = req.user) === null || _a === void 0 ? void 0 : _a.id) || req.body.created_by,
+    };
+    const result = yield expense_service_1.ExpenseService.createExpense(data);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.CREATED,
         success: true,
@@ -32,8 +44,9 @@ const createExpense = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
 // Get All Expenses
 const getAllExpenses = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, [
-        "title",
-        "categoryId",
+        "expense_date",
+        "expense_product_name",
+        "category_id",
         "payment_method",
         "search_term",
     ]);
@@ -59,7 +72,8 @@ const getSingleExpense = (0, catchAsync_1.default)((req, res) => __awaiter(void 
 }));
 // Update Expense
 const updateExpense = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield expense_service_1.ExpenseService.updateExpense(req.params.id, req.body);
+    const data = Object.assign(Object.assign(Object.assign({}, (req.body.expense_title && { expense_title: req.body.expense_title })), (req.body.expense_amount && { expense_amount: req.body.expense_amount })), (req.body.expense_note && { expense_note: req.body.expense_note }));
+    const result = yield expense_service_1.ExpenseService.updateExpense(req.params.id, data);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,

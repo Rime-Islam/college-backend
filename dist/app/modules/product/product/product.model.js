@@ -35,10 +35,12 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Product = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
+// Image Schema
 const ImageSchema = new mongoose_1.Schema({
     location: { type: String },
     key: { type: String },
 }, { _id: false });
+// Manufacture Schema
 const ManufactureSchema = new mongoose_1.Schema({
     manufacture_cost: { type: Number, required: true },
     manufacture_purchase: {
@@ -46,11 +48,9 @@ const ManufactureSchema = new mongoose_1.Schema({
         ref: "manufacture_purchase",
         default: null,
     },
-    manufacture_quantity: {
-        type: Number,
-        default: 0,
-    },
+    manufacture_quantity: { type: Number, default: 0 },
 }, { _id: false });
+// Product Schema
 const ProductSchema = new mongoose_1.Schema({
     product_name: { type: String, required: true },
     product_image: ImageSchema,
@@ -59,9 +59,19 @@ const ProductSchema = new mongoose_1.Schema({
     product_quantity: { type: Number },
     discount_percentage: { type: Number },
     discount_amount: { type: Number },
+    status: {
+        type: String,
+        enum: ["active", "inactive"],
+        default: "active",
+    },
+    total_manufacture_cost: {
+        type: Number,
+        required: true,
+        default: 0,
+    },
     manufacture: {
-        total_manufacture_cost: { type: Number, default: 0 },
         manufacture_products: [ManufactureSchema],
     },
 }, { timestamps: true });
-exports.Product = mongoose_1.default.models.Product || mongoose_1.default.model("product", ProductSchema);
+exports.Product = mongoose_1.default.models.Product ||
+    mongoose_1.default.model("product", ProductSchema);

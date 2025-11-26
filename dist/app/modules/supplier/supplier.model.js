@@ -54,15 +54,9 @@ const SupplierSchema = new mongoose_1.Schema({
         type: Number,
         default: 0,
     },
-    account_type: {
-        type: String,
-        enum: ["to_pay", "to_receive"], // Allowed string values
-        required: true,
-    },
     branch_id: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "branch",
-        required: true,
     },
 }, {
     timestamps: true,

@@ -1,6 +1,6 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IExpensePayload } from "./expense.interface";
+import { IExpensePayload, IExpenseUpdatePayload } from "./expense.interface";
 import { Expense } from "./expense.model";
 import mongoose, { ClientSession, SortOrder, Types } from "mongoose";
 import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
@@ -160,14 +160,20 @@ const getSingleExpense = async (id: string) => {
   return result;
 };
 
-const updateExpense = async (id: string, payload: Partial<IExpensePayload>) => {
-  const updated = await Expense.findByIdAndUpdate(id, payload, {
-    new: true,
-    runValidators: true,
-  });
+const updateExpense = async (
+  id: string,
+  payload: Partial<IExpenseUpdatePayload>
+) => {
+  const expense = await Expense.findById(id).populate("expense_item_id");
+  if (!expense) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Expense not found!");
+  }
+  const updated = await Expense.findByIdAndUpdate(expense._id, {
+    ...payload,
+  }).populate("expense_item_id");
 
   if (!updated) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Expense not found!");
+    throw new ApiError(httpStatus.NOT_FOUND, "Expense Update failed!");
   }
 
   return updated;

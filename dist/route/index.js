@@ -14,6 +14,7 @@ const auth_route_1 = require("../app/modules/authentication/auth.route");
 const wallet_route_1 = require("../app/modules/wallet/wallet.route");
 const expense_route_1 = require("../app/modules/expense/expense.route");
 const stock_route_1 = require("../app/modules/stock/stock.route");
+const ledger_route_1 = require("../app/modules/ledger/ledger.route");
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -47,13 +48,18 @@ const moduleRoutes = [
     {
         path: "/wallet",
         route: wallet_route_1.WalletRouter,
-    }, {
+    },
+    {
         path: "/expense",
         route: expense_route_1.ExpenseModuleRoutes,
     },
     {
         path: "/stock",
         route: stock_route_1.StockRoutes,
+    },
+    {
+        path: "/ledger",
+        route: ledger_route_1.LedgerRoutes,
     },
 ];
 moduleRoutes.forEach((route) => {

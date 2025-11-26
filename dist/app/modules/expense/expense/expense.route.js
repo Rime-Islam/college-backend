@@ -9,7 +9,7 @@ const expense_controller_1 = require("./expense.controller");
 const router = express_1.default.Router();
 // Create Expense
 router.post("/", expense_controller_1.ExpenseController.createExpense);
-// Get All Expenses (with filters + pagination)
+// Get All Expenses 
 router.get("/", expense_controller_1.ExpenseController.getAllExpenses);
 // Get Single Expense
 router.get("/:id", expense_controller_1.ExpenseController.getSingleExpense);

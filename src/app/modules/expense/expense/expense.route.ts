@@ -14,7 +14,7 @@ router.get("/", ExpenseController.getAllExpenses);
 router.get("/:id", ExpenseController.getSingleExpense);
 
 // Update Expense
-router.patch("/:id", ExpenseController.updateExpense);
+router.patch("/:id",  ExpenseController.updateExpense);
 
 // Delete Expense
 router.delete("/:id", ExpenseController.deleteExpense);

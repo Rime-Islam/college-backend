@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -16,30 +49,64 @@ exports.ExpenseService = void 0;
 const http_status_1 = __importDefault(require("http-status"));
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const expense_model_1 = require("./expense.model");
+const mongoose_1 = __importStar(require("mongoose"));
+const expenseCategory_model_1 = require("../expenseCategory/expenseCategory.model");
+const paginationHelper_1 = require("../../../../helpers/paginationHelper");
+const expense_utils_1 = __importDefault(require("./expense.utils"));
+const handleDamageExpense = (payload, session) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!payload.expense_item_type)
+        throw new ApiError_1.default(400, "expense_item_type is required for damage goods");
+    if (!payload.expense_item_id)
+        throw new ApiError_1.default(400, "expense_item_id is required for damage goods");
+    if (!mongoose_1.Types.ObjectId.isValid(payload.expense_item_id))
+        throw new ApiError_1.default(400, "expense_item_id must be a valid ObjectId");
+    const damageQty = expense_utils_1.default.validateDamageQty(payload.damage_goods_quantity);
+    if (payload.expense_item_type === "stock") {
+        return expense_utils_1.default.handleStockDamage(payload, damageQty, session);
+    }
+    if (payload.expense_item_type === "manufacture_purchase") {
+        return expense_utils_1.default.handleMaterialDamage(payload, damageQty, session);
+    }
+    throw new ApiError_1.default(400, "expense_item_type must be either 'stock' or 'manufacture_purchase'");
+});
 const createExpense = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield expense_model_1.Expense.create(payload);
-    return result;
+    var _a;
+    const session = yield mongoose_1.default.startSession();
+    try {
+        session.startTransaction();
+        // Validate category
+        if (!mongoose_1.Types.ObjectId.isValid(payload.expense_category))
+            throw new ApiError_1.default(400, "expense_category must be a valid ObjectId");
+        const category = yield expenseCategory_model_1.ExpenseCategory.findById(payload.expense_category).session(session);
+        if (!category)
+            throw new ApiError_1.default(404, "expense_category not found");
+        const isDamage = ((_a = category.expense_category_name) === null || _a === void 0 ? void 0 : _a.trim().toLowerCase()) ===
+            expense_utils_1.default.DAMAGE_TITLE;
+        if (isDamage)
+            yield handleDamageExpense(payload, session);
+        // Save expense
+        const [created] = yield expense_model_1.Expense.create([payload], { session });
+        yield session.commitTransaction();
+        return created;
+    }
+    catch (err) {
+        yield session.abortTransaction();
+        throw err;
+    }
+    finally {
+        session.endSession();
+    }
 });
 const getAllExpenses = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
-    const { page, limit, skip, sortBy, sortOrder } = paginationOptions;
+    const { page, limit, skip, sort_by, sort_order } = paginationHelper_1.paginationHelper.calculatePagination(paginationOptions);
     const andConditions = [];
+    const searchFields = ["expense_title", "expense_item_id", "expense_category"];
     // Search term
     if (filters.search_term) {
         andConditions.push({
-            $or: [
-                {
-                    expense_title: {
-                        $regex: filters.search_term,
-                        $options: "i",
-                    },
-                },
-                {
-                    expense_note: {
-                        $regex: filters.search_term,
-                        $options: "i",
-                    },
-                },
-            ],
+            $or: searchFields.map((field) => ({
+                [field]: { $regex: filters.search_term, $options: "i" },
+            })),
         });
     }
     // Filter by title
@@ -67,12 +134,18 @@ const getAllExpenses = (filters, paginationOptions) => __awaiter(void 0, void 0,
     const whereCondition = andConditions.length > 0 ? { $and: andConditions } : {};
     // Sorting
     const sortConditions = {};
-    if (sortBy && sortOrder) {
-        sortConditions[sortBy] = sortOrder;
+    if (sort_by && sort_order) {
+        sortConditions[sort_by] = sort_order;
     }
     // Data Fetch
-    const data = yield expense_model_1.Expense.find(whereCondition)
-        .populate("expense_category")
+    const data = yield expense_model_1.Expense.find(whereCondition, { _id: 0 })
+        .populate("expense_category", {
+        updatedAt: 0,
+        __v: 0,
+        createdAt: 0,
+        _id: 0,
+    })
+        .populate("expense_item_id", { updatedAt: 0, __v: 0 })
         .sort(sortConditions)
         .skip(skip)
         .limit(limit);
@@ -94,12 +167,13 @@ const getSingleExpense = (id) => __awaiter(void 0, void 0, void 0, function* () 
     return result;
 });
 const updateExpense = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const updated = yield expense_model_1.Expense.findByIdAndUpdate(id, payload, {
-        new: true,
-        runValidators: true,
-    });
-    if (!updated) {
+    const expense = yield expense_model_1.Expense.findById(id).populate("expense_item_id");
+    if (!expense) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Expense not found!");
+    }
+    const updated = yield expense_model_1.Expense.findByIdAndUpdate(expense._id, Object.assign({}, payload)).populate("expense_item_id");
+    if (!updated) {
+        throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Expense Update failed!");
     }
     return updated;
 });

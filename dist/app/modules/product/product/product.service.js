@@ -30,6 +30,7 @@ const product_model_1 = require("./product.model");
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const paginationHelper_1 = require("../../../../helpers/paginationHelper");
 const stock_model_1 = require("../../stock/stock.model");
+const manufacturePurchase_model_1 = require("../../manufacture/manufacturePurchase/manufacturePurchase.model");
 const createProduct = (parsedData
 // productFile: string | undefined,
 // productFile_key: string | undefined
@@ -92,11 +93,8 @@ const getSingleProduct = (id) => __awaiter(void 0, void 0, void 0, function* () 
     }
     return product;
 });
-const updateProduct = (id, parsedData, userId
-// productFile?: string | undefined,
-// productFile_key?: string | undefined
-) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c;
+const updateProduct = (id, parsedData, userId) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c, _d, _e, _f, _g;
     const session = yield mongoose_1.default.startSession();
     session.startTransaction();
     try {
@@ -107,22 +105,44 @@ const updateProduct = (id, parsedData, userId
         }
         let totalManufactureCost = 0;
         if ((_b = (_a = parsedData.manufacture) === null || _a === void 0 ? void 0 : _a.manufacture_products) === null || _b === void 0 ? void 0 : _b.length) {
+            // Calculate total manufacture cost
             parsedData.manufacture.manufacture_products.forEach((item) => {
                 const cost = Number(item.manufacture_cost) * Number(item.manufacture_quantity);
                 totalManufactureCost += cost;
             });
-            parsedData.manufacture.total_manufacture_cost = totalManufactureCost;
+            // Set total_manufacture_cost at product level (not inside manufacture object)
+            parsedData.total_manufacture_cost = totalManufactureCost;
+            // Update manufacture purchase quantities
+            for (const item of parsedData.manufacture.manufacture_products) {
+                if (item.manufacture_purchase && item.manufacture_quantity) {
+                    const manufacturePurchase = yield manufacturePurchase_model_1.ManufacturePurchase.findById(item.manufacture_purchase).session(session);
+                    if (!manufacturePurchase) {
+                        throw new ApiError_1.default(http_status_1.default.NOT_FOUND, `Manufacture purchase ${item.manufacture_purchase} not found`);
+                    }
+                    const newQuantity = manufacturePurchase.manufacture_purchase_quantity -
+                        Number(item.manufacture_quantity);
+                    if (newQuantity < 0) {
+                        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, `Insufficient quantity in manufacture purchase ${item.manufacture_purchase}. Available: ${manufacturePurchase.manufacture_purchase_quantity}, Required: ${item.manufacture_quantity}`);
+                    }
+                    yield manufacturePurchase_model_1.ManufacturePurchase.findByIdAndUpdate(item.manufacture_purchase, {
+                        $set: { manufacture_purchase_quantity: newQuantity },
+                    }, { session });
+                }
+            }
         }
         const updatedProduct = yield product_model_1.Product.findByIdAndUpdate(id, { $set: parsedData }, { new: true, runValidators: true, session });
         if (!updatedProduct) {
             throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Product update failed");
         }
+        // Create stock entry with all required fields
         yield stock_model_1.Stock.create([
             {
                 product_id: updatedProduct._id,
                 product_manufacture_cost: totalManufactureCost,
                 selling_price: (_c = parsedData.selling_price) !== null && _c !== void 0 ? _c : updatedProduct.selling_price,
-                // created_by: userId,
+                quantity: (_e = (_d = parsedData.product_quantity) !== null && _d !== void 0 ? _d : updatedProduct.product_quantity) !== null && _e !== void 0 ? _e : 0,
+                stock_manage_status: (_g = (_f = parsedData.status) !== null && _f !== void 0 ? _f : updatedProduct.status) !== null && _g !== void 0 ? _g : "active",
+                created_by: userId,
             },
         ], { session });
         yield session.commitTransaction();
