@@ -98,7 +98,7 @@ const getSingleProduct = async (id: string) => {
   return product;
 };
 
-const updateProduct = async (
+const SellingProduct = async (
   id: string,
   parsedData: Partial<IProduct>,
   userId: string
@@ -117,17 +117,14 @@ const updateProduct = async (
     let totalManufactureCost = 0;
 
     if (parsedData.manufacture?.manufacture_products?.length) {
-      // Calculate total manufacture cost
       parsedData.manufacture.manufacture_products.forEach((item) => {
         const cost =
           Number(item.manufacture_cost) * Number(item.manufacture_quantity);
         totalManufactureCost += cost;
       });
 
-      // Set total_manufacture_cost at product level (not inside manufacture object)
       parsedData.total_manufacture_cost = totalManufactureCost;
 
-      // Update manufacture purchase quantities
       for (const item of parsedData.manufacture.manufacture_products) {
         if (item.manufacture_purchase && item.manufacture_quantity) {
           const manufacturePurchase = await ManufacturePurchase.findById(
@@ -163,6 +160,16 @@ const updateProduct = async (
       }
     }
 
+     await Stock.findOne({ product_id: id }).session(session);
+
+    const stockQuantity = parsedData.product_quantity || 0;
+
+    const newProductQuantity = 
+      (existingProduct.product_quantity || 0) + 
+      (parsedData.product_quantity || 0);
+
+    parsedData.product_quantity = newProductQuantity;
+
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
       { $set: parsedData },
@@ -173,15 +180,14 @@ const updateProduct = async (
       throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
     }
 
-    // Create stock entry with all required fields
     await Stock.create(
       [
         {
           product_id: updatedProduct._id,
           product_manufacture_cost: totalManufactureCost,
           selling_price:
-            parsedData.selling_price ?? updatedProduct.selling_price,
-          quantity: parsedData.product_quantity ?? updatedProduct.product_quantity ?? 0,
+            parsedData.selling_price ?? updatedProduct.selling_price ?? 0,
+          quantity: stockQuantity, 
           stock_manage_status: parsedData.status ?? updatedProduct.status ?? "active",
           created_by: userId,
         },
@@ -229,6 +235,6 @@ export const ProductService = {
   createProduct,
   getAllProducts,
   getSingleProduct,
-  updateProduct,
+  SellingProduct,
   deleteProduct,
 };
