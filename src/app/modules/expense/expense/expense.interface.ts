@@ -4,6 +4,10 @@ import {
   IExpenseCategory,
   IExpenseCategoryPayload,
 } from "../expenseCategory/expenseCategory.interface";
+import {
+  IManufactureMaterial,
+  IManufactureMaterialPayload,
+} from "../../manufacture/manufactureMaterial/manufactureMaterial.interface";
 
 export type IExpensePayload = {
   expense_title?: string;
@@ -12,8 +16,14 @@ export type IExpensePayload = {
   expense_amount: number;
   expense_note?: string;
   damage_goods_quantity?: number;
-  expense_product_name?: string;
-  expense_stock_id?: Types.ObjectId | IStock | IStockPayload;
+  expense_item_name?: string;
+  expense_item_type?: "stock" | "manufacture_purchase";
+  expense_item_id?:
+    | Types.ObjectId
+    | IStock
+    | IStockPayload
+    | IManufactureMaterialPayload
+    | IManufactureMaterial;
   created_by: Types.ObjectId;
 };
 

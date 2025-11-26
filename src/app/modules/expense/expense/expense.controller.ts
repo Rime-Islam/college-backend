@@ -16,7 +16,8 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
     expense_amount: req.body.expense_amount,
     expense_note: req.body.expense_note,
     damage_goods_quantity: req.body.damage_goods_quantity,
-    expense_stock_id: req.body.expense_stock_id,
+    expense_item_type: req.body.expense_item_type,
+    expense_item_id: req.body.expense_item_id,
     created_by: req.user?.id || req.body.created_by,
   };
 

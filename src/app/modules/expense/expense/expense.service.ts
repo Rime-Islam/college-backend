@@ -2,101 +2,66 @@ import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import { IExpensePayload } from "./expense.interface";
 import { Expense } from "./expense.model";
-import mongoose, { SortOrder, Types } from "mongoose";
+import mongoose, { ClientSession, SortOrder, Types } from "mongoose";
 import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
-import { DAMAGE_TITLE } from "./expense.utils";
-import { Stock } from "../../stock/stock.model";
-import { Product } from "../../product/product/product.model";
+
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
+import ExpenseUtils from "./expense.utils";
 
-export const createExpense = async (payload: IExpensePayload) => {
+const handleDamageExpense = async (
+  payload: IExpensePayload,
+  session: ClientSession
+) => {
+  if (!payload.expense_item_type)
+    throw new ApiError(400, "expense_item_type is required for damage goods");
+
+  if (!payload.expense_item_id)
+    throw new ApiError(400, "expense_item_id is required for damage goods");
+
+  if (!Types.ObjectId.isValid(payload.expense_item_id as Types.ObjectId))
+    throw new ApiError(400, "expense_item_id must be a valid ObjectId");
+
+  const damageQty = ExpenseUtils.validateDamageQty(
+    payload.damage_goods_quantity
+  );
+
+  if (payload.expense_item_type === "stock") {
+    return ExpenseUtils.handleStockDamage(payload, damageQty, session);
+  }
+
+  if (payload.expense_item_type === "manufacture_purchase") {
+    return ExpenseUtils.handleMaterialDamage(payload, damageQty, session);
+  }
+
+  throw new ApiError(
+    400,
+    "expense_item_type must be either 'stock' or 'manufacture_purchase'"
+  );
+};
+
+const createExpense = async (payload: IExpensePayload) => {
   const session = await mongoose.startSession();
 
   try {
     session.startTransaction();
 
-    if (!Types.ObjectId.isValid(payload.expense_category as Types.ObjectId)) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "expense_category must be a valid ObjectId"
-      );
-    }
+    // Validate category
+    if (!Types.ObjectId.isValid(payload.expense_category as Types.ObjectId))
+      throw new ApiError(400, "expense_category must be a valid ObjectId");
 
     const category = await ExpenseCategory.findById(
       payload.expense_category
     ).session(session);
-    if (!category) {
-      throw new ApiError(httpStatus.NOT_FOUND, "expense_category not found");
-    }
+    if (!category) throw new ApiError(404, "expense_category not found");
 
     const isDamage =
-      category.expense_category_name?.trim().toLowerCase() === DAMAGE_TITLE;
+      category.expense_category_name?.trim().toLowerCase() ===
+      ExpenseUtils.DAMAGE_TITLE;
 
-    if (isDamage) {
-      if (!payload.expense_stock_id) {
-        throw new ApiError(
-          httpStatus.BAD_REQUEST,
-          "expense_stock_id is required for damage goods"
-        );
-      }
+    if (isDamage) await handleDamageExpense(payload, session);
 
-      // VALIDATE STOCK ID
-      if (!Types.ObjectId.isValid(payload.expense_stock_id as Types.ObjectId)) {
-        throw new ApiError(
-          httpStatus.BAD_REQUEST,
-          "expense_stock_id must be a valid ObjectId"
-        );
-      }
-
-      const stock = await Stock.findById(payload.expense_stock_id)
-        .populate("product_id")
-        .session(session);
-
-      if (!stock) {
-        throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
-      }
-
-      if (stock.stock_manage_status !== "completed") {
-        throw new ApiError(
-          httpStatus.BAD_REQUEST,
-          "Stock is not completed. Cannot reduce damage quantity."
-        );
-      }
-
-      if (!stock.product_id) {
-        throw new ApiError(httpStatus.NOT_FOUND, "Stock product not found");
-      }
-
-      const product = await Product.findById(stock.product_id._id).session(
-        session
-      );
-
-      if (!product) {
-        throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
-      }
-      payload.expense_product_name = product.product_name;
-      const availableQty = Number(product.product_quantity || 0);
-      const damageQty = Number(payload.damage_goods_quantity || 0);
-
-      if (Number.isNaN(damageQty) || damageQty <= 0) {
-        throw new ApiError(
-          httpStatus.BAD_REQUEST,
-          "damage_goods_quantity must be a positive number"
-        );
-      }
-
-      if (availableQty < damageQty) {
-        throw new ApiError(
-          httpStatus.BAD_REQUEST,
-          "Stock quantity not sufficient"
-        );
-      }
-
-      product.product_quantity = availableQty - damageQty;
-      await product.save({ session });
-    }
-
+    // Save expense
     const [created] = await Expense.create([payload], { session });
 
     await session.commitTransaction();
@@ -116,7 +81,7 @@ const getAllExpenses = async (
   const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
   const andConditions = [];
-  const searchFields = ["material_id", "supplier_id"];
+  const searchFields = ["expense_title", "expense_item_id", "expense_category"];
   // Search term
   if (filters.search_term) {
     andConditions.push({
@@ -161,8 +126,14 @@ const getAllExpenses = async (
   }
 
   // Data Fetch
-  const data = await Expense.find(whereCondition)
-    .populate("expense_category")
+  const data = await Expense.find(whereCondition, { _id: 0 })
+    .populate("expense_category", {
+      updatedAt: 0,
+      __v: 0,
+      createdAt: 0,
+      _id: 0,
+    })
+    .populate("expense_item_id", { updatedAt: 0, __v: 0 })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);

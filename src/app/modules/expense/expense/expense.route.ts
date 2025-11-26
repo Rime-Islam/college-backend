@@ -7,7 +7,7 @@ const router = express.Router();
 // Create Expense
 router.post("/", ExpenseController.createExpense);
 
-// Get All Expenses (with filters + pagination)
+// Get All Expenses 
 router.get("/", ExpenseController.getAllExpenses);
 
 // Get Single Expense

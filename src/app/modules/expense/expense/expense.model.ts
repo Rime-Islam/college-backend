@@ -12,16 +12,22 @@ const expenseSchema: Schema<IExpensePayload> = new Schema(
       ref: "expense_category",
       required: true,
     },
+    expense_note: { type: String, trim: true },
 
     expense_amount: { type: Number, required: true },
 
-    expense_note: { type: String, trim: true },
     damage_goods_quantity: { type: Number, default: 0 },
-    expense_product_name: { type: String, trim: true },
-    expense_stock_id: {
+
+    expense_item_name: { type: String, trim: true },
+    expense_item_id: {
       type: Schema.Types.ObjectId,
-      ref: "stock",
+      refPath: "expense_item_type",
     },
+    expense_item_type: {
+      type: String,
+      enum: ["stock", "manufacture_purchase"],
+    },
+
     created_by: {
       type: Schema.Types.ObjectId,
       ref: "user",
