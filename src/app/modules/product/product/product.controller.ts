@@ -78,8 +78,7 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  console.log(id)
+  const { id } = req.params
   const data = req.body;
   const userId = req?.user?._id;
   // let productFile;
