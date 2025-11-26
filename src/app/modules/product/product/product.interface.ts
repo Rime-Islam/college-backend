@@ -6,20 +6,20 @@ export interface IImage {
 }
 
 export interface IManufacture {
-  manufacture_cost: number;
+  manufacture_cost: number; 
   manufacture_purchase?: Types.ObjectId | null;
-  manufacture_quantity?: number;
+  manufacture_quantity?: number; 
 }
 export interface IProduct {
   product_name: string;
   product_image?: IImage;
   unit_name: string;
   selling_price?: number;
-  product_quantity?: number;
-  discount_percentage?: number;
-  status: "active" | "inactive";     
+  product_quantity?: number; 
+  discount_percentage?: number;   
   discount_amount?: number;
-  total_manufacture_cost: number;
+  status: "active" | "inactive";  
+  total_manufacture_cost: number; 
   manufacture?: {
     manufacture_products: IManufacture[];
   };
