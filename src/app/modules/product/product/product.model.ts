@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 import { IImage, IManufacture, IProduct } from "./product.interface";
 
+// Image Schema
 const ImageSchema = new Schema<IImage>(
   {
     location: { type: String },
@@ -9,6 +10,7 @@ const ImageSchema = new Schema<IImage>(
   { _id: false }
 );
 
+// Manufacture Schema
 const ManufactureSchema = new Schema<IManufacture>(
   {
     manufacture_cost: { type: Number, required: true },
@@ -17,14 +19,12 @@ const ManufactureSchema = new Schema<IManufacture>(
       ref: "manufacture_purchase",
       default: null,
     },
-    manufacture_quantity: {
-      type: Number,
-      default: 0,
-    },
+    manufacture_quantity: { type: Number, default: 0 },
   },
   { _id: false }
 );
 
+// Product Schema
 const ProductSchema = new Schema<IProduct & Document>(
   {
     product_name: { type: String, required: true },
@@ -40,8 +40,20 @@ const ProductSchema = new Schema<IProduct & Document>(
     discount_percentage: { type: Number },
 
     discount_amount: { type: Number },
+
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
+
+    total_manufacture_cost: {
+      type: Number,
+      required: true,
+      default: 0,
+    },
+
     manufacture: {
-      total_manufacture_cost: { type: Number, default: 0 },
       manufacture_products: [ManufactureSchema],
     },
   },
@@ -49,4 +61,5 @@ const ProductSchema = new Schema<IProduct & Document>(
 );
 
 export const Product: Model<IProduct & Document> =
-  mongoose.models.Product || mongoose.model("product", ProductSchema);
+  mongoose.models.Product ||
+  mongoose.model<IProduct & Document>("product", ProductSchema);

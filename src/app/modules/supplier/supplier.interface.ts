@@ -7,8 +7,7 @@ export interface ISupplier {
   supplier_phone: string;
   supplier_notes?: string;
   account_balance: number;
-  account_type: "to_pay" | "to_receive"; 
-  branch_id: Types.ObjectId;
+  branch_id?: Types.ObjectId;
 }
 export interface ISupplierPayload {
   supplier_name: string;
