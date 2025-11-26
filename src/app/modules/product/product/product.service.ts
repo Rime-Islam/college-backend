@@ -124,7 +124,8 @@ const updateProduct = async (
         totalManufactureCost += cost;
       });
 
-      parsedData.manufacture.total_manufacture_cost = totalManufactureCost;
+      // Set total_manufacture_cost at product level (not inside manufacture object)
+      parsedData.total_manufacture_cost = totalManufactureCost;
 
       // Update manufacture purchase quantities
       for (const item of parsedData.manufacture.manufacture_products) {
@@ -172,6 +173,7 @@ const updateProduct = async (
       throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
     }
 
+    // Create stock entry with all required fields
     await Stock.create(
       [
         {
@@ -179,7 +181,9 @@ const updateProduct = async (
           product_manufacture_cost: totalManufactureCost,
           selling_price:
             parsedData.selling_price ?? updatedProduct.selling_price,
-          // created_by: userId,
+          quantity: parsedData.product_quantity ?? updatedProduct.product_quantity ?? 0,
+          stock_manage_status: parsedData.status ?? updatedProduct.status ?? "active",
+          created_by: userId,
         },
       ],
       { session }
