@@ -7,6 +7,6 @@ router.post("/", manufactureMaterialController.createMaterial);
 router.get("/", manufactureMaterialController.getAllMaterials);
 router.get("/:id", manufactureMaterialController.getSingleMaterial);
 router.patch("/:id", manufactureMaterialController.updateMaterial);
-router.delete("/:id", manufactureMaterialController.deleteMaterial);
+// router.delete("/:id", manufactureMaterialController.deleteMaterial);
 
 export const manufactureMaterialRoutes = router;

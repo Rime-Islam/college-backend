@@ -20,7 +20,7 @@ const createOrder = async (data: IOrder) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create order");
   }
 
-  return order;
+  return
 };
 
 const getAllOrders = async (
@@ -30,7 +30,6 @@ const getAllOrders = async (
   const { search_term, ...filterData } = filters;
 
   const searchFields = [
-    "order_id",
     "customer_name",
     "customer_phone",
     "customer_address",
@@ -124,7 +123,7 @@ const updateOrder = async (id: string, payload: IOrderPayload) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
   }
 
-  return updatedOrder;
+  return
 };
 
 const deleteOrder = async (id: string) => {

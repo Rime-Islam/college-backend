@@ -15,13 +15,10 @@ export interface IStock {
 }
 
 export interface IStockPayload {
-  // supplier_id?: Types.ObjectId;
   product_id?: Types.ObjectId;
   product_manufacture_cost?: number;
   selling_price?: number;
   total_amount?: number;
-  // due_amount?: number;
-  // paid_amount?: number;
   stock_manage_status?: "pending" | "completed" | "cancel";
   updated_by?: Types.ObjectId;
 }

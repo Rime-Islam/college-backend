@@ -7,13 +7,13 @@ import { paginationFields } from "../../../../constants/paginationConst";
 import { manufactureMaterialService } from "./manufactureMaterial.service";
 
 const createMaterial = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufactureMaterialService.createMaterial(req.body);
+  await manufactureMaterialService.createMaterial(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Material created successfully",
-    data: result,
+    data: '',
   });
 });
 
@@ -52,7 +52,7 @@ const getSingleMaterial = catchAsync(async (req: Request, res: Response) => {
 
 // Update Material
 const updateMaterial = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufactureMaterialService.updateMaterial(
+  await manufactureMaterialService.updateMaterial(
     req.params.id,
     req.body
   );
@@ -61,7 +61,7 @@ const updateMaterial = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Material updated successfully",
-    data: result,
+    data: '',
   });
 });
 

@@ -9,13 +9,13 @@ import pick from "../../../../shared/pick";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
   const materialData: IManufacturePurchasePayload = req.body;
-  const result = await manufacturePurchaseService.createPurchase(materialData);
+  await manufacturePurchaseService.createPurchase(materialData);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Purchase created successfully",
-    data: result,
+    data: '',
   });
 });
 
@@ -58,7 +58,7 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Update Purchase
 const updatePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufacturePurchaseService.updatePurchase(
+  await manufacturePurchaseService.updatePurchase(
     req.params.id,
     req.body
   );
@@ -67,7 +67,7 @@ const updatePurchase = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Purchase updated successfully",
-    data: result,
+    data: '',
   });
 });
 
