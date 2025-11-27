@@ -45,7 +45,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseService = void 0;
+exports.ExpenseService = exports.getAllExpenses = void 0;
 const http_status_1 = __importDefault(require("http-status"));
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const expense_model_1 = require("./expense.model");
@@ -54,6 +54,7 @@ const expenseCategory_model_1 = require("../expenseCategory/expenseCategory.mode
 const paginationHelper_1 = require("../../../../helpers/paginationHelper");
 const expense_utils_1 = __importDefault(require("./expense.utils"));
 const ledger_service_1 = require("../../ledger/ledger.service");
+const cashBalance_service_1 = require("../../wallet/cashBalance/cashBalance.service");
 const handleDamageExpense = (payload, session) => __awaiter(void 0, void 0, void 0, function* () {
     if (!payload.expense_item_type)
         throw new ApiError_1.default(400, "expense_item_type is required for damage goods");
@@ -83,12 +84,24 @@ const createExpense = (payload) => __awaiter(void 0, void 0, void 0, function* (
         if (!category)
             throw new ApiError_1.default(404, "expense_category not found");
         const isDamage = ((_a = category.expense_category_name) === null || _a === void 0 ? void 0 : _a.trim().toLowerCase()) ===
-            expense_utils_1.default.DAMAGE_TITLE;
+            expense_utils_1.default.DAMAGE_TITLE.trim().toLowerCase();
         if (isDamage) {
             loss = yield handleDamageExpense(payload, session);
         }
         // Save expense
         const [created] = yield expense_model_1.Expense.create([payload], { session });
+        const lossAmount = isDamage
+            ? loss === null || loss === void 0 ? void 0 : loss.cost
+            : ((created === null || created === void 0 ? void 0 : created.damage_goods_quantity) || 0) * created.expense_amount;
+        if (isDamage && (typeof lossAmount !== "number" || lossAmount < 1)) {
+            throw new ApiError_1.default(400, "stoke or purchase expense_amount must be a number");
+        }
+        (0, cashBalance_service_1.makePayment)({
+            wallet_type: payload.payment_by,
+            balance_type: "credit",
+            bank_id: payload.bank_id,
+            amount: lossAmount || 0,
+        }, session);
         const expense_category = (isDamage ? payload.expense_item_type : category.expense_category_name) ||
             "Expense";
         yield (0, ledger_service_1.publishLedger)({
@@ -113,16 +126,23 @@ const createExpense = (payload) => __awaiter(void 0, void 0, void 0, function* (
 const getAllExpenses = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
     const { page, limit, skip, sort_by, sort_order } = paginationHelper_1.paginationHelper.calculatePagination(paginationOptions);
     const andConditions = [];
-    const searchFields = ["expense_title", "expense_item_id", "expense_category"];
-    // Search term
+    const searchableFields = [
+        "expense_product_name",
+        "payment_method",
+        "expense_item_type",
+        "expense_title",
+    ];
     if (filters.search_term) {
+        const searchTerm = filters.search_term;
         andConditions.push({
-            $or: searchFields.map((field) => ({
-                [field]: { $regex: filters.search_term, $options: "i" },
+            $or: searchableFields.map((field) => ({
+                [field]: {
+                    $regex: searchTerm,
+                    $options: "i",
+                },
             })),
         });
     }
-    // Filter by title
     if (filters.expense_title) {
         andConditions.push({
             expense_title: {
@@ -131,37 +151,46 @@ const getAllExpenses = (filters, paginationOptions) => __awaiter(void 0, void 0,
             },
         });
     }
-    // Filter by category
     if (filters.expense_category) {
         andConditions.push({
             expense_category: filters.expense_category,
         });
     }
-    // Filter by date
     if (filters.expense_date) {
         andConditions.push({
             expense_date: filters.expense_date,
         });
     }
-    // Final conditions
+    if (filters.payment_method) {
+        andConditions.push({
+            payment_method: filters.payment_method,
+        });
+    }
+    if (filters.expense_item_type) {
+        andConditions.push({
+            expense_item_type: filters.expense_item_type,
+        });
+    }
     const whereCondition = andConditions.length > 0 ? { $and: andConditions } : {};
-    // Sorting
     const sortConditions = {};
     if (sort_by && sort_order) {
         sortConditions[sort_by] = sort_order;
     }
-    // Data Fetch
-    const data = yield expense_model_1.Expense.find(whereCondition, { _id: 0 })
+    else {
+        sortConditions["createdAt"] = -1;
+    }
+    const data = yield expense_model_1.Expense.find(whereCondition, { __v: 0, updatedAt: 0 })
+        .populate("expense_item_id", { updatedAt: 0, __v: 0 })
         .populate("expense_category", {
         updatedAt: 0,
         __v: 0,
-        createdAt: 0,
         _id: 0,
+        createdAt: 0,
     })
-        .populate("expense_item_id", { updatedAt: 0, __v: 0 })
         .sort(sortConditions)
         .skip(skip)
         .limit(limit);
+    console.log(data);
     const total = yield expense_model_1.Expense.countDocuments(whereCondition);
     return {
         meta: {
@@ -172,6 +201,7 @@ const getAllExpenses = (filters, paginationOptions) => __awaiter(void 0, void 0,
         data,
     };
 });
+exports.getAllExpenses = getAllExpenses;
 const getSingleExpense = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield expense_model_1.Expense.findById(id).populate("expense_category");
     if (!result) {
@@ -199,7 +229,7 @@ const deleteExpense = (id) => __awaiter(void 0, void 0, void 0, function* () {
 });
 exports.ExpenseService = {
     createExpense,
-    getAllExpenses,
+    getAllExpenses: exports.getAllExpenses,
     getSingleExpense,
     updateExpense,
     deleteExpense,

@@ -47,12 +47,6 @@ const getAllExpenseCategories = (filters, paginationOptions) => __awaiter(void 0
             },
         });
     }
-    // filter by expense_category_name
-    if (filters.expense_category_name) {
-        andConditions.push({
-            expense_category_name: filters.expense_category_name,
-        });
-    }
     const whereCondition = andConditions.length > 0 ? { $and: andConditions } : {};
     const sortConditions = {};
     if (sortBy && sortOrder) {
@@ -73,7 +67,7 @@ const getAllExpenseCategories = (filters, paginationOptions) => __awaiter(void 0
     };
 });
 const getSingleExpenseCategory = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield expenseCategory_model_1.ExpenseCategory.findById(id);
+    const result = yield expenseCategory_model_1.ExpenseCategory.findById(id, { '__v': 0, updatedAt: 0 });
     if (!result) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Expense category not found!");
     }
@@ -81,8 +75,9 @@ const getSingleExpenseCategory = (id) => __awaiter(void 0, void 0, void 0, funct
 });
 const updateExpenseCategory = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
     if (payload.expense_category_name) {
+        const normalizedName = payload.expense_category_name.trim().toLowerCase();
         const exist = yield expenseCategory_model_1.ExpenseCategory.findOne({
-            expense_category_name: payload.expense_category_name,
+            expense_category_name: { $regex: new RegExp(`^${normalizedName}$`, "i") },
             _id: { $ne: id },
         });
         if (exist) {
@@ -96,16 +91,14 @@ const updateExpenseCategory = (id, payload) => __awaiter(void 0, void 0, void 0,
     if (!updated) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Expense category not found!");
     }
-    return updated;
+    return null;
 });
 const deleteExpenseCategory = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    console.log(id);
     const deleted = yield expenseCategory_model_1.ExpenseCategory.findByIdAndDelete(id);
-    console.log(deleted);
     if (!deleted) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Expense category not found!");
     }
-    return deleted;
+    return null;
 });
 exports.ExpenseCategoryService = {
     createExpenseCategory,

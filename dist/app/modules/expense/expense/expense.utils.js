@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const DAMAGE_TITLE = "damage goods";
+const DAMAGE_TITLE = "Damage goods";
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const stock_model_1 = require("../../stock/stock.model");
 const manufacturePurchase_model_1 = require("../../manufacture/manufacturePurchase/manufacturePurchase.model");
@@ -39,8 +39,8 @@ const handleStockDamage = (payload, damageQty, session) => __awaiter(void 0, voi
     stock.quantity = updatedQty;
     yield stock.save({ session });
     return {
-        quantity: stock.quantity,
-        cost: stock.quantity * stock.product_manufacture_cost,
+        quantity: damageQty,
+        cost: damageQty * stock.product_manufacture_cost,
     };
 });
 const handleMaterialDamage = (payload, damageQty, session) => __awaiter(void 0, void 0, void 0, function* () {
@@ -64,8 +64,8 @@ const handleMaterialDamage = (payload, damageQty, session) => __awaiter(void 0, 
     material.manufacture_purchase_quantity = newQty;
     yield material.save({ session });
     return {
-        quantity: newQty,
-        cost: material.manufacture_purchase_quantity * material.buying_price,
+        quantity: damageQty,
+        cost: damageQty * material.buying_price,
     };
 });
 const validateDamageQty = (qty) => {

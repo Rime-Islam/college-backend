@@ -3,7 +3,7 @@ import { TLedger } from "./ledger.interface";
 
 const ledgerSchema = new Schema<TLedger>(
   {
-    ledger_id:{ type: String, required: true, trim: true },
+    ledger_id: { type: String, required: true, trim: true },
     ledger_title: { type: String, required: true, trim: true },
 
     ledger_category: { type: String, required: true, trim: true },
@@ -26,36 +26,30 @@ const ledgerSchema = new Schema<TLedger>(
   { timestamps: true }
 );
 
-
 ledgerSchema.pre("validate", async function (next) {
   if (!this.isNew) return next();
 
- 
   const words = this.ledger_category.split(/[\s_]+/); // split by _ or space
   const prefix =
     "L" +
     words
-      .map(w => w[0])      
+      .map((w) => w[0])
       .join("")
-      .toUpperCase();     
- 
+      .toUpperCase();
+
   const last = await mongoose.model("ledger").findOne().sort({ createdAt: -1 });
 
   let nextNumber = 1;
 
   if (last?.ledger_id) {
-    const numberExtract = last.ledger_id.match(/\d+$/); 
+    const numberExtract = last.ledger_id.match(/\d+$/);
     if (numberExtract) nextNumber = parseInt(numberExtract[0]) + 1;
   }
 
- 
   this.ledger_id = prefix + String(nextNumber).padStart(4, "0");
 
   next();
 });
 
-
-
 export const Ledger: Model<TLedger> =
-  mongoose.models.Ledger ||
-  mongoose.model<TLedger>("ledger", ledgerSchema);
+  mongoose.models.Ledger || mongoose.model<TLedger>("ledger", ledgerSchema);

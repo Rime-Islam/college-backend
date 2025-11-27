@@ -31,7 +31,7 @@ const createExpenseCategory = (0, catchAsync_1.default)((req, res) => __awaiter(
 }));
 // Get All Expense Categories
 const getAllExpenseCategories = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const filters = (0, pick_1.default)(req.query, ["expense_category_name", "search_term"]);
+    const filters = (0, pick_1.default)(req.query, ["search_term"]);
     const paginationOptions = (0, pick_1.default)(req.query, paginationConst_1.paginationFields);
     const result = yield expenseCategory_service_1.ExpenseCategoryService.getAllExpenseCategories(filters, paginationOptions);
     (0, sendResponse_1.default)(res, {

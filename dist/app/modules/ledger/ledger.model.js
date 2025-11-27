@@ -66,7 +66,7 @@ ledgerSchema.pre("validate", function (next) {
         const words = this.ledger_category.split(/[\s_]+/); // split by _ or space
         const prefix = "L" +
             words
-                .map(w => w[0])
+                .map((w) => w[0])
                 .join("")
                 .toUpperCase();
         const last = yield mongoose_1.default.model("ledger").findOne().sort({ createdAt: -1 });
@@ -80,5 +80,4 @@ ledgerSchema.pre("validate", function (next) {
         next();
     });
 });
-exports.Ledger = mongoose_1.default.models.Ledger ||
-    mongoose_1.default.model("ledger", ledgerSchema);
+exports.Ledger = mongoose_1.default.models.Ledger || mongoose_1.default.model("ledger", ledgerSchema);
