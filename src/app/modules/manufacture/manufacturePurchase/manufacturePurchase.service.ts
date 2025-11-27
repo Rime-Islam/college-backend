@@ -12,14 +12,9 @@ import {
 import { SupplierModel } from "../../supplier/supplier.model";
 import { publishLedger } from "../../ledger/ledger.service";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
+import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
 
-const createPurchase = async (
-  data: IManufacturePurchasePayload & { 
-    payment_by: "cash" | "bank";
-    paid_amount?: number;
-    note?: string;
-  }
-) => {
+const createPurchase = async (data: IManufacturePurchasePayload) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -30,18 +25,14 @@ const createPurchase = async (
     const qty = purchase.manufacture_purchase_quantity;
     const total_cost = purchase.buying_price * qty;
 
-    const paid = data.paid_amount ?? 0;
-    const due  = total_cost - paid;  
+    const material = await ManufactureMaterial.findById(purchase.material_id).session(session);
+    if (!material) throw new ApiError(400, "Material Not Found");
 
-    // Supplier update
     const supplier = await SupplierModel.findById(purchase.supplier_id).session(session);
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
-    const updated_balance = (supplier.account_balance ?? 0) + due;  // add only unpaid part
+    const updated_balance = (supplier.account_balance ?? 0) + total_cost;
     const account_type = updated_balance > 0 ? "to_pay" : "to_receive";
-
-    const material = await ManufactureMaterial.findById(purchase.material_id).session(session);
-    if (!material) throw new ApiError(400, "Material Not Found");
 
     await SupplierModel.findByIdAndUpdate(
       purchase.supplier_id,
@@ -52,26 +43,38 @@ const createPurchase = async (
       { session }
     );
 
-    //  NOTE 
+    let paymentResult = null;
+    if (data.payment_by && data.balance_type) {
+      paymentResult = await makePayment(
+        {
+          wallet_type: data.payment_by,
+          balance_type: data.balance_type,
+          bank_id: data.bank_id,
+          amount: total_cost
+        },
+        session
+      );
+    }
+
     const notes = [
       `Purchase: ${material.manufacture_material_name}`,
       `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
-      `Paid: ${paid}`,
-      `Due: ${due}`,
-      `Supplier: ${supplier.supplier_name}`
+      `Supplier: ${supplier.supplier_name}`,
+      `Payment: ${data.payment_by || 'N/A'} - ${data.balance_type || 'N/A'}`
     ];
     if (data.note) notes.push(`Note: ${data.note}`);
+    if (paymentResult) {
+      notes.push(`Wallet: ${paymentResult.account_name}`);
+      notes.push(`Balance: ${paymentResult.previous_balance} → ${paymentResult.new_balance}`);
+    }
 
-    // Ledger Posting
     await publishLedger(
       {
         ledger_category: "manufacture_purchase",
         ledger_title: "Material Purchase",
-
-        ledger_debit_amount: paid,     
-
+        ledger_debit_amount: total_cost,
         ledger_item_name: material.manufacture_material_name,
-        payment_by: data.payment_by,
+        payment_by: data.payment_by || 'pending',
         created_by: new Types.ObjectId("69259a48fc44c735366db382"),
         ledger_notes: notes.join("\n"),
       },
@@ -84,8 +87,8 @@ const createPurchase = async (
     return {
       ...purchase.toObject(),
       totalCost: total_cost,
-      paidAmount: paid,
-      dueAmount: due
+      supplierBalance: updated_balance,
+      paymentDetails: paymentResult
     };
 
   } catch (err) {

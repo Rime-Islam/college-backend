@@ -87,6 +87,8 @@ const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
 export const BankBalanceController = {
   createBankBalance,
   getAllBankBalances,
