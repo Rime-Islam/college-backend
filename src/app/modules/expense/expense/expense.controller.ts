@@ -9,7 +9,7 @@ import { IExpensePayload } from "./expense.interface";
 
 // Create Expense
 const createExpense = catchAsync(async (req: Request, res: Response) => {
-  const data: IExpensePayload = {
+  const data: IExpensePayload & { payment_by: "cash" | "bank" | undefined } = {
     expense_title: req.body.expense_title,
     expense_date: req.body.expense_date,
     expense_category: req.body.expense_category,
@@ -19,6 +19,7 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
     expense_item_type: req.body.expense_item_type,
     expense_item_id: req.body.expense_item_id,
     created_by: req.user?.id || req.body.created_by,
+    payment_by: req.body.payment_by,
   };
 
   const result = await ExpenseService.createExpense(data);
@@ -38,8 +39,14 @@ const getAllExpenses = catchAsync(async (req: Request, res: Response) => {
     "expense_product_name",
     "category_id",
     "payment_method",
+    "expense_item_type",
+    "expense_title",
     "search_term",
-  ]);
+    "expense_category",
+    "expense_item_id",
+    
+  ]); 
+ 
 
   const paginationOptions = pick(req.query, paginationFields);
 

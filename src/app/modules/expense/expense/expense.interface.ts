@@ -47,3 +47,13 @@ export type IExpense = IExpensePayload & {
   createdAt: Date;
   updatedAt: Date;
 };
+
+
+export type TExpenseFilters = {
+  search_term?: string;
+  expense_title?: string;
+  expense_category?: string; // or Types.ObjectId string
+  expense_date?: string | Date;
+  payment_method?: string;
+  expense_item_type?: string;
+};

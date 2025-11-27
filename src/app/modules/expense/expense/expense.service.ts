@@ -1,6 +1,10 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IExpensePayload, IExpenseUpdatePayload } from "./expense.interface";
+import {
+  IExpensePayload,
+  IExpenseUpdatePayload,
+  TExpenseFilters,
+} from "./expense.interface";
 import { Expense } from "./expense.model";
 import mongoose, { ClientSession, SortOrder, Types } from "mongoose";
 import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
@@ -60,7 +64,7 @@ const createExpense = async (
 
     const isDamage =
       category.expense_category_name?.trim().toLowerCase() ===
-      ExpenseUtils.DAMAGE_TITLE;
+      ExpenseUtils.DAMAGE_TITLE.trim().toLowerCase();
 
     if (isDamage) {
       loss = await handleDamageExpense(payload, session);
@@ -92,71 +96,91 @@ const createExpense = async (
     session.endSession();
   }
 };
-
-const getAllExpenses = async (
-  filters: Record<string, unknown>,
+export const getAllExpenses = async (
+  filters: TExpenseFilters,
   paginationOptions: IPaginationOptions
 ) => {
   const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
+
   const andConditions = [];
-  const searchFields = ["expense_title", "expense_item_id", "expense_category"];
-  // Search term
+
+  const searchableFields: string[] = [
+    "expense_product_name",
+    "payment_method",
+    "expense_item_type",
+    "expense_title",
+  ];
+
   if (filters.search_term) {
+    const searchTerm = filters.search_term;
+
     andConditions.push({
-      $or: searchFields.map((field) => ({
-        [field]: { $regex: filters.search_term, $options: "i" },
+      $or: searchableFields.map((field) => ({
+        [field]: {
+          $regex: searchTerm,
+          $options: "i",
+        },
       })),
     });
   }
 
-  // Filter by title
   if (filters.expense_title) {
     andConditions.push({
       expense_title: {
-        $regex: filters.expense_title as string,
+        $regex: filters.expense_title,
         $options: "i",
       },
     });
   }
 
-  // Filter by category
   if (filters.expense_category) {
     andConditions.push({
       expense_category: filters.expense_category,
     });
   }
 
-  // Filter by date
   if (filters.expense_date) {
     andConditions.push({
       expense_date: filters.expense_date,
     });
   }
 
-  // Final conditions
+  if (filters.payment_method) {
+    andConditions.push({
+      payment_method: filters.payment_method,
+    });
+  }
+
+  if (filters.expense_item_type) {
+    andConditions.push({
+      expense_item_type: filters.expense_item_type,
+    });
+  }
+
   const whereCondition =
     andConditions.length > 0 ? { $and: andConditions } : {};
 
-  // Sorting
   const sortConditions: { [key: string]: SortOrder } = {};
+
   if (sort_by && sort_order) {
     sortConditions[sort_by] = sort_order;
+  } else {
+    sortConditions["createdAt"] = -1;
   }
 
-  // Data Fetch
-  const data = await Expense.find(whereCondition, { _id: 0 })
+  const data = await Expense.find(whereCondition, { __v: 0, updatedAt: 0 })
+    .populate("expense_item_id", { updatedAt: 0, __v: 0 })
     .populate("expense_category", {
       updatedAt: 0,
       __v: 0,
-      createdAt: 0,
       _id: 0,
+      createdAt: 0,
     })
-    .populate("expense_item_id", { updatedAt: 0, __v: 0 })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
-
+  console.log(data);
   const total = await Expense.countDocuments(whereCondition);
 
   return {

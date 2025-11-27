@@ -42,7 +42,7 @@ const getAllExpenseCategories = async (
 ) => {
   const { page, limit, skip, sortBy, sortOrder } = paginationOptions;
 
-  const andConditions: any[] = [];
+  const andConditions = [];
 
   // search support
   if (filters.search_term) {
@@ -52,14 +52,7 @@ const getAllExpenseCategories = async (
         $options: "i",
       },
     });
-  }
-
-  // filter by expense_category_name
-  if (filters.expense_category_name) {
-    andConditions.push({
-      expense_category_name: filters.expense_category_name,
-    });
-  }
+  } 
 
   const whereCondition =
     andConditions.length > 0 ? { $and: andConditions } : {};
@@ -87,7 +80,7 @@ const getAllExpenseCategories = async (
 };
 
 const getSingleExpenseCategory = async (id: string) => {
-  const result = await ExpenseCategory.findById(id);
+  const result = await ExpenseCategory.findById(id,{'__v':0,updatedAt:0});
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");
   }
@@ -99,8 +92,10 @@ const updateExpenseCategory = async (
   payload: Partial<IExpenseCategoryPayload>
 ) => {
   if (payload.expense_category_name) {
+    const normalizedName = payload.expense_category_name.trim().toLowerCase();
+
     const exist = await ExpenseCategory.findOne({
-      expense_category_name: payload.expense_category_name,
+      expense_category_name: { $regex: new RegExp(`^${normalizedName}$`, "i") },
       _id: { $ne: id },
     });
 
@@ -121,19 +116,19 @@ const updateExpenseCategory = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");
   }
 
-  return updated;
+  return null;
 };
 
 const deleteExpenseCategory = async (id: string) => {
-  console.log(id);
+ 
   const deleted = await ExpenseCategory.findByIdAndDelete(id);
-  console.log(deleted);
+
 
   if (!deleted) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");
   }
 
-  return deleted;
+  return null;
 };
 
 export const ExpenseCategoryService = {

@@ -1,4 +1,4 @@
-const DAMAGE_TITLE = "damage goods";
+const DAMAGE_TITLE = "Damage goods";
 
 import { ClientSession } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
@@ -13,10 +13,13 @@ const handleStockDamage = async (
   damageQty: number,
   session: ClientSession
 ) => {
-  
+
+  console.log(payload);
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);
+
+  console.log(stock);
 
   if (!stock) throw new ApiError(404, "Stock not found");
   if (stock.stock_manage_status !== "active")
@@ -33,12 +36,12 @@ const handleStockDamage = async (
     throw new ApiError(400, "Not enough stock for damage");
 
   const updatedQty = availableQty - damageQty;
- 
+
   if (updatedQty <= 0) {
     await Stock.findByIdAndDelete(stock._id).session(session);
     return;
   }
- 
+
   stock.quantity = updatedQty;
   await stock.save({ session });
   return {
