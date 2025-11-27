@@ -103,7 +103,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
   //   );
   // }
 
-  const result = await ProductService.updateProduct(
+  const result = await ProductService.SellingProduct(
     id,
     data,
     userId

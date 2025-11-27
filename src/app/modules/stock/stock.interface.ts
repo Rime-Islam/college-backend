@@ -15,7 +15,7 @@ export interface IStock {
 }
 
 export interface IStockPayload {
-  supplier_id?: Types.ObjectId;
+  // supplier_id?: Types.ObjectId;
   product_id?: Types.ObjectId;
   product_manufacture_cost?: number;
   selling_price?: number;
