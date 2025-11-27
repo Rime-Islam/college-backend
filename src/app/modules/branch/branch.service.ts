@@ -8,8 +8,19 @@ import { BranchModel } from "./branch.model";
 import httpStatus from "http-status";
 
 const createBranch = async (data: IBranch) => {
-  const existingBranch = await BranchModel.findOne({ phone: data.branch_phone });
+  const existingBranch = await BranchModel.findOne({
+    branch_name: data.branch_name,
+  });
   if (existingBranch) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      "Branch with this phone number already exists"
+    );
+  }
+  const existingByNumber = await BranchModel.findOne({
+    branch_phone: data.branch_phone,
+  });
+  if (existingByNumber) {
     throw new ApiError(
       httpStatus.CONFLICT,
       "Branch with this phone number already exists"
@@ -61,7 +72,7 @@ const getAllBranches = async (
     sortConditions[sort_by] = sort_order;
   }
 
-  const data = await BranchModel.find(whereCondition)
+  const data = await BranchModel.find(whereCondition, { __v: 0 })
     // .populate("manager", "name email phone")
     // .populate("staff", "name email phone position")
     .sort({
@@ -80,7 +91,7 @@ const getAllBranches = async (
 };
 
 const getSingleBranch = async (id: string) => {
-  const branch = await BranchModel.findById(id);
+  const branch = await BranchModel.findById(id, { __v: 0 });
   // .populate("manager", "name email phone")
   // .populate("staff", "name email phone position");
 
