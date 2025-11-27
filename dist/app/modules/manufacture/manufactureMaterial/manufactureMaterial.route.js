@@ -11,5 +11,5 @@ router.post("/", manufactureMaterial_controller_1.manufactureMaterialController.
 router.get("/", manufactureMaterial_controller_1.manufactureMaterialController.getAllMaterials);
 router.get("/:id", manufactureMaterial_controller_1.manufactureMaterialController.getSingleMaterial);
 router.patch("/:id", manufactureMaterial_controller_1.manufactureMaterialController.updateMaterial);
-router.delete("/:id", manufactureMaterial_controller_1.manufactureMaterialController.deleteMaterial);
+// router.delete("/:id", manufactureMaterialController.deleteMaterial);
 exports.manufactureMaterialRoutes = router;

@@ -21,12 +21,12 @@ const paginationConst_1 = require("../../../../constants/paginationConst");
 const pick_1 = __importDefault(require("../../../../shared/pick"));
 const createPurchase = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const materialData = req.body;
-    const result = yield manufacturePurchase_service_1.manufacturePurchaseService.createPurchase(materialData);
+    yield manufacturePurchase_service_1.manufacturePurchaseService.createPurchase(materialData);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.CREATED,
         success: true,
         message: "Purchase created successfully",
-        data: result,
+        data: '',
     });
 }));
 // Get All Purchases
@@ -58,12 +58,12 @@ const getSinglePurchase = (0, catchAsync_1.default)((req, res) => __awaiter(void
 }));
 // Update Purchase
 const updatePurchase = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield manufacturePurchase_service_1.manufacturePurchaseService.updatePurchase(req.params.id, req.body);
+    yield manufacturePurchase_service_1.manufacturePurchaseService.updatePurchase(req.params.id, req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,
         message: "Purchase updated successfully",
-        data: result,
+        data: '',
     });
 }));
 // Delete Purchase
