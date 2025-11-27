@@ -6,17 +6,7 @@ import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/paginationConst";
 import { StockService } from "./stock.service";
 
-// Create Stock
-const createStock = catchAsync(async (req: Request, res: Response) => {
-  const result = await StockService.createStock(req.body);
 
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Stock created successfully",
-    data: result,
-  });
-});
 
 // Get All Stocks
 const getAllStocks = catchAsync(async (req: Request, res: Response) => {
@@ -48,13 +38,13 @@ const getSingleStock = catchAsync(async (req: Request, res: Response) => {
 
 // Update Stock
 const updateStock = catchAsync(async (req: Request, res: Response) => {
-  const result = await StockService.updateStock(req?.params?.id, req.body);
+  await StockService.updateStock(req?.params?.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Stock updated successfully",
-    data: result,
+    data: '',
   });
 });
 
@@ -71,7 +61,6 @@ const deleteStock = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const StockController = {
-  createStock,
   getAllStocks,
   getSingleStock,
   updateStock,

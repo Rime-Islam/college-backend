@@ -4,7 +4,7 @@ import { OrderRoutes } from "../app/modules/order/order.route";
 import { SupplierRoutes } from "../app/modules/supplier/supplier.route";
 import { BranchRoutes } from "../app/modules/branch/branch.route";
 import { ManufactureRouter } from "../app/modules/manufacture/manufacture.route";
-import { ProductRoutes } from "../app/modules/product/product/product.route";
+import { ProductRoutes } from "../app/modules/product/product.route";
 import { AuthenticationRouter } from "../app/modules/authentication/auth.route";
 import { WalletRouter } from "../app/modules/wallet/wallet.route";
 import { ExpenseModuleRoutes } from "../app/modules/expense/expense.route";

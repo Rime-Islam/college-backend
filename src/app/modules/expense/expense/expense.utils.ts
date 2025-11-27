@@ -6,15 +6,14 @@ import { Stock } from "../../stock/stock.model";
 import { IExpensePayload } from "./expense.interface";
 import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 import { IManufactureMaterial } from "../../manufacture/manufactureMaterial/manufactureMaterial.interface";
-import { IProduct } from "../../product/product/product.interface";
+import { IProduct } from "../../product/product.interface";
 
 const handleStockDamage = async (
   payload: IExpensePayload,
   damageQty: number,
   session: ClientSession
 ) => {
-
-  console.log(payload);
+ 
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);

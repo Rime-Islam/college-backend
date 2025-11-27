@@ -8,20 +8,19 @@ import { paginationFields } from "../../../constants/paginationConst";
 
 // Create Order
 const createOrder = catchAsync(async (req: Request, res: Response) => {
-  const result = await OrderService.createOrder(req.body);
+   await OrderService.createOrder(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Order created successfully",
-    data: result,
+    data: '',
   });
 });
 
 // Get All Orders
 const getAllOrders = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
-    "order_id",
     "customer_name",
     "customer_phone",
     "customer_address",
@@ -54,25 +53,25 @@ const getSingleOrder = catchAsync(async (req: Request, res: Response) => {
 
 // Update Order
 const updateOrder = catchAsync(async (req: Request, res: Response) => {
-  const result = await OrderService.updateOrder(req.params.id, req.body);
+  await OrderService.updateOrder(req.params.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Order updated successfully",
-    data: result,
+    data: '',
   });
 });
 
 // Delete Order
 const deleteOrder = catchAsync(async (req: Request, res: Response) => {
-  const result = await OrderService.deleteOrder(req.params.id);
+   await OrderService.deleteOrder(req.params.id);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Order deleted successfully",
-    data: result,
+    data: '',
   });
 });
 

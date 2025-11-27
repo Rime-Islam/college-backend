@@ -16,7 +16,7 @@ const createMaterial = async (data: IManufactureMaterialPayload) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Material");
   }
 
-  return Material;
+  return
 };
 
 const getAllMaterials = async (
@@ -56,7 +56,7 @@ const getAllMaterials = async (
   }
 
   const data = await ManufactureMaterial.find(whereCondition)
-    .sort(sortConditions)
+    .sort({...sortConditions,createdAt: -1})
     .skip(skip)
     .limit(limit);
 
@@ -94,7 +94,7 @@ const updateMaterial = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
 
-  return updatedMaterial;
+  return
 };
 
 const deleteMaterial = async (id: string) => {
@@ -102,7 +102,7 @@ const deleteMaterial = async (id: string) => {
   if (!deletedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
-  return "";
+  return 
 };
 
 export const manufactureMaterialService = {

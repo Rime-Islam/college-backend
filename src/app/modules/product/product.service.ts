@@ -2,12 +2,12 @@ import mongoose, { SortOrder } from "mongoose";
 import httpStatus from "http-status";
 import { IProduct } from "./product.interface";
 import { Product } from "./product.model";
-import ApiError from "../../../../errors/ApiError";
-import { IPaginationOptions } from "../../../../interfaces/paginationType";
-import { IFilterOption } from "../../order/order.interface";
-import { paginationHelper } from "../../../../helpers/paginationHelper";
-import { Stock } from "../../stock/stock.model";
-import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
+import ApiError from "../../../errors/ApiError";
+import { IPaginationOptions } from "../../../interfaces/paginationType";
+import { IFilterOption } from "../order/order.interface";
+import { paginationHelper } from "../../../helpers/paginationHelper";
+import { Stock } from "../stock/stock.model";
+import { ManufacturePurchase } from "../manufacture/manufacturePurchase/manufacturePurchase.model";
 
 const createProduct = async (
   parsedData: IProduct
@@ -29,7 +29,7 @@ const createProduct = async (
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create product");
   }
 
-  return product;
+  return
   // }
   // } catch (error) {
   //   console.error("Error creating product:", error);
@@ -160,12 +160,12 @@ const SellingProduct = async (
       }
     }
 
-     await Stock.findOne({ product_id: id }).session(session);
+    await Stock.findOne({ product_id: id }).session(session);
 
     const stockQuantity = parsedData.product_quantity || 0;
 
-    const newProductQuantity = 
-      (existingProduct.product_quantity || 0) + 
+    const newProductQuantity =
+      (existingProduct.product_quantity || 0) +
       (parsedData.product_quantity || 0);
 
     parsedData.product_quantity = newProductQuantity;
@@ -187,8 +187,9 @@ const SellingProduct = async (
           product_manufacture_cost: totalManufactureCost,
           selling_price:
             parsedData.selling_price ?? updatedProduct.selling_price ?? 0,
-          quantity: stockQuantity, 
-          stock_manage_status: parsedData.status ?? updatedProduct.status ?? "active",
+          quantity: stockQuantity,
+          stock_manage_status:
+            parsedData.status ?? updatedProduct.status ?? "active",
           created_by: userId,
         },
       ],
@@ -198,7 +199,7 @@ const SellingProduct = async (
     await session.commitTransaction();
     session.endSession();
 
-    return updatedProduct;
+    return
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
