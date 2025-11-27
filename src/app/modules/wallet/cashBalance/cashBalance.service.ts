@@ -2,10 +2,13 @@ import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import { ICashBalance } from "./cashBalance.interface";
 import { CashBalanceModel } from "./cashBalance.model";
+import { BankBalanceModel } from "../bankBalance/bankBalance.model";
+import { IPaymentPayload } from "../bankBalance/bankBalance.interface";
+import { ClientSession } from "mongoose";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
-  const cashBalance = await CashBalanceModel.findOne({},{"__v":0});
+  const cashBalance = await CashBalanceModel.findOne({}, { __v: 0 });
 
   if (!cashBalance) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
@@ -62,7 +65,7 @@ const createCashBalance = async (data: ICashBalance) => {
 
 // Change balance (only allowed route)
 const changeBalance = async (balance: number) => {
-  const existing = await CashBalanceModel.findOne({},{"__v":0});
+  const existing = await CashBalanceModel.findOne({}, { __v: 0 });
 
   if (!existing) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
@@ -72,6 +75,82 @@ const changeBalance = async (balance: number) => {
   await existing.save();
 
   return existing;
+};
+
+
+export const makePayment = async (
+  payload: IPaymentPayload,
+  session: ClientSession
+) => {
+  const { wallet_type, balance_type, bank_id, amount } = payload;
+
+  if (wallet_type === "bank") {
+    if (!bank_id) {
+      throw new ApiError(400, "Bank ID is required for bank payment");
+    }
+
+    const bank = await BankBalanceModel.findById(bank_id).session(session);
+    if (!bank) {
+      throw new ApiError(404, "Bank account not found");
+    }
+
+    let new_balance: number;
+
+    if (balance_type === "credit") {
+      new_balance = bank.bank_balance + amount;
+    } else {
+      new_balance = bank.bank_balance - amount;
+
+      if (new_balance < 0) {
+        throw new ApiError(400, "Insufficient bank balance");
+      }
+    }
+
+    await BankBalanceModel.findByIdAndUpdate(
+      bank_id,
+      { $set: { bank_balance: new_balance } },
+      { session }
+    );
+
+    return {
+      wallet_type: "bank",
+      account_name: bank.account_name,
+      previous_balance: bank.bank_balance,
+      new_balance,
+      transaction_amount: amount,
+      balance_type,
+    };
+  } else {
+    const cash = await CashBalanceModel.findOne().session(session);
+    if (!cash) {
+      throw new ApiError(404, "Cash balance not found");
+    }
+
+    let new_balance: number;
+
+    if (balance_type === "credit") {
+      new_balance = cash.cash_balance + amount;
+    } else {
+      new_balance = cash.cash_balance - amount;
+
+      if (new_balance < 0) {
+        throw new ApiError(400, "Insufficient cash balance");
+      }
+    }
+
+    await CashBalanceModel.findOneAndUpdate(
+      {},
+      { $set: { cash_balance: new_balance } },
+      { session }
+    );
+
+    return {
+      previous_balance: cash.cash_balance,
+      new_balance,
+      transaction_amount: amount,
+      balance_type,
+    };
+  }
 };
 
 export const CashBalanceService = {

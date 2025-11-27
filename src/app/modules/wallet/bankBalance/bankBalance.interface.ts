@@ -1,4 +1,4 @@
-import { Schema } from "mongoose";
+import { Schema, Types } from "mongoose";
 
 export interface IBankBalance {
   _id?: Schema.Types.ObjectId;
@@ -10,4 +10,12 @@ export interface IBankBalance {
 
   createdAt?: Date;
   updatedAt?: Date;
+}
+
+
+export interface IPaymentPayload {
+  wallet_type: 'bank' | 'cash';
+  balance_type: 'credit' | 'debit';
+  bank_id?: Types.ObjectId;
+  amount: number;
 }

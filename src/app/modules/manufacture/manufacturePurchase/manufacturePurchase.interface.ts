@@ -19,7 +19,10 @@ export interface IManufacturePurchase {
 export interface IManufacturePurchasePayload {
   material_id: Types.ObjectId;
   supplier_id: Types.ObjectId;
-
+  payment_by: "bank" | "cash";
+  note?: string;
+  balance_type?: 'credit' | 'debit';
+  bank_id?: Types.ObjectId;
   buying_price: number;
   manufacture_purchase_quantity: number;
   expire_date?: Date;
