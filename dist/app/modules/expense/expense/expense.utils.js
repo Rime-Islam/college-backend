@@ -17,7 +17,6 @@ const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const stock_model_1 = require("../../stock/stock.model");
 const manufacturePurchase_model_1 = require("../../manufacture/manufacturePurchase/manufacturePurchase.model");
 const handleStockDamage = (payload, damageQty, session) => __awaiter(void 0, void 0, void 0, function* () {
-    // grab stock + product in one go (less DB round trips)
     const stock = yield stock_model_1.Stock.findById(payload.expense_item_id)
         .populate("product_id")
         .session(session);
@@ -33,14 +32,16 @@ const handleStockDamage = (payload, damageQty, session) => __awaiter(void 0, voi
     if (availableQty < damageQty)
         throw new ApiError_1.default(400, "Not enough stock for damage");
     const updatedQty = availableQty - damageQty;
-    // if nothing left, clean delete (🔥)
     if (updatedQty <= 0) {
         yield stock_model_1.Stock.findByIdAndDelete(stock._id).session(session);
         return;
     }
-    // otherwise update qty only (no extra re-fetch)
     stock.quantity = updatedQty;
     yield stock.save({ session });
+    return {
+        quantity: stock.quantity,
+        cost: stock.quantity * stock.product_manufacture_cost,
+    };
 });
 const handleMaterialDamage = (payload, damageQty, session) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
@@ -62,6 +63,10 @@ const handleMaterialDamage = (payload, damageQty, session) => __awaiter(void 0, 
     }
     material.manufacture_purchase_quantity = newQty;
     yield material.save({ session });
+    return {
+        quantity: newQty,
+        cost: material.manufacture_purchase_quantity * material.buying_price,
+    };
 });
 const validateDamageQty = (qty) => {
     const parsed = Number(qty || 0);

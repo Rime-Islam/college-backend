@@ -37,12 +37,11 @@ const createOrder = (data) => __awaiter(void 0, void 0, void 0, function* () {
     if (!order) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, "Failed to create order");
     }
-    return order;
+    return;
 });
 const getAllOrders = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
     const { search_term } = filters, filterData = __rest(filters, ["search_term"]);
     const searchFields = [
-        "order_id",
         "customer_name",
         "customer_phone",
         "customer_address",
@@ -110,7 +109,7 @@ const updateOrder = (id, payload) => __awaiter(void 0, void 0, void 0, function*
     if (!updatedOrder) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Order not found");
     }
-    return updatedOrder;
+    return;
 });
 const deleteOrder = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const deletedOrder = yield order_model_1.OrderModel.findByIdAndDelete(id);

@@ -21,18 +21,17 @@ const pick_1 = __importDefault(require("../../../shared/pick"));
 const paginationConst_1 = require("../../../constants/paginationConst");
 // Create Order
 const createOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield order_service_1.OrderService.createOrder(req.body);
+    yield order_service_1.OrderService.createOrder(req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.CREATED,
         success: true,
         message: "Order created successfully",
-        data: result,
+        data: '',
     });
 }));
 // Get All Orders
 const getAllOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, [
-        "order_id",
         "customer_name",
         "customer_phone",
         "customer_address",
@@ -60,22 +59,22 @@ const getSingleOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
 }));
 // Update Order
 const updateOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield order_service_1.OrderService.updateOrder(req.params.id, req.body);
+    yield order_service_1.OrderService.updateOrder(req.params.id, req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,
         message: "Order updated successfully",
-        data: result,
+        data: '',
     });
 }));
 // Delete Order
 const deleteOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield order_service_1.OrderService.deleteOrder(req.params.id);
+    yield order_service_1.OrderService.deleteOrder(req.params.id);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,
         message: "Order deleted successfully",
-        data: result,
+        data: '',
     });
 }));
 exports.OrderController = {

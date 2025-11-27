@@ -38,17 +38,19 @@ const mongoose_1 = __importStar(require("mongoose"));
 const BranchSchema = new mongoose_1.Schema({
     branch_name: {
         type: String,
-        required: true
+        required: true,
+        unique: true,
     },
     branch_phone: {
         type: String,
-        required: true
+        required: true,
+        unique: true,
     },
     branch_staffs: [
         {
             type: mongoose_1.Schema.Types.ObjectId,
-            ref: "user"
-        }
+            ref: "user",
+        },
     ],
 }, { timestamps: true });
 exports.BranchModel = mongoose_1.default.models.Branch || mongoose_1.default.model("branch", BranchSchema);

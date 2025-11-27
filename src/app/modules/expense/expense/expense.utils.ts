@@ -17,9 +17,7 @@ const handleStockDamage = async (
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);
-
-  console.log(stock);
-
+console.log(stock)
   if (!stock) throw new ApiError(404, "Stock not found");
   if (stock.stock_manage_status !== "active")
     throw new ApiError(400, "Stock inactive — damage not allowed");

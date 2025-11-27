@@ -32,10 +32,20 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Ledger = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const ledgerSchema = new mongoose_1.Schema({
+    ledger_id: { type: String, required: true, trim: true },
     ledger_title: { type: String, required: true, trim: true },
     ledger_category: { type: String, required: true, trim: true },
     ledger_debit_amount: { type: Number, default: 0, min: 0 },
@@ -45,9 +55,30 @@ const ledgerSchema = new mongoose_1.Schema({
         enum: ["cash", "bank", null],
         default: null,
     },
-    balance_after: { type: Number, default: 0 },
+    ledger_balance: { type: Number, default: 0 },
     ledger_notes: { type: String, trim: true, default: "" },
     created_by: { type: mongoose_1.Schema.Types.ObjectId, ref: "user", required: true },
 }, { timestamps: true });
+ledgerSchema.pre("validate", function (next) {
+    return __awaiter(this, void 0, void 0, function* () {
+        if (!this.isNew)
+            return next();
+        const words = this.ledger_category.split(/[\s_]+/); // split by _ or space
+        const prefix = "L" +
+            words
+                .map(w => w[0])
+                .join("")
+                .toUpperCase();
+        const last = yield mongoose_1.default.model("ledger").findOne().sort({ createdAt: -1 });
+        let nextNumber = 1;
+        if (last === null || last === void 0 ? void 0 : last.ledger_id) {
+            const numberExtract = last.ledger_id.match(/\d+$/);
+            if (numberExtract)
+                nextNumber = parseInt(numberExtract[0]) + 1;
+        }
+        this.ledger_id = prefix + String(nextNumber).padStart(4, "0");
+        next();
+    });
+});
 exports.Ledger = mongoose_1.default.models.Ledger ||
     mongoose_1.default.model("ledger", ledgerSchema);
