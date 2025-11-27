@@ -13,6 +13,7 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import ExpenseUtils from "./expense.utils";
 import { publishLedger } from "../../ledger/ledger.service";
+import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
 
 const handleDamageExpense = async (
   payload: IExpensePayload,
@@ -46,7 +47,10 @@ const handleDamageExpense = async (
 };
 
 const createExpense = async (
-  payload: IExpensePayload & { payment_by: "cash" | "bank" | undefined }
+  payload: IExpensePayload & {
+    payment_by: "cash" | "bank";
+    bank_id: Types.ObjectId;
+  }
 ) => {
   const session = await mongoose.startSession();
   let loss: { quantity: number; cost: number } | undefined;
@@ -72,6 +76,28 @@ const createExpense = async (
 
     // Save expense
     const [created] = await Expense.create([payload], { session });
+
+    const lossAmount = isDamage
+      ? loss?.cost
+      : (created?.damage_goods_quantity || 0) * created.expense_amount;
+
+    if (isDamage && (typeof lossAmount !== "number" || lossAmount < 1)) {
+      throw new ApiError(
+        400,
+        "stoke or purchase expense_amount must be a number"
+      );
+    }
+
+    makePayment(
+      {
+        wallet_type: payload.payment_by,
+        balance_type: "credit",
+        bank_id: payload.bank_id,
+        amount: lossAmount || 0,
+      },
+      session
+    );
+
     const expense_category: string =
       (isDamage ? payload.expense_item_type : category.expense_category_name) ||
       "Expense";
