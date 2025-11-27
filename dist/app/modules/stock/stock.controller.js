@@ -19,16 +19,6 @@ const sendResponse_1 = __importDefault(require("../../../shared/sendResponse"));
 const pick_1 = __importDefault(require("../../../shared/pick"));
 const paginationConst_1 = require("../../../constants/paginationConst");
 const stock_service_1 = require("./stock.service");
-// Create Stock
-const createStock = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield stock_service_1.StockService.createStock(req.body);
-    (0, sendResponse_1.default)(res, {
-        status_code: http_status_1.default.OK,
-        success: true,
-        message: "Stock created successfully",
-        data: result,
-    });
-}));
 // Get All Stocks
 const getAllStocks = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, ["supplier_id", "product_id", "stock_manage_status"]);
@@ -56,12 +46,12 @@ const getSingleStock = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
 // Update Stock
 const updateStock = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
-    const result = yield stock_service_1.StockService.updateStock((_a = req === null || req === void 0 ? void 0 : req.params) === null || _a === void 0 ? void 0 : _a.id, req.body);
+    yield stock_service_1.StockService.updateStock((_a = req === null || req === void 0 ? void 0 : req.params) === null || _a === void 0 ? void 0 : _a.id, req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,
         message: "Stock updated successfully",
-        data: result,
+        data: '',
     });
 }));
 // Delete Stock
@@ -76,7 +66,6 @@ const deleteStock = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
     });
 }));
 exports.StockController = {
-    createStock,
     getAllStocks,
     getSingleStock,
     updateStock,

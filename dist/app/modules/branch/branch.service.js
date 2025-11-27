@@ -29,8 +29,16 @@ const paginationHelper_1 = require("../../../helpers/paginationHelper");
 const branch_model_1 = require("./branch.model");
 const http_status_1 = __importDefault(require("http-status"));
 const createBranch = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    const existingBranch = yield branch_model_1.BranchModel.findOne({ phone: data.branch_phone });
+    const existingBranch = yield branch_model_1.BranchModel.findOne({
+        branch_name: data.branch_name,
+    });
     if (existingBranch) {
+        throw new ApiError_1.default(http_status_1.default.CONFLICT, "Branch with this phone number already exists");
+    }
+    const existingByNumber = yield branch_model_1.BranchModel.findOne({
+        branch_phone: data.branch_phone,
+    });
+    if (existingByNumber) {
         throw new ApiError_1.default(http_status_1.default.CONFLICT, "Branch with this phone number already exists");
     }
     const branch = yield branch_model_1.BranchModel.create(data);
@@ -65,7 +73,7 @@ const getAllBranches = (filters, paginationOptions) => __awaiter(void 0, void 0,
     if (sort_by && sort_order) {
         sortConditions[sort_by] = sort_order;
     }
-    const data = yield branch_model_1.BranchModel.find(whereCondition)
+    const data = yield branch_model_1.BranchModel.find(whereCondition, { __v: 0 })
         // .populate("manager", "name email phone")
         // .populate("staff", "name email phone position")
         .sort(Object.assign(Object.assign({}, sortConditions), { createdAt: -1 }))
@@ -78,7 +86,7 @@ const getAllBranches = (filters, paginationOptions) => __awaiter(void 0, void 0,
     };
 });
 const getSingleBranch = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const branch = yield branch_model_1.BranchModel.findById(id);
+    const branch = yield branch_model_1.BranchModel.findById(id, { __v: 0 });
     // .populate("manager", "name email phone")
     // .populate("staff", "name email phone position");
     if (!branch) {

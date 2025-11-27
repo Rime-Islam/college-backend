@@ -20,12 +20,12 @@ const pick_1 = __importDefault(require("../../../../shared/pick"));
 const paginationConst_1 = require("../../../../constants/paginationConst");
 const manufactureMaterial_service_1 = require("./manufactureMaterial.service");
 const createMaterial = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield manufactureMaterial_service_1.manufactureMaterialService.createMaterial(req.body);
+    yield manufactureMaterial_service_1.manufactureMaterialService.createMaterial(req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.CREATED,
         success: true,
         message: "Material created successfully",
-        data: result,
+        data: '',
     });
 }));
 // Get All Materials
@@ -53,12 +53,12 @@ const getSingleMaterial = (0, catchAsync_1.default)((req, res) => __awaiter(void
 }));
 // Update Material
 const updateMaterial = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield manufactureMaterial_service_1.manufactureMaterialService.updateMaterial(req.params.id, req.body);
+    yield manufactureMaterial_service_1.manufactureMaterialService.updateMaterial(req.params.id, req.body);
     (0, sendResponse_1.default)(res, {
         status_code: http_status_1.default.OK,
         success: true,
         message: "Material updated successfully",
-        data: result,
+        data: '',
     });
 }));
 // Delete Material

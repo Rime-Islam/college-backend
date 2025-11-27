@@ -33,7 +33,7 @@ const createMaterial = (data) => __awaiter(void 0, void 0, void 0, function* () 
     if (!Material) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, "Failed to create Material");
     }
-    return Material;
+    return;
 });
 const getAllMaterials = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
     const { search_term } = filters, filterData = __rest(filters, ["search_term"]);
@@ -61,7 +61,7 @@ const getAllMaterials = (filters, paginationOptions) => __awaiter(void 0, void 0
         sortConditions[sort_by] = sort_order;
     }
     const data = yield manufactureMaterial_model_1.ManufactureMaterial.find(whereCondition)
-        .sort(sortConditions)
+        .sort(Object.assign(Object.assign({}, sortConditions), { createdAt: -1 }))
         .skip(skip)
         .limit(limit);
     const total = yield manufactureMaterial_model_1.ManufactureMaterial.countDocuments(whereCondition);
@@ -85,14 +85,14 @@ const updateMaterial = (id, payload) => __awaiter(void 0, void 0, void 0, functi
     if (!updatedMaterial) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Material not found");
     }
-    return updatedMaterial;
+    return;
 });
 const deleteMaterial = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const deletedMaterial = yield manufactureMaterial_model_1.ManufactureMaterial.findByIdAndDelete(id);
     if (!deletedMaterial) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Material not found");
     }
-    return "";
+    return;
 });
 exports.manufactureMaterialService = {
     createMaterial,

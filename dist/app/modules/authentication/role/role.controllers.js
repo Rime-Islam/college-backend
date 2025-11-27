@@ -23,7 +23,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteRole = exports.updateRole = exports.getRoles = exports.createRole = void 0;
+exports.deleteRole = exports.updateRole = exports.getARole = exports.getRoles = exports.createRole = void 0;
 const sendResponse_1 = __importDefault(require("../../../../shared/sendResponse"));
 const http_status_1 = __importDefault(require("http-status"));
 const role_services_1 = require("./role.services");
@@ -65,19 +65,39 @@ const getRoles = (req, res, next) => __awaiter(void 0, void 0, void 0, function*
     }
 });
 exports.getRoles = getRoles;
+// GET ALL ROLES
+const getARole = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const result = yield (0, role_services_1.getARoleService)(req.params.id);
+        if (!result) {
+            throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "No Role found");
+        }
+        (0, sendResponse_1.default)(res, {
+            success: true,
+            message: "Roles fetched",
+            data: result,
+            status_code: http_status_1.default.OK,
+        });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+exports.getARole = getARole;
 // UPDATE ROLE
 const updateRole = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         // if (!req.user || !req.user.id) {
         //   throw new ApiError(401, "Login required!");
         // }
-        const _a = req.body, { _id } = _a, rest = __rest(_a, ["_id"]);
-        if (!_id) {
+        if (!req.params || !req.params.id) {
             throw new ApiError_1.default(400, "Role ID (_id) is required!");
         }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const _a = req.body, { _id } = _a, rest = __rest(_a, ["_id"]);
         delete rest.role_publisher_id;
-        // rest.role_updated_by = req.user.id;
-        const result = yield (0, role_services_1.updateRoleService)(_id, rest);
+        // rest.role_updated_by = req.user.id; //note:role_updated_by is dynamic form cookies
+        const result = yield (0, role_services_1.updateRoleService)(req.params.id, rest);
         (0, sendResponse_1.default)(res, {
             success: true,
             message: "Role updated",
@@ -93,11 +113,10 @@ exports.updateRole = updateRole;
 // DELETE ROLE
 const deleteRole = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { _id } = req.body;
-        if (!_id) {
+        if (!req.params || !req.params.id) {
             throw new ApiError_1.default(400, "Role ID (_id) is required!");
         }
-        const result = yield (0, role_services_1.deleteRoleService)(_id);
+        const result = yield (0, role_services_1.deleteRoleService)(req.params.id);
         (0, sendResponse_1.default)(res, {
             success: true,
             message: "Role deleted",

@@ -28,13 +28,6 @@ const http_status_1 = __importDefault(require("http-status"));
 const ApiError_1 = __importDefault(require("../../../errors/ApiError"));
 const paginationHelper_1 = require("../../../helpers/paginationHelper");
 const stock_model_1 = require("./stock.model");
-const createStock = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    const stock = yield stock_model_1.Stock.create(data);
-    if (!stock) {
-        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, "Failed to create stock");
-    }
-    return stock;
-});
 const getAllStocks = (filters, paginationOptions) => __awaiter(void 0, void 0, void 0, function* () {
     const { search_term } = filters, filterData = __rest(filters, ["search_term"]);
     const searchFields = ["supplier_id", "product_id", "stock_manage_status"];
@@ -86,17 +79,16 @@ const updateStock = (id, payload) => __awaiter(void 0, void 0, void 0, function*
     if (!updatedStock) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Stock not found");
     }
-    return updatedStock;
+    return;
 });
 const deleteStock = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const deletedStock = yield stock_model_1.Stock.findByIdAndDelete(id);
     if (!deletedStock) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, "Stock not found");
     }
-    return deletedStock;
+    return;
 });
 exports.StockService = {
-    createStock,
     getAllStocks,
     getSingleStock,
     updateStock,

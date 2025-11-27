@@ -53,6 +53,7 @@ const mongoose_1 = __importStar(require("mongoose"));
 const expenseCategory_model_1 = require("../expenseCategory/expenseCategory.model");
 const paginationHelper_1 = require("../../../../helpers/paginationHelper");
 const expense_utils_1 = __importDefault(require("./expense.utils"));
+const ledger_service_1 = require("../../ledger/ledger.service");
 const handleDamageExpense = (payload, session) => __awaiter(void 0, void 0, void 0, function* () {
     if (!payload.expense_item_type)
         throw new ApiError_1.default(400, "expense_item_type is required for damage goods");
@@ -72,6 +73,7 @@ const handleDamageExpense = (payload, session) => __awaiter(void 0, void 0, void
 const createExpense = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const session = yield mongoose_1.default.startSession();
+    let loss;
     try {
         session.startTransaction();
         // Validate category
@@ -82,10 +84,21 @@ const createExpense = (payload) => __awaiter(void 0, void 0, void 0, function* (
             throw new ApiError_1.default(404, "expense_category not found");
         const isDamage = ((_a = category.expense_category_name) === null || _a === void 0 ? void 0 : _a.trim().toLowerCase()) ===
             expense_utils_1.default.DAMAGE_TITLE;
-        if (isDamage)
-            yield handleDamageExpense(payload, session);
+        if (isDamage) {
+            loss = yield handleDamageExpense(payload, session);
+        }
         // Save expense
         const [created] = yield expense_model_1.Expense.create([payload], { session });
+        const expense_category = (isDamage ? payload.expense_item_type : category.expense_category_name) ||
+            "Expense";
+        yield (0, ledger_service_1.publishLedger)({
+            ledger_category: expense_category,
+            ledger_title: payload.expense_title || "From Expense",
+            payment_by: payload.payment_by,
+            created_by: new mongoose_1.Types.ObjectId("69259a48fc44c735366db382"), //note: after role base auth system make it dynamic
+            ledger_credit_amount: loss === null || loss === void 0 ? void 0 : loss.cost,
+            ledger_notes: payload.expense_note,
+        }, session);
         yield session.commitTransaction();
         return created;
     }
