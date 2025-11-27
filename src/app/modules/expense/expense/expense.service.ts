@@ -8,6 +8,7 @@ import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import ExpenseUtils from "./expense.utils";
+import { publishLedger } from "../../ledger/ledger.service";
 
 const handleDamageExpense = async (
   payload: IExpensePayload,
@@ -40,9 +41,11 @@ const handleDamageExpense = async (
   );
 };
 
-const createExpense = async (payload: IExpensePayload) => {
+const createExpense = async (
+  payload: IExpensePayload & { payment_by: "cash" | "bank" | undefined }
+) => {
   const session = await mongoose.startSession();
-
+  let loss: { quantity: number; cost: number } | undefined;
   try {
     session.startTransaction();
 
@@ -59,10 +62,26 @@ const createExpense = async (payload: IExpensePayload) => {
       category.expense_category_name?.trim().toLowerCase() ===
       ExpenseUtils.DAMAGE_TITLE;
 
-    if (isDamage) await handleDamageExpense(payload, session);
+    if (isDamage) {
+      loss = await handleDamageExpense(payload, session);
+    }
 
     // Save expense
     const [created] = await Expense.create([payload], { session });
+    const expense_category: string =
+      (isDamage ? payload.expense_item_type : category.expense_category_name) ||
+      "Expense";
+    await publishLedger(
+      {
+        ledger_category: expense_category,
+        ledger_title: payload.expense_title || "From Expense",
+        payment_by: payload.payment_by,
+        created_by: new Types.ObjectId("69259a48fc44c735366db382"), //note: after role base auth system make it dynamic
+        ledger_credit_amount: loss?.cost,
+        ledger_notes: payload.expense_note,
+      },
+      session
+    );
 
     await session.commitTransaction();
     return created;

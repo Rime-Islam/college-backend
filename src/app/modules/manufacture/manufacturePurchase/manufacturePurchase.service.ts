@@ -1,4 +1,4 @@
-import mongoose, { SortOrder } from "mongoose";
+import mongoose, { SortOrder, Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
@@ -10,65 +10,91 @@ import {
   IManufacturePurchasePayload,
 } from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
+import { publishLedger } from "../../ledger/ledger.service";
+import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
 
-const createPurchase = async (data: IManufacturePurchasePayload) => {
+const createPurchase = async (
+  data: IManufacturePurchasePayload & { 
+    payment_by: "cash" | "bank";
+    paid_amount?: number;
+    note?: string;
+  }
+) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    // Create purchase record
     const [purchase] = await ManufacturePurchase.create([data], { session });
-    if (!purchase) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Purchase");
-    }
+    if (!purchase) throw new ApiError(400, "Failed to create Purchase");
 
-    const total_cost =
-      purchase.buying_price * purchase.manufacture_purchase_quantity;
+    const qty = purchase.manufacture_purchase_quantity;
+    const total_cost = purchase.buying_price * qty;
 
-    // 1. Read previous supplier balance
-    const supplier = await SupplierModel.findById(purchase.supplier_id).session(
-      session
-    );
+    const paid = data.paid_amount ?? 0;
+    const due  = total_cost - paid;  
 
-    if (!supplier) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
-    }
+    // Supplier update
+    const supplier = await SupplierModel.findById(purchase.supplier_id).session(session);
+    if (!supplier) throw new ApiError(404, "Supplier not found");
 
-    const previous_balance = supplier.account_balance || 0;
+    const updated_balance = (supplier.account_balance ?? 0) + due;  // add only unpaid part
+    const account_type = updated_balance > 0 ? "to_pay" : "to_receive";
 
- 
-    const updated_balance = previous_balance + total_cost;
- 
-    const account_type = updated_balance < 0 ? "to_receive" : "to_pay";
- 
+    const material = await ManufactureMaterial.findById(purchase.material_id).session(session);
+    if (!material) throw new ApiError(400, "Material Not Found");
+
     await SupplierModel.findByIdAndUpdate(
       purchase.supplier_id,
       {
-        $set: {
-          account_balance: updated_balance,
-          account_type,
-        },
-        $push: {
-          sold_materials: purchase._id,
-        },
+        $set: { account_balance: updated_balance, account_type },
+        $push: { sold_materials: purchase._id },
       },
       { session }
     );
 
-    // Commit transaction
+    //  NOTE 
+    const notes = [
+      `Purchase: ${material.manufacture_material_name}`,
+      `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
+      `Paid: ${paid}`,
+      `Due: ${due}`,
+      `Supplier: ${supplier.supplier_name}`
+    ];
+    if (data.note) notes.push(`Note: ${data.note}`);
+
+    // Ledger Posting
+    await publishLedger(
+      {
+        ledger_category: "manufacture_purchase",
+        ledger_title: "Material Purchase",
+
+        ledger_debit_amount: paid,     
+
+        ledger_item_name: material.manufacture_material_name,
+        payment_by: data.payment_by,
+        created_by: new Types.ObjectId("69259a48fc44c735366db382"),
+        ledger_notes: notes.join("\n"),
+      },
+      session
+    );
+
     await session.commitTransaction();
     session.endSession();
 
     return {
       ...purchase.toObject(),
       totalCost: total_cost,
+      paidAmount: paid,
+      dueAmount: due
     };
-  } catch (error) {
+
+  } catch (err) {
     await session.abortTransaction();
     session.endSession();
-    throw error;
+    throw err;
   }
 };
+
 
 const getAllPurchases = async (
   filters: IFilterOption,

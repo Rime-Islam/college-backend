@@ -13,7 +13,7 @@ const handleStockDamage = async (
   damageQty: number,
   session: ClientSession
 ) => {
-  // grab stock + product in one go (less DB round trips)
+  
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);
@@ -33,16 +33,18 @@ const handleStockDamage = async (
     throw new ApiError(400, "Not enough stock for damage");
 
   const updatedQty = availableQty - damageQty;
-
-  // if nothing left, clean delete (🔥)
+ 
   if (updatedQty <= 0) {
     await Stock.findByIdAndDelete(stock._id).session(session);
     return;
   }
-
-  // otherwise update qty only (no extra re-fetch)
+ 
   stock.quantity = updatedQty;
   await stock.save({ session });
+  return {
+    quantity: stock.quantity,
+    cost: stock.quantity * stock.product_manufacture_cost,
+  };
 };
 
 const handleMaterialDamage = async (
@@ -75,6 +77,10 @@ const handleMaterialDamage = async (
 
   material.manufacture_purchase_quantity = newQty;
   await material.save({ session });
+  return {
+    quantity: newQty,
+    cost: material.manufacture_purchase_quantity * material.buying_price,
+  };
 };
 
 const validateDamageQty = (qty: number | undefined) => {

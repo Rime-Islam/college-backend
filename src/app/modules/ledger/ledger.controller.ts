@@ -8,9 +8,6 @@ import { paginationFields } from "../../../constants/paginationConst";
 
 
 
-
-
-
 // Get All Ledgers
 const getAllLedgers = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [

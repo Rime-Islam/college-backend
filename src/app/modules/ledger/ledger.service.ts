@@ -1,4 +1,4 @@
-import { SortOrder } from "mongoose";
+import { ClientSession, SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
@@ -12,43 +12,40 @@ interface ILedgerFilter {
   search_term?: string;
 }
 
-
-
-export const publishLedger = async (payload: TLedgerPayload) => {
-  if (!payload.ledger_title) {
+export const publishLedger = async (
+  payload: TLedgerPayload,
+  session?: ClientSession
+) => {
+  if (!payload.ledger_title)
     throw new ApiError(httpStatus.BAD_REQUEST, "Ledger title is required");
-  }
-
-  if (!payload.ledger_category) {
+  if (!payload.ledger_category)
     throw new ApiError(httpStatus.BAD_REQUEST, "Ledger category is required");
-  }
- 
-  payload.ledger_credit_amount = payload.ledger_credit_amount ?? 0;
-  payload.ledger_debit_amount = payload.ledger_debit_amount ?? 0;
- 
-  if (
-    payload.ledger_credit_amount < 0 ||
-    payload.ledger_debit_amount < 0
-  ) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Amount cannot be negative"
-    );
+
+  payload.ledger_credit_amount ??= 0;
+  payload.ledger_debit_amount ??= 0;
+
+  if (payload.ledger_credit_amount < 0 || payload.ledger_debit_amount < 0) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Amount cannot be negative");
   }
 
-  const ledger = await Ledger.create(payload);
+  // 📌 last ledger for running balance
+  const lastLedger = await Ledger.findOne({ created_by: payload.created_by })
+    .sort({ createdAt: -1 })
+    .session(session ?? null);
 
-  if (!ledger) {
-    throw new ApiError(
-      httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to publish ledger"
-    );
-  }
+  const previousBalance = lastLedger?.ledger_balance ?? 0;
 
+  payload.ledger_balance =
+    previousBalance +
+    (payload.ledger_credit_amount || 0) -
+    (payload.ledger_debit_amount || 0);
+
+  //   MUST BE SESSION BASED
+  const [ledger] = await Ledger.create([payload], { session: session ?? null });
+
+  if (!ledger) throw new ApiError(500, "Failed to publish ledger");
   return ledger;
 };
-
-
 
 const getAllLedgers = async (
   filters: ILedgerFilter,
@@ -57,7 +54,7 @@ const getAllLedgers = async (
   const { search_term, ...filterData } = filters;
 
   const searchFields = ["ledger_title", "ledger_notes"];
-  const andConditions  = [];
+  const andConditions = [];
 
   //  Search Term
   if (search_term) {
@@ -76,7 +73,8 @@ const getAllLedgers = async (
     });
   }
 
-  const whereCondition = andConditions.length > 0 ? { $and: andConditions } : {};
+  const whereCondition =
+    andConditions.length > 0 ? { $and: andConditions } : {};
 
   const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
