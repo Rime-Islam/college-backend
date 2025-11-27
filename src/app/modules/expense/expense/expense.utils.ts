@@ -6,14 +6,13 @@ import { Stock } from "../../stock/stock.model";
 import { IExpensePayload } from "./expense.interface";
 import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 import { IManufactureMaterial } from "../../manufacture/manufactureMaterial/manufactureMaterial.interface";
-import { IProduct } from "../../product/product/product.interface";
+import { IProduct } from "../../product/product.interface";
 
 const handleStockDamage = async (
   payload: IExpensePayload,
   damageQty: number,
   session: ClientSession
 ) => {
-  
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);
@@ -33,12 +32,12 @@ const handleStockDamage = async (
     throw new ApiError(400, "Not enough stock for damage");
 
   const updatedQty = availableQty - damageQty;
- 
+
   if (updatedQty <= 0) {
     await Stock.findByIdAndDelete(stock._id).session(session);
     return;
   }
- 
+
   stock.quantity = updatedQty;
   await stock.save({ session });
   return {

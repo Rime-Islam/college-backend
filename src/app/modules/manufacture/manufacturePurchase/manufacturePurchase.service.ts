@@ -25,10 +25,14 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
     const qty = purchase.manufacture_purchase_quantity;
     const total_cost = purchase.buying_price * qty;
 
-    const material = await ManufactureMaterial.findById(purchase.material_id).session(session);
+    const material = await ManufactureMaterial.findById(
+      purchase.material_id
+    ).session(session);
     if (!material) throw new ApiError(400, "Material Not Found");
 
-    const supplier = await SupplierModel.findById(purchase.supplier_id).session(session);
+    const supplier = await SupplierModel.findById(purchase.supplier_id).session(
+      session
+    );
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
     const updated_balance = (supplier.account_balance ?? 0) + total_cost;
@@ -50,7 +54,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
           wallet_type: data.payment_by,
           balance_type: data.balance_type,
           bank_id: data.bank_id,
-          amount: total_cost
+          amount: total_cost,
         },
         session
       );
@@ -60,12 +64,14 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
       `Purchase: ${material.manufacture_material_name}`,
       `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
       `Supplier: ${supplier.supplier_name}`,
-      `Payment: ${data.payment_by || 'N/A'} - ${data.balance_type || 'N/A'}`
+      `Payment: ${data.payment_by || "N/A"} - ${data.balance_type || "N/A"}`,
     ];
     if (data.note) notes.push(`Note: ${data.note}`);
     if (paymentResult) {
       notes.push(`Wallet: ${paymentResult.account_name}`);
-      notes.push(`Balance: ${paymentResult.previous_balance} → ${paymentResult.new_balance}`);
+      notes.push(
+        `Balance: ${paymentResult.previous_balance} → ${paymentResult.new_balance}`
+      );
     }
 
     await publishLedger(
@@ -74,7 +80,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
         ledger_title: "Material Purchase",
         ledger_debit_amount: total_cost,
         ledger_item_name: material.manufacture_material_name,
-        payment_by: data.payment_by || 'pending',
+        payment_by: data.payment_by || "pending",
         created_by: new Types.ObjectId("69259a48fc44c735366db382"),
         ledger_notes: notes.join("\n"),
       },
@@ -84,20 +90,13 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
     await session.commitTransaction();
     session.endSession();
 
-    return {
-      ...purchase.toObject(),
-      totalCost: total_cost,
-      supplierBalance: updated_balance,
-      paymentDetails: paymentResult
-    };
-
+    return;
   } catch (err) {
     await session.abortTransaction();
     session.endSession();
     throw err;
   }
 };
-
 
 const getAllPurchases = async (
   filters: IFilterOption,
@@ -136,14 +135,15 @@ const getAllPurchases = async (
   }
 
   const data = await ManufacturePurchase.find(whereCondition)
-    .populate("material_id", { _id: 0 })
+    .populate("material_id", { _id: 0, __v: 0 })
     .populate("supplier_id", {
       _id: 0,
       account_balance: 0,
       createdAt: 0,
       updatedAt: 0,
+      __v: 0,
     })
-    .sort(sortConditions)
+    .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit);
 
@@ -183,7 +183,7 @@ const updatePurchase = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
   }
 
-  return updatedPurchase;
+  return;
 };
 
 const deletePurchase = async (id: string) => {
@@ -191,7 +191,7 @@ const deletePurchase = async (id: string) => {
   if (!deletedPurchase) {
     throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
   }
-  return "";
+  return;
 };
 
 export const manufacturePurchaseService = {

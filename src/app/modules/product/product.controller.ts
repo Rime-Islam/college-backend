@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 import httpStatus from "http-status";
 import { ProductService } from "./product.service";
-import catchAsync from "../../../../shared/catchAsync";
-import sendResponse from "../../../../shared/sendResponse";
-import pick from "../../../../shared/pick";
-import { paginationFields } from "../../../../constants/paginationConst";
+import catchAsync from "../../../shared/catchAsync";
+import sendResponse from "../../../shared/sendResponse";
+import pick from "../../../shared/pick";
+import { paginationFields } from "../../../constants/paginationConst";
 // import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 // import { IProduct } from "./product.interface";
 // import ApiError from "../../../../errors/ApiError";
@@ -33,7 +33,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   //   );
   // }
 
-  const result = await ProductService.createProduct(
+  await ProductService.createProduct(
     data
     // parsedData,
     // productFile,
@@ -44,7 +44,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Product created successfully",
-    data: result,
+    data: "",
   });
 });
 
@@ -78,7 +78,7 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params
+  const { id } = req.params;
   const data = req.body;
   const userId = req?.user?._id;
   // let productFile;
@@ -103,7 +103,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
   //   );
   // }
 
-  const result = await ProductService.SellingProduct(
+  await ProductService.SellingProduct(
     id,
     data,
     userId
@@ -116,7 +116,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Product updated successfully",
-    data: result,
+    data: '',
   });
 });
 

@@ -3,19 +3,10 @@ import { SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { IStock, IStockPayload } from "./stock.interface";
+import {IStockPayload } from "./stock.interface";
 import { Stock } from "./stock.model";
 import { IFilterOption } from "../order/order.interface";
 
-const createStock = async (data: IStock) => {
-  const stock = await Stock.create(data);
-
-  if (!stock) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create stock");
-  }
-
-  return stock;
-};
 
 const getAllStocks = async (
   filters: IFilterOption,
@@ -88,7 +79,7 @@ const updateStock = async (id: string, payload: IStockPayload) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
   }
 
-  return updatedStock;
+  return
 };
 
 const deleteStock = async (id: string) => {
@@ -98,11 +89,10 @@ const deleteStock = async (id: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
   }
 
-  return deletedStock;
+  return
 };
 
 export const StockService = {
-  createStock,
   getAllStocks,
   getSingleStock,
   updateStock,
