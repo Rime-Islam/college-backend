@@ -6,8 +6,6 @@ import sendResponse from "../../../shared/sendResponse";
 import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/paginationConst";
 
-
-
 // Get All Ledgers
 const getAllLedgers = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
@@ -56,5 +54,5 @@ const deleteLedger = catchAsync(async (req: Request, res: Response) => {
 export const LedgerController = {
   getAllLedgers,
   getSingleLedger,
-  deleteLedger
+  deleteLedger,
 };

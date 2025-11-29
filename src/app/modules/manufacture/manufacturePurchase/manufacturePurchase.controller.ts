@@ -8,6 +8,7 @@ import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
+  // if()
   const materialData: IManufacturePurchasePayload = req.body;
   await manufacturePurchaseService.createPurchase(materialData);
 
@@ -15,7 +16,7 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Purchase created successfully",
-    data: '',
+    data: "",
   });
 });
 
@@ -58,16 +59,13 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Update Purchase
 const updatePurchase = catchAsync(async (req: Request, res: Response) => {
-  await manufacturePurchaseService.updatePurchase(
-    req.params.id,
-    req.body
-  );
+  await manufacturePurchaseService.updatePurchase(req.params.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Purchase updated successfully",
-    data: '',
+    data: "",
   });
 });
 

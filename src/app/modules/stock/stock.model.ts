@@ -39,8 +39,8 @@ const StockSchema = new Schema<IStock>(
     //   type: Number,
     //   default: 0,
     // },
-    expiry_date:{
-      type: Date
+    expiry_date: {
+      type: Date,
     },
 
     quantity: {
@@ -57,7 +57,7 @@ const StockSchema = new Schema<IStock>(
     created_by: {
       type: Schema.Types.ObjectId,
       ref: "user",
-    //   required: true,
+      //   required: true,
     },
 
     updated_by: {

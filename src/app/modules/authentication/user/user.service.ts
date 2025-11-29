@@ -4,10 +4,14 @@ import { IUser } from "./user.interface";
 import { UserModel } from "./user.model";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import ApiError from "../../../../errors/ApiError";
+import RoleModel from "../role/role.model";
 
 const createUser = async (data: IUser) => {
+  const exist = await RoleModel.findById(data.user_role);
+  if (!exist) throw new ApiError(httpStatus.BAD_REQUEST, "Invalid User Role");
+
   const existingUser = await UserModel.findOne({ user_phone: data.user_phone });
-   
+
   if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User already exists");
   }
@@ -18,14 +22,35 @@ const createUser = async (data: IUser) => {
   }
   return newUser;
 };
+const getUser = async (user_id: string) => {
+  const exist = await UserModel.findById(user_id, {
+    user_password: 0,
+    user_salary: 0,
+  }).populate("user_role", ["role_name"]);
+  if (!exist) throw new ApiError(httpStatus.NOT_FOUND, "User Not Fount");
+
+  return exist;
+};
+const getUserAsAuth = async (user_id: string) => {
+  const exist = await UserModel.findById(user_id, {
+    user_password: 0,
+  }).populate("user_role");
+  if (!exist) throw new ApiError(httpStatus.NOT_FOUND, "User Not Fount");
+
+  return exist;
+};
 
 const updateUser = async (user: JwtPayload, data: IUser) => {
   const userId = user.id;
 
-  // Just update name
+  // Just update name and address
   const updatedUser = await UserModel.findByIdAndUpdate(
     userId,
-    { name: data.user_name },
+    {
+      user_name: data.user_name,
+      user_address: data.user_address,
+    },
+
     { new: true, runValidators: true }
   );
 
@@ -44,14 +69,19 @@ const changePassword = async (
   const userId = user.id;
 
   // find user
-  const existingUser = await UserModel.findById(userId).select("+user_password");
+  const existingUser = await UserModel.findById(userId).select(
+    "+user_password"
+  );
 
   if (!existingUser) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
   }
 
   // compare old password
-  const isMatch = await bcrypt.compare(old_password, existingUser.user_password);
+  const isMatch = await bcrypt.compare(
+    old_password,
+    existingUser.user_password
+  );
   if (!isMatch) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Old password is incorrect");
   }
@@ -88,10 +118,25 @@ const loginUser = async (phone: string, password: string) => {
 
   return { user, token };
 };
+const updateUserRole = async (user_id: string, user_role: string) => {
+  const role = await RoleModel.findById(user_role);
+  if (!role) throw new ApiError(httpStatus.NOT_FOUND, "Invalid role");
+
+  const updatedUser = await UserModel.findByIdAndUpdate(
+    user_id,
+    { user_role: role._id },
+    { new: true }
+  );
+
+  if (!updatedUser) throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+};
 
 export const UserService = {
   createUser,
   loginUser,
   updateUser,
   changePassword,
+  updateUserRole,
+  getUser,
+  getUserAsAuth,
 };

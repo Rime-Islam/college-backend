@@ -78,12 +78,35 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getUser = catchAsync(async (req: Request, res: Response) => {
+const getMe = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Fetch successful",
     data: req.user,
+  });
+});
+
+const getUser = catchAsync(async (req: Request, res: Response) => {
+  if (req.params.params_id)
+    throw new ApiError(httpStatus.NOT_FOUND, "User Id Must be required!");
+  const user = await UserService.getUser(req.params.params_id);
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Fetch successful",
+    data: user,
+  });
+});
+const getUserAsAuth = catchAsync(async (req: Request, res: Response) => {
+  if (req.params.params_id)
+    throw new ApiError(httpStatus.NOT_FOUND, "User Id Must be required!");
+  const user = await UserService.getUserAsAuth(req.params.params_id);
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Fetch successful",
+    data: user,
   });
 });
 
@@ -102,11 +125,31 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateUserRole = catchAsync(async (req: Request, res: Response) => {
+  if (req.body.user_role)
+    throw new ApiError(httpStatus.BAD_REQUEST, "New User Role required");
+
+  if (req.params.user_id)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Updated User ID required");
+
+  await UserService.updateUserRole(req.params.user_id, req.body.user_role);
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Role Assign Successfully",
+    data: null,
+  });
+});
+
 export const UserController = {
   createUser,
   loginUser,
-  getUser,
+  getMe,
+  updateUserRole,
   updateUser,
   changePassword,
   logoutUser,
+  getUser,
+  getUserAsAuth,
 };

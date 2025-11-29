@@ -11,12 +11,20 @@ import { ManufactureMaterial } from "./manufactureMaterial.model";
 import httpStatus from "http-status";
 
 const createMaterial = async (data: IManufactureMaterialPayload) => {
+  const exist = await ManufactureMaterial.findOne({
+    manufacture_material_name: data.manufacture_material_name,
+  });
+
+  if (exist) {
+    throw new ApiError(httpStatus.CONFLICT, "Material Already exist");
+  }
+
   const Material = await ManufactureMaterial.create(data);
   if (!Material) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Material");
   }
 
-  return
+  return;
 };
 
 const getAllMaterials = async (
@@ -25,7 +33,10 @@ const getAllMaterials = async (
 ) => {
   const { search_term, ...filterData } = filters;
 
-  const searchFields = ["manufacture_material_name", "manufacture_material_unit"];
+  const searchFields = [
+    "manufacture_material_name",
+    "manufacture_material_unit",
+  ];
   const andCondition = [];
 
   if (search_term) {
@@ -56,7 +67,7 @@ const getAllMaterials = async (
   }
 
   const data = await ManufactureMaterial.find(whereCondition)
-    .sort({...sortConditions,createdAt: -1})
+    .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit);
 
@@ -81,28 +92,41 @@ const updateMaterial = async (
   id: string,
   payload: Partial<IManufactureMaterial>
 ) => {
+ 
+  if (payload.manufacture_material_name) {
+    const exist = await ManufactureMaterial.findOne({
+      manufacture_material_name: payload.manufacture_material_name,
+      _id: { $ne: id },  
+    });
+
+    if (exist) {
+      throw new ApiError(
+        httpStatus.CONFLICT,
+        "Material with this name already exists"
+      );
+    }
+  }
+
   const updatedMaterial = await ManufactureMaterial.findByIdAndUpdate(
     id,
     { $set: payload },
-    {
-      new: true,
-      runValidators: true,
-    }
+    { new: true, runValidators: true }
   );
 
   if (!updatedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
 
-  return
+  return updatedMaterial; 
 };
+
 
 const deleteMaterial = async (id: string) => {
   const deletedMaterial = await ManufactureMaterial.findByIdAndDelete(id);
   if (!deletedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
-  return 
+  return;
 };
 
 export const manufactureMaterialService = {

@@ -3,7 +3,6 @@ import { StockController } from "./stock.controller";
 
 const router = express.Router();
 
-
 router.get("/", StockController.getAllStocks);
 router.get("/:id", StockController.getSingleStock);
 router.patch("/:id", StockController.updateStock);

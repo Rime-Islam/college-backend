@@ -3,10 +3,9 @@ import { SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import {IStockPayload } from "./stock.interface";
+import { IStockPayload } from "./stock.interface";
 import { Stock } from "./stock.model";
 import { IFilterOption } from "../order/order.interface";
-
 
 const getAllStocks = async (
   filters: IFilterOption,
@@ -79,7 +78,7 @@ const updateStock = async (id: string, payload: IStockPayload) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
   }
 
-  return
+  return;
 };
 
 const deleteStock = async (id: string) => {
@@ -89,7 +88,7 @@ const deleteStock = async (id: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
   }
 
-  return
+  return;
 };
 
 export const StockService = {

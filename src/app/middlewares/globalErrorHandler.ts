@@ -1,31 +1,25 @@
- 
-import { ErrorRequestHandler, NextFunction } from 'express';
-import { IGenericErrorMessage } from '../../interfaces/error';
-import handleValidationError from '../../errors/handleValidationError';
-import ApiError from '../../errors/ApiError';
-import { ZodError } from 'zod';
-import handleZodHandler from '../../errors/handleZodError';
-import handleCastError from '../../errors/handleCastError';
-import config from '../../config';
-import { errorLogger } from '../../shared/logger';
+import { ErrorRequestHandler } from "express";
+import { IGenericErrorMessage } from "../../interfaces/error";
+import handleValidationError from "../../errors/handleValidationError";
+import ApiError from "../../errors/ApiError";
+import { ZodError } from "zod";
+import handleZodHandler from "../../errors/handleZodError";
+import handleCastError from "../../errors/handleCastError";
+import config from "../../config";
+import { errorLogger } from "../../shared/logger";
 
-const globalErrorHandler: ErrorRequestHandler = (
-  err,
-  req,
-  res,
-  next: NextFunction,
-) => {
-  if (config.NODE_ENV === 'development') {
-    console.log('🥂 GlobalErrorHandler: ', err);
+const globalErrorHandler: ErrorRequestHandler = (err, req, res) => {
+  if (config.NODE_ENV === "development") {
+    console.log("🥂 GlobalErrorHandler: ", err);
   } else {
-    errorLogger.error('🥂 GlobalErrorHandler: ', err);
+    errorLogger.error("🥂 GlobalErrorHandler: ", err);
   }
 
   let status_code = 500;
-  let message = 'Something went wrong';
+  let message = "Something went wrong";
   let error_messages: IGenericErrorMessage[] = [];
   //! to handle mongoose validation errors
-  if (err?.name === 'ValidationError') {
+  if (err?.name === "ValidationError") {
     const simplifiedError = handleValidationError(err);
     status_code = simplifiedError.status_code;
     message = simplifiedError.message;
@@ -37,7 +31,7 @@ const globalErrorHandler: ErrorRequestHandler = (
     error_messages = err?.message
       ? [
           {
-            path: '',
+            path: "",
             message: err?.message,
           },
         ]
@@ -50,7 +44,7 @@ const globalErrorHandler: ErrorRequestHandler = (
     error_messages = err?.message
       ? [
           {
-            path: '',
+            path: "",
             message: err?.message,
           },
         ]
@@ -64,7 +58,7 @@ const globalErrorHandler: ErrorRequestHandler = (
     error_messages = simplifiedError.error_messages;
   }
   //! to handle cast errors
-  else if (err?.name === 'CastError') {
+  else if (err?.name === "CastError") {
     const simplifiedError = handleCastError(err);
     status_code = simplifiedError.status_code;
     message = simplifiedError.message;
@@ -75,7 +69,7 @@ const globalErrorHandler: ErrorRequestHandler = (
     success: false,
     message,
     error_messages,
-    stack: config.NODE_ENV != 'production' ? err?.stack : undefined,
+    stack: config.NODE_ENV != "production" ? err?.stack : undefined,
   });
 };
 

@@ -38,6 +38,7 @@ const createExpenseCategory = async ({
 
 const getAllExpenseCategories = async (
   filters: Record<string, unknown>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   paginationOptions: any
 ) => {
   const { page, limit, skip, sortBy, sortOrder } = paginationOptions;
@@ -52,17 +53,21 @@ const getAllExpenseCategories = async (
         $options: "i",
       },
     });
-  } 
+  }
 
   const whereCondition =
     andConditions.length > 0 ? { $and: andConditions } : {};
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const sortConditions: any = {};
   if (sortBy && sortOrder) {
     sortConditions[sortBy] = sortOrder;
   }
 
-  const data = await ExpenseCategory.find(whereCondition)
+  const data = await ExpenseCategory.find(whereCondition, {
+    __v: 0,
+    updatedAt: 0,
+  })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -80,7 +85,7 @@ const getAllExpenseCategories = async (
 };
 
 const getSingleExpenseCategory = async (id: string) => {
-  const result = await ExpenseCategory.findById(id,{'__v':0,updatedAt:0});
+  const result = await ExpenseCategory.findById(id, { __v: 0, updatedAt: 0 });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");
   }
@@ -120,9 +125,7 @@ const updateExpenseCategory = async (
 };
 
 const deleteExpenseCategory = async (id: string) => {
- 
   const deleted = await ExpenseCategory.findByIdAndDelete(id);
-
 
   if (!deleted) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense category not found!");

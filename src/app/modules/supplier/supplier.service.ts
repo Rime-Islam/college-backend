@@ -12,7 +12,7 @@ const getSuppliers = async (
   filters: ISupplierFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters; 
+  const { search_term, ...filterData } = filters;
   const andConditions = [];
   // Search condition
   if (search_term) {
@@ -42,12 +42,16 @@ const getSuppliers = async (
     sortConditions[sort_by] = sort_order;
   }
 
-  const data = await SupplierModel.find(whereCondition, { account_balance: 0 }) 
+  const data = await SupplierModel.find(whereCondition, {
+    account_balance: 0,
+    __v: 0,
+    updatedAt: 0,
+  })
     .populate("branch_id", {
       _id: 1,
       branch_name: 1,
       branch_phone: 1,
-    }) 
+    })
 
     .sort(sortConditions)
     .skip(skip)
@@ -62,13 +66,16 @@ const getSuppliers = async (
 };
 
 const getSupplierById = async (id: string) => {
-  const supplier = await SupplierModel.findById(id)
-   
-    .populate("branch_id", {
-      _id: 1,
-      branch_name: 1,
-      branch_phone: 1,
-    })
+  const supplier = await SupplierModel.findById(id, {
+    account_balance: 0,
+    __v: 0,
+    updatedAt: 0,
+  })
+  .populate("branch_id", {
+    _id: 1,
+    branch_name: 1,
+    branch_phone: 1,
+  });
   if (!supplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
   }

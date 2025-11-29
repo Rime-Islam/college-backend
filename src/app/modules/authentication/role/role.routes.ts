@@ -16,4 +16,5 @@ router.get("/:id", /* verifyToken("role_create"), */ getARole);
 router.patch("/", /* verifyToken("role_update"), */ updateRole);
 router.delete("/:id", /* verifyToken("role_delete"), */ deleteRole);
 
+
 export const RoleRoutes = router;
