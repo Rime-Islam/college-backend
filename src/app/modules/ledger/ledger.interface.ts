@@ -15,7 +15,7 @@ export type TLedgerPayload = {
 
   ledger_notes?: string;
 
-  created_by?: Types.ObjectId;
+  created_by?: Types.ObjectId|string;
 };
 
 export type TLedger = TLedgerPayload & {

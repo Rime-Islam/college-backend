@@ -95,6 +95,7 @@ const createExpense = async (
         bank_id: payload.bank_id,
         amount: lossAmount || 0,
       },
+      payload.created_by,
       session
     );
 

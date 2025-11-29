@@ -4,7 +4,8 @@ import { ICashBalance } from "./cashBalance.interface";
 import { CashBalanceModel } from "./cashBalance.model";
 import { BankBalanceModel } from "../bankBalance/bankBalance.model";
 import { IPaymentPayload } from "../bankBalance/bankBalance.interface";
-import { ClientSession } from "mongoose";
+import { ClientSession, Types } from "mongoose";
+import { CashBalanceUpdateHistoryService } from "../cashBalanceHistory/cashBalanceHistory.service";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
@@ -78,7 +79,8 @@ const changeBalance = async (balance: number) => {
 };
 
 export const makePayment = async (
-  payload: IPaymentPayload,
+  payload: IPaymentPayload & { note?: string },
+  auth_user_id: string | Types.ObjectId,
   session: ClientSession
 ) => {
   const { wallet_type, balance_type, bank_id, amount } = payload;
@@ -121,6 +123,7 @@ export const makePayment = async (
     };
   } else {
     const cash = await CashBalanceModel.findOne().session(session);
+
     if (!cash) {
       throw new ApiError(404, "Cash balance not found");
     }
@@ -137,10 +140,22 @@ export const makePayment = async (
       }
     }
 
-    await CashBalanceModel.findOneAndUpdate(
+    const newCas = await CashBalanceModel.findOneAndUpdate(
       {},
       { $set: { cash_balance: new_balance } },
       { session }
+    );
+    if (!newCas) {
+      throw new ApiError(404, "Balance update failed");
+    }
+    CashBalanceUpdateHistoryService.createCashBalanceHistory(
+      {
+        cash_updated_by: auth_user_id,
+        cash_balance_note: payload.note || "",
+        new_balance: newCas?.cash_balance,
+        previous_balance: cash.cash_balance,
+      },
+      session
     );
 
     return {

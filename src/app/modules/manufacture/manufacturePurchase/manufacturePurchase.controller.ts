@@ -6,11 +6,23 @@ import { IManufacturePurchasePayload } from "./manufacturePurchase.interface";
 import { Request, Response } from "express";
 import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
+import ApiError from "../../../../errors/ApiError";
+import { HttpStatusCode } from "axios";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
-  // if()
+  if (!req.user?.id) {
+    throw new ApiError(
+      HttpStatusCode.Unauthorized,
+      "Unauthorized — login required to create purchase."
+    );
+  }
+
   const materialData: IManufacturePurchasePayload = req.body;
-  await manufacturePurchaseService.createPurchase(materialData);
+
+  await manufacturePurchaseService.createPurchase({
+    ...materialData,
+    auth_user_id: req.user.id,
+  });
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,

@@ -1,4 +1,4 @@
-import mongoose, { SortOrder, Types } from "mongoose";
+import mongoose, { SortOrder } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
@@ -14,7 +14,7 @@ import { publishLedger } from "../../ledger/ledger.service";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
 import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
 
-const createPurchase = async (data: IManufacturePurchasePayload) => {
+const createPurchase = async (data: IManufacturePurchasePayload&{auth_user_id:string}) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -56,6 +56,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
           bank_id: data.bank_id,
           amount: total_cost,
         },
+        data.auth_user_id,
         session
       );
     }
@@ -81,7 +82,7 @@ const createPurchase = async (data: IManufacturePurchasePayload) => {
         ledger_debit_amount: total_cost,
         ledger_item_name: material.manufacture_material_name,
         payment_by: data.payment_by || "pending",
-        created_by: new Types.ObjectId("69259a48fc44c735366db382"),
+        created_by: data.auth_user_id,
         ledger_notes: notes.join("\n"),
       },
       session

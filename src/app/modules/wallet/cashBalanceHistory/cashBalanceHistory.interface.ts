@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { IUser } from "../../authentication/user/user.interface";
 
-export interface ICashBalanceUpdateHistory {
+export interface ICashBalanceHistory {
   _id?: Types.ObjectId;
 
   previous_balance: number;
