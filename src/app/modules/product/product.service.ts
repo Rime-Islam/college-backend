@@ -1,4 +1,4 @@
-import mongoose, { SortOrder } from "mongoose";
+import mongoose, { SortOrder, Types } from "mongoose";
 import httpStatus from "http-status";
 import { IProduct } from "./product.interface";
 import { Product } from "./product.model";
@@ -8,33 +8,52 @@ import { IFilterOption } from "../order/order.interface";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { Stock } from "../stock/stock.model";
 import { ManufacturePurchase } from "../manufacture/manufacturePurchase/manufacturePurchase.model";
+import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 
 const createProduct = async (
-  parsedData: IProduct
-  // productFile: string | undefined,
+  parsedData: IProduct,
+  author_id: string // productFile: string | undefined,
   // productFile_key: string | undefined
 ) => {
-  // try {
-  //   if (parsedData) {
-  //     parsedData.product_image = {
-  //       location: productFile,
-  //       key: productFile_key,
-  //     };
+  const session = await mongoose.startSession();
 
-  const product = await Product.create({
-    ...parsedData,
-  });
+  try {
+    session.startTransaction(); // START SESSION
 
-  if (!product) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create product");
+    //   if (parsedData) {
+    //     parsedData.product_image = {
+    //       location: productFile,
+    //       key: productFile_key,
+    //     };
+
+    const product = await Product.create([{ ...parsedData }], { session });
+
+    if (!product || product.length === 0 || !product[0]) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create product");
+    }
+
+    if (product[0]?.selling_price && product[0].selling_price > 0) {
+      await createPriceHistory(
+        {
+          product_id: product[0]?._id as string,
+          price_update_updated_by: author_id,
+          product_updated_price: product[0]?.selling_price,
+          product_previous_price: 0,
+          product_quantity: parsedData.product_quantity || 0,
+        },
+        session
+      );
+    }
+
+    await session.commitTransaction();
+    session.endSession();
+    return product[0];
+  } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    console.error("Error creating product:", error);
+    throw new ApiError(httpStatus.BAD_REQUEST, "Error creating product");
   }
-
-  return
-  // }
-  // } catch (error) {
-  //   console.error("Error creating product:", error);
-  //   throw new ApiError(httpStatus.BAD_REQUEST, "Error creating product");
-  // }
 };
 
 const getAllProducts = async (
@@ -107,7 +126,6 @@ const SellingProduct = async (
   session.startTransaction();
 
   try {
-    console.log(userId);
     const existingProduct = await Product.findById(id).session(session);
 
     if (!existingProduct) {
@@ -175,7 +193,9 @@ const SellingProduct = async (
       { $set: parsedData },
       { new: true, runValidators: true, session }
     );
-
+    if (!updatedProduct) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
+    }
     if (!updatedProduct) {
       throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
     }
@@ -196,10 +216,21 @@ const SellingProduct = async (
       { session }
     );
 
+    await createPriceHistory(
+      {
+        product_id: new Types.ObjectId(id),
+        price_update_updated_by: userId as any,
+        product_updated_price: updatedProduct?.selling_price || 0,
+        product_previous_price: existingProduct?.selling_price || 0,
+        product_quantity: newProductQuantity,
+      },
+      session
+    );
+
     await session.commitTransaction();
     session.endSession();
 
-    return
+    return;
   } catch (error) {
     await session.abortTransaction();
     session.endSession();

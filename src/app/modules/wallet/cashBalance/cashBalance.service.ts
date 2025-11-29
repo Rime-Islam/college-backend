@@ -77,7 +77,6 @@ const changeBalance = async (balance: number) => {
   return existing;
 };
 
-
 export const makePayment = async (
   payload: IPaymentPayload,
   session: ClientSession

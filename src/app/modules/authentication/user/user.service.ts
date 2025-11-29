@@ -96,7 +96,7 @@ const changePassword = async (
 };
 
 const loginUser = async (phone: string, password: string) => {
-  const user = await UserModel.findOne({ user_phone: phone });
+  const user = await UserModel.findOne({ user_phone: phone }).populate("user_role");
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }

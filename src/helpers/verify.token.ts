@@ -35,9 +35,13 @@ export const verifyToken = (permission: string | "self"): RequestHandler => {
       // ROLE CHECK
       const user = await UserModel.findById(userId)
         .populate("user_role")
-        .select("-user_password"); 
+        .select("-user_password");
 
-      if (!user) throw new ApiError(401, "User not found!");
+      if (!user)
+        throw new ApiError(
+          401,
+          "Unable to verify your credentials. Please log in again."
+        );
 
       const roleDoc = user.user_role;
       const roleData =

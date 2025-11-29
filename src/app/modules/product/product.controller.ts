@@ -5,6 +5,7 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/paginationConst";
+import ApiError from "../../../errors/ApiError";
 // import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 // import { IProduct } from "./product.interface";
 // import ApiError from "../../../../errors/ApiError";
@@ -14,6 +15,9 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   // let productFile;
   // let productFile_key;
 
+  if (!req.user || !req.user.id) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Login First");
+  }
   // if (req.files && "attachment" in req.files) {
   //   const productImage = req.files["attachment"][0];
   //   const uploadResult = await FileUploadHelper.uploadToSpaces(productImage);
@@ -34,7 +38,8 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   // }
 
   await ProductService.createProduct(
-    data
+    data,
+    req.user.id as string
     // parsedData,
     // productFile,
     // productFile_key
@@ -80,7 +85,7 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const data = req.body;
-  const userId = req?.user?._id;
+  const userId = req?.user?.id;
   // let productFile;
   // let productFile_key;
 
@@ -116,7 +121,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Product updated successfully",
-    data: '',
+    data: "",
   });
 });
 

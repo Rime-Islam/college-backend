@@ -5,12 +5,15 @@ import sendResponse from "../../../shared/sendResponse";
 import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/paginationConst";
 import { StockService } from "./stock.service";
-
-
+import ApiError from "../../../errors/ApiError";
 
 // Get All Stocks
 const getAllStocks = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["supplier_id", "product_id", "stock_manage_status"]);
+  const filters = pick(req.query, [
+    "supplier_id",
+    "product_id",
+    "stock_manage_status",
+  ]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await StockService.getAllStocks(filters, paginationOptions);
@@ -38,13 +41,17 @@ const getSingleStock = catchAsync(async (req: Request, res: Response) => {
 
 // Update Stock
 const updateStock = catchAsync(async (req: Request, res: Response) => {
-  await StockService.updateStock(req?.params?.id, req.body);
+  const user_id = req?.user?.id;
+  if (!user_id) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User Not Found! Try to login");
+  }
+  await StockService.updateStock(req?.params?.id, req.body/* ,user_id */);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Stock updated successfully",
-    data: '',
+    data: "",
   });
 });
 
@@ -56,7 +63,7 @@ const deleteStock = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Stock deleted successfully",
-    data: '',
+    data: "",
   });
 });
 

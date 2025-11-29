@@ -6,6 +6,8 @@ import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { IStockPayload } from "./stock.interface";
 import { Stock } from "./stock.model";
 import { IFilterOption } from "../order/order.interface";
+// import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
+// import { Types } from "mongoose";
 
 const getAllStocks = async (
   filters: IFilterOption,
@@ -68,7 +70,16 @@ const getSingleStock = async (id: string) => {
   return stock;
 };
 
-const updateStock = async (id: string, payload: IStockPayload) => {
+const updateStock = async (
+  id: string,
+  payload: IStockPayload,
+  // user_id: string
+) => {
+  const exist = await Stock.findById(id);
+
+  if (!exist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Stoke Model");
+  }
   const updatedStock = await Stock.findByIdAndUpdate(id, payload, {
     new: true,
     runValidators: true,
@@ -76,6 +87,18 @@ const updateStock = async (id: string, payload: IStockPayload) => {
 
   if (!updatedStock) {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
+  }
+  if (payload.selling_price !== exist.selling_price) {
+    // createPriceHistory(
+    //   {
+    //     product_id: new Types.ObjectId(id),
+    //     price_update_updated_by: user_id,
+    //     product_updated_price: product?.selling_price || 0,
+    //     product_previous_price: 0,
+    //     product_quantity: parsedData.product_quantity,
+    //   }
+    //   // session
+    // );
   }
 
   return;
