@@ -50,11 +50,11 @@ const createPurchase = async (
     );
 
     let paymentResult = null;
-    if (data.payment_by && data.balance_type) {
+    if (data.payment_by) {
       paymentResult = await makePayment(
         {
           wallet_type: data.payment_by,
-          balance_type: data.balance_type,
+          balance_type: 'debit',
           bank_id: data.bank_id,
           amount: total_cost,
           note: data.note || "Manufacture Purchase Done",
