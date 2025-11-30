@@ -14,7 +14,9 @@ import { publishLedger } from "../../ledger/ledger.service";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
 import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
 
-const createPurchase = async (data: IManufacturePurchasePayload&{auth_user_id:string}) => {
+const createPurchase = async (
+  data: IManufacturePurchasePayload & { auth_user_id: string }
+) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -55,6 +57,7 @@ const createPurchase = async (data: IManufacturePurchasePayload&{auth_user_id:st
           balance_type: data.balance_type,
           bank_id: data.bank_id,
           amount: total_cost,
+          note: data.note || "Manufacture Purchase Done",
         },
         data.auth_user_id,
         session

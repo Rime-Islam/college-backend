@@ -130,6 +130,7 @@ export const makePayment = async (
 
     let new_balance: number;
 
+    // 🔹 If credit → add, if debit → subtract & prevent negative
     if (balance_type === "credit") {
       new_balance = cash.cash_balance + amount;
     } else {
@@ -140,19 +141,23 @@ export const makePayment = async (
       }
     }
 
+    // 🔹 UPDATE CASH BALANCE
     const newCas = await CashBalanceModel.findOneAndUpdate(
       {},
       { $set: { cash_balance: new_balance } },
-      { session }
+      { session, new: true } // << return updated value
     );
+
     if (!newCas) {
       throw new ApiError(404, "Balance update failed");
     }
-    CashBalanceUpdateHistoryService.createCashBalanceHistory(
+
+    // 🔹 Log history in SAME SESSION (await required)
+    await CashBalanceUpdateHistoryService.createCashBalanceHistory(
       {
         cash_updated_by: auth_user_id,
         cash_balance_note: payload.note || "",
-        new_balance: newCas?.cash_balance,
+        new_balance: new_balance,
         previous_balance: cash.cash_balance,
       },
       session

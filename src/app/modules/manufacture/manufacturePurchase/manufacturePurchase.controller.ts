@@ -10,6 +10,7 @@ import ApiError from "../../../../errors/ApiError";
 import { HttpStatusCode } from "axios";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
+ 
   if (!req.user?.id) {
     throw new ApiError(
       HttpStatusCode.Unauthorized,

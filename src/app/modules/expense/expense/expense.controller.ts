@@ -14,18 +14,20 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
   const data: IExpensePayload & {
     payment_by: "cash" | "bank";
     bank_id: Types.ObjectId;
+    payment_note: string;
   } = {
     expense_title: req.body.expense_title,
     expense_date: req.body.expense_date,
     expense_category: req.body.expense_category,
     expense_amount: req.body.expense_amount,
-    expense_note: req.body.expense_note,
+    expense_note: "Expense: "+req.body.expense_note,
     damage_goods_quantity: req.body.damage_goods_quantity,
     expense_item_type: req.body.expense_item_type,
     expense_item_id: req.body.expense_item_id,
     created_by: req.user?.id || req.body.created_by,
     payment_by: req.body.payment_by,
     bank_id: req.body.bank_id,
+    payment_note: req.body.payment_note,
   };
 
   // VALIDATE payment_by

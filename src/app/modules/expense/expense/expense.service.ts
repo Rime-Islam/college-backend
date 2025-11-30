@@ -50,6 +50,7 @@ const createExpense = async (
   payload: IExpensePayload & {
     payment_by: "cash" | "bank";
     bank_id: Types.ObjectId;
+    payment_note?: string;
   }
 ) => {
   const session = await mongoose.startSession();
@@ -75,7 +76,17 @@ const createExpense = async (
     }
 
     // Save expense
-    const [created] = await Expense.create([payload], { session });
+    const [created] = await Expense.create(
+      [
+        {
+          ...payload,
+          damage_goods_quantity: undefined,
+          expense_item_id: undefined,
+          expense_item_type: undefined,
+        },
+      ],
+      { session }
+    );
 
     const lossAmount = isDamage
       ? loss?.cost
@@ -94,6 +105,7 @@ const createExpense = async (
         balance_type: "credit",
         bank_id: payload.bank_id,
         amount: lossAmount || 0,
+        note: payload.payment_note || "Expense amount",
       },
       payload.created_by,
       session

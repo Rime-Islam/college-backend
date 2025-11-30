@@ -1,9 +1,10 @@
 import express from "express";
 import { manufacturePurchaseController } from "./manufacturePurchase.controller";
+import { verifyToken } from "../../../../helpers/verify.token";
 
 const router = express.Router();
 
-router.post("/", manufacturePurchaseController.createPurchase);
+router.post("/", verifyToken("user_create"), manufacturePurchaseController.createPurchase);
 router.get("/", manufacturePurchaseController.getAllPurchases);
 router.get("/:id", manufacturePurchaseController.getSinglePurchase);
 
