@@ -31,7 +31,7 @@ export interface IOrder {
 }
 
 export type IFilterOption = {
-  search_term?: string;
+  searchTerm?: string;
 };
 
 export interface IOrderPayload {

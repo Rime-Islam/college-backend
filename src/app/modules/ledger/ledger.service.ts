@@ -9,7 +9,7 @@ import { TLedgerPayload } from "./ledger.interface";
 interface ILedgerFilter {
   ledger_category?: string;
   payment_by?: string;
-  search_term?: string;
+  searchTerm?: string;
 }
 
 export const publishLedger = async (
@@ -51,16 +51,16 @@ const getAllLedgers = async (
   filters: ILedgerFilter,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["ledger_title", "ledger_notes"];
   const andConditions = [];
 
   //  Search Term
-  if (search_term) {
+  if (searchTerm) {
     andConditions.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }

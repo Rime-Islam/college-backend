@@ -17,7 +17,7 @@ const createCustomer = catchAsync(async (req: Request, res: Response) => {
     );
   }
 
-  req.body.customer_created_by = req.user.id; 
+  req.body.customer_created_by = req.user.id;
 
   const result = await CustomerService.createCustomer(req.body);
 
@@ -34,7 +34,7 @@ const getAllCustomers = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "customer_name",
     "customer_phone",
-    "search_term",
+    "searchTerm",
   ]);
   const paginationOptions = pick(req.query, paginationFields);
 

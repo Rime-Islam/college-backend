@@ -13,17 +13,17 @@ const getAllStocks = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["supplier_id", "product_id", "stock_manage_status"];
 
   const andCondition = [];
 
   // Search term condition
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }
@@ -48,9 +48,12 @@ const getAllStocks = async (
   }
 
   const data = await Stock.find(whereCondition)
+    .populate("product_id", { _id: 0, __v: 0 })
+    .populate("created_by", { _id: 0, __v: 0 })
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   const total = await Stock.countDocuments(whereCondition);
 
@@ -72,7 +75,7 @@ const getSingleStock = async (id: string) => {
 
 const updateStock = async (
   id: string,
-  payload: IStockPayload,
+  payload: IStockPayload
   // user_id: string
 ) => {
   const exist = await Stock.findById(id);

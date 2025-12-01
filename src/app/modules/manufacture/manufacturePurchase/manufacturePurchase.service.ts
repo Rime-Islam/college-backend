@@ -54,7 +54,7 @@ const createPurchase = async (
       paymentResult = await makePayment(
         {
           wallet_type: data.payment_by,
-          balance_type: 'debit',
+          balance_type: "debit",
           bank_id: data.bank_id,
           amount: total_cost,
           note: data.note || "Manufacture Purchase Done",
@@ -106,15 +106,15 @@ const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }

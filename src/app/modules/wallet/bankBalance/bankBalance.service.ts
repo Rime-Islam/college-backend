@@ -30,16 +30,16 @@ const getAllBankBalances = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["account_name", "account_number", "bank_name"];
 
   const andConditions = [];
 
-  if (search_term) {
+  if (searchTerm) {
     andConditions.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }
@@ -62,7 +62,7 @@ const getAllBankBalances = async (
 
   if (sort_by && sort_order) sortConditions[sort_by] = sort_order;
 
-  const data = await BankBalanceModel.find(whereCondition,{"__v":0})
+  const data = await BankBalanceModel.find(whereCondition, { __v: 0 })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
@@ -77,7 +77,7 @@ const getAllBankBalances = async (
 
 // Get Single Bank Account
 const getSingleBankBalance = async (id: string) => {
-  const account = await BankBalanceModel.findById(id,{"__v":0});
+  const account = await BankBalanceModel.findById(id, { __v: 0 });
 
   if (!account) {
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");

@@ -22,7 +22,7 @@ const getAllBranches = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "branch_name",
     "branch_phone",
-    "search_term",
+    "searchTerm",
   ]);
   const paginationOptions = pick(req.query, paginationFields);
 

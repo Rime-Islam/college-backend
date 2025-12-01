@@ -46,10 +46,10 @@ const getAllExpenseCategories = async (
   const andConditions = [];
 
   // search support
-  if (filters.search_term) {
+  if (filters.searchTerm) {
     andConditions.push({
       expense_category_name: {
-        $regex: filters.search_term,
+        $regex: filters.searchTerm,
         $options: "i",
       },
     });
