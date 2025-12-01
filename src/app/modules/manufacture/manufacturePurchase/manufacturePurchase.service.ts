@@ -12,7 +12,6 @@ import {
 import { SupplierModel } from "../../supplier/supplier.model";
 import { publishLedger } from "../../ledger/ledger.service";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
-import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
 
 const createPurchase = async (
   data: IManufacturePurchasePayload & { auth_user_id: string }
@@ -21,42 +20,108 @@ const createPurchase = async (
   session.startTransaction();
 
   try {
-    const [purchase] = await ManufacturePurchase.create([data], { session });
-    if (!purchase) throw new ApiError(400, "Failed to create Purchase");
-
-    const qty = purchase.manufacture_purchase_quantity;
-    const total_cost = purchase.buying_price * qty;
-
+    // Check if material exists
     const material = await ManufactureMaterial.findById(
-      purchase.material_id
+      data.material_id
     ).session(session);
     if (!material) throw new ApiError(400, "Material Not Found");
 
-    const supplier = await SupplierModel.findById(purchase.supplier_id).session(
+    // Check if supplier exists
+    const supplier = await SupplierModel.findById(data.supplier_id).session(
       session
     );
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
+    // Check if any purchase exists for this material
+    const existingPurchase = await ManufacturePurchase.findOne({
+      material_id: data.material_id,
+    }).session(session);
+
+    let purchase;
+    const isFirstPurchase = !existingPurchase;
+
+    if (isFirstPurchase) {
+      // First purchase for this material
+      const [newPurchase] = await ManufacturePurchase.create(
+        [
+          {
+            ...data,
+            remaining_quantity: data.manufacture_purchase_quantity,
+          },
+        ],
+        { session }
+      );
+      if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
+      purchase = newPurchase;
+
+      // Update material with initial values
+      await ManufactureMaterial.findByIdAndUpdate(
+        data.material_id,
+        {
+          $set: {
+            average_buying_price: data.buying_price,
+            manufacture_material_quantity: data.manufacture_purchase_quantity,
+          },
+        },
+        { session }
+      );
+    } else {
+      // Subsequent purchase for this material
+      const [newPurchase] = await ManufacturePurchase.create(
+        [
+          {
+            ...data,
+            remaining_quantity: data.manufacture_purchase_quantity,
+          },
+        ],
+        { session }
+      );
+      if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
+      purchase = newPurchase;
+
+      // Calculate new average price
+      const existingAvgPrice = material.average_buying_price || 0;
+      const existingQty = material.manufacture_material_quantity || 0;
+      const newQty = data.manufacture_purchase_quantity;
+      const newPrice = data.buying_price;
+
+      const totalQty = existingQty + newQty;
+      const newAveragePrice =
+        (existingAvgPrice * existingQty + newPrice * newQty) / totalQty;
+
+      // Update material with new averages
+      await ManufactureMaterial.findByIdAndUpdate(
+        data.material_id,
+        {
+          $set: {
+            average_buying_price: newAveragePrice,
+            manufacture_material_quantity: totalQty,
+          },
+        },
+        { session }
+      );
+    }
+
+    // Update supplier balance
+    const qty = purchase.manufacture_purchase_quantity;
+    const total_cost = purchase.buying_price * qty;
     const updated_balance = (supplier.account_balance ?? 0) + total_cost;
 
     await SupplierModel.findByIdAndUpdate(
       purchase.supplier_id,
       {
-        $set: { account_balance: updated_balance,},
-        $push: { sold_materials: purchase._id },
+        $set: { account_balance: updated_balance },
       },
       { session }
     );
 
-
-
+    // Create ledger entry
     const notes = [
       `Purchase: ${material.manufacture_material_name}`,
       `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
       `Supplier: ${supplier.supplier_name}`,
-      `Payment: ${data.payment_by || "N/A"} - ${data.balance_type || "N/A"}`,
     ];
-    if (data.note) notes.push(`Note: ${data.note}`);
+    // if (data.note) notes.push(`Note: ${data.note}`);
 
     await publishLedger(
       {
@@ -74,7 +139,7 @@ const createPurchase = async (
     await session.commitTransaction();
     session.endSession();
 
-    return;
+    return purchase;
   } catch (err) {
     await session.abortTransaction();
     session.endSession();
