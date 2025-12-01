@@ -92,13 +92,22 @@ const getAllProducts = async (
     sortConditions[sort_by] = sort_order;
   }
 
-  const data = await Product.find(whereCondition)
-    .sort({
-      ...sortConditions,
-      createdAt: -1,
-    })
-    .skip(skip)
-    .limit(limit);
+const data = await Product.find(whereCondition)
+  .populate({
+    path: 'manufacture.manufacture_products.manufacture_purchase',
+    model: 'manufacture_purchase',
+    populate: {
+      path: 'material_id',
+      model: 'manufacture_material', 
+    },
+  })
+  .sort({
+    ...sortConditions,
+    createdAt: -1,
+  })
+  .skip(skip)
+  .limit(limit)
+  .lean();
 
   const total = await Product.countDocuments(whereCondition);
 
