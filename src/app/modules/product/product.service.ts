@@ -1,6 +1,6 @@
 import mongoose, { SortOrder, Types } from "mongoose";
 import httpStatus from "http-status";
-import { IProduct } from "./product.interface";
+import { IProduct, IProductPayload } from "./product.interface";
 import { Product } from "./product.model";
 import ApiError from "../../../errors/ApiError";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
@@ -12,7 +12,8 @@ import { createPriceHistory } from "../productPriceHistory/productPriceHistory.s
 
 const createProduct = async (
   parsedData: IProduct,
-  author_id: string // productFile: string | undefined,
+  author_id: string 
+  // productFile: string | undefined,
   // productFile_key: string | undefined
 ) => {
   const session = await mongoose.startSession();
@@ -144,7 +145,16 @@ const getSingleProduct = async (id: string) => {
 
 const SellingProduct = async (
   id: string,
-  parsedData: Partial<IProduct>,
+  parsedData: IProductPayload & { 
+    manufacture?: {
+      manufacture_products?: Array<{
+        manufacture_purchase?: string;
+        manufacture_quantity?: number;
+        manufacture_cost?: number;
+      }>;
+    };
+    status?: string;
+  },
   userId: string
 ) => {
   const session = await mongoose.startSession();
@@ -157,95 +167,64 @@ const SellingProduct = async (
       throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
     }
 
-    let totalManufactureCost = 0;
+    // Calculate final selling price after discounts
+    let finalSellingPrice = parsedData.selling_price || existingProduct.selling_price || 0;
 
-    if (parsedData.manufacture?.manufacture_products?.length) {
-      parsedData.manufacture.manufacture_products.forEach((item) => {
-        const cost =
-          Number(item.manufacture_cost) * Number(item.manufacture_quantity);
-        totalManufactureCost += cost;
-      });
-
-      parsedData.total_manufacture_cost = totalManufactureCost;
-
-      for (const item of parsedData.manufacture.manufacture_products) {
-        if (item.manufacture_purchase && item.manufacture_quantity) {
-          const manufacturePurchase = await ManufacturePurchase.findById(
-            item.manufacture_purchase
-          ).session(session);
-
-          if (!manufacturePurchase) {
-            throw new ApiError(
-              httpStatus.NOT_FOUND,
-              `Manufacture purchase ${item.manufacture_purchase} not found`
-            );
-          }
-
-          const newQuantity =
-            manufacturePurchase.manufacture_purchase_quantity -
-            Number(item.manufacture_quantity);
-
-          if (newQuantity < 0) {
-            throw new ApiError(
-              httpStatus.BAD_REQUEST,
-              `Insufficient quantity in manufacture purchase ${item.manufacture_purchase}. Available: ${manufacturePurchase.manufacture_purchase_quantity}, Required: ${item.manufacture_quantity}`
-            );
-          }
-
-          await ManufacturePurchase.findByIdAndUpdate(
-            item.manufacture_purchase,
-            {
-              $set: { manufacture_purchase_quantity: newQuantity },
-            },
-            { session }
-          );
-        }
-      }
+    if (parsedData.discount_amount) {
+      finalSellingPrice -= parsedData.discount_amount;
+    } else if (parsedData.discount_percentage) {
+      const discountAmount = (finalSellingPrice * parsedData.discount_percentage) / 100;
+      finalSellingPrice -= discountAmount;
     }
 
-    await Stock.findOne({ product_id: id }).session(session);
-
+    // Calculate new product quantity
     const stockQuantity = parsedData.product_quantity || 0;
-
     const newProductQuantity =
-      (existingProduct.product_quantity || 0) +
-      (parsedData.product_quantity || 0);
+      (existingProduct.product_quantity || 0) + stockQuantity;
 
-    parsedData.product_quantity = newProductQuantity;
-
+    // Update product
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
-      { $set: parsedData },
+      {
+        $set: {
+          selling_price: finalSellingPrice,
+          product_quantity: newProductQuantity,
+          total_manufacture_cost: parsedData.total_manufacture_cost,
+          discount_percentage: parsedData.discount_percentage,
+          discount_amount: parsedData.discount_amount,
+          status: parsedData.status,
+          manufacture: parsedData.manufacture,
+        },
+      },
       { new: true, runValidators: true, session }
     );
-    if (!updatedProduct) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
-    }
+
     if (!updatedProduct) {
       throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
     }
 
+    // Create stock entry
     await Stock.create(
       [
         {
           product_id: updatedProduct._id,
-          product_manufacture_cost: totalManufactureCost,
-          selling_price:
-            parsedData.selling_price ?? updatedProduct.selling_price ?? 0,
+          product_manufacture_cost: parsedData.total_manufacture_cost,
+          selling_price: finalSellingPrice,
           quantity: stockQuantity,
-          stock_manage_status:
-            parsedData.status ?? updatedProduct.status ?? "active",
+          remaining_quantity: stockQuantity,
+          stock_manage_status: parsedData.status ?? updatedProduct.status ?? "active",
           created_by: userId,
         },
       ],
       { session }
     );
 
+    // Create price history
     await createPriceHistory(
       {
         product_id: new Types.ObjectId(id),
         price_update_updated_by: userId as string,
-        product_updated_price: updatedProduct?.selling_price || 0,
+        product_updated_price: finalSellingPrice,
         product_previous_price: existingProduct?.selling_price || 0,
         product_quantity: newProductQuantity,
       },
@@ -255,12 +234,12 @@ const SellingProduct = async (
     await session.commitTransaction();
     session.endSession();
 
-    return;
+    return updatedProduct;
   } catch (error) {
     await session.abortTransaction();
     session.endSession();
     console.error("Error updating product:", error);
-    throw new ApiError(httpStatus.BAD_REQUEST, "Error updating product");
+    throw error;
   }
 };
 
