@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 import { ISupplier } from "./supplier.interface";
 
 export type ISupplierFilterOption = {
-  search_term?: string;
+  searchTerm?: string;
 };
 
 const SupplierSchema = new Schema<ISupplier>(
@@ -19,7 +19,7 @@ const SupplierSchema = new Schema<ISupplier>(
       trim: true,
     },
 
-    supplier_notes: {
+    supplier_address: {
       type: String,
       default: "",
     },

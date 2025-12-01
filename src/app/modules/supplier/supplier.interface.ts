@@ -5,7 +5,7 @@ export interface ISupplier {
   _id?: ObjectId;
   supplier_name: string;
   supplier_phone: string;
-  supplier_notes?: string;
+  supplier_address?: string;
   account_balance: number;
   branch_id?: Types.ObjectId;
 }

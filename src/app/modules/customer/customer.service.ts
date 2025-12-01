@@ -12,10 +12,7 @@ const createCustomer = async (data: ICustomer) => {
     customer_phone: data.customer_phone,
   });
   if (existPhone) {
-    throw new ApiError(
-      httpStatus.CONFLICT,
-      "This phone number already exists"
-    );
+    throw new ApiError(httpStatus.CONFLICT, "This phone number already exists");
   }
 
   const customer = await CustomerModel.create({
@@ -34,16 +31,16 @@ const getAllCustomers = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["customer_name", "customer_phone"];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const andCondition: any[] = [];
 
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }

@@ -9,6 +9,8 @@ export interface IManufactureMaterial {
   //   buying_price: number; 50 , 80  = 65
   //   manufacture_purchase_quantity: number; 10, 5  = 15
   //  expire_date?: Date;
+  average_buying_price?: number;
+  manufacture_material_quantity?:  number;
   createdAt?: Date;
   updatedAt?: Date;
 }

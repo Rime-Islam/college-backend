@@ -9,7 +9,6 @@ import { ExpenseCategoryService } from "./expenseCategory.service";
 // Create Expense Category
 const createExpenseCategory = catchAsync(
   async (req: Request, res: Response) => {
- 
     const result = await ExpenseCategoryService.createExpenseCategory(req.body);
 
     sendResponse(res, {
@@ -24,7 +23,7 @@ const createExpenseCategory = catchAsync(
 // Get All Expense Categories
 const getAllExpenseCategories = catchAsync(
   async (req: Request, res: Response) => {
-    const filters = pick(req.query, ["search_term"]);
+    const filters = pick(req.query, ["searchTerm"]);
     const paginationOptions = pick(req.query, paginationFields);
 
     const result = await ExpenseCategoryService.getAllExpenseCategories(

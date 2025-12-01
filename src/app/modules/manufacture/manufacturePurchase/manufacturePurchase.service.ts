@@ -38,31 +38,17 @@ const createPurchase = async (
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
     const updated_balance = (supplier.account_balance ?? 0) + total_cost;
-    const account_type = updated_balance > 0 ? "to_pay" : "to_receive";
 
     await SupplierModel.findByIdAndUpdate(
       purchase.supplier_id,
       {
-        $set: { account_balance: updated_balance, account_type },
+        $set: { account_balance: updated_balance,},
         $push: { sold_materials: purchase._id },
       },
       { session }
     );
 
-    let paymentResult = null;
-    if (data.payment_by && data.balance_type) {
-      paymentResult = await makePayment(
-        {
-          wallet_type: data.payment_by,
-          balance_type: data.balance_type,
-          bank_id: data.bank_id,
-          amount: total_cost,
-          note: data.note || "Manufacture Purchase Done",
-        },
-        data.auth_user_id,
-        session
-      );
-    }
+
 
     const notes = [
       `Purchase: ${material.manufacture_material_name}`,
@@ -71,12 +57,6 @@ const createPurchase = async (
       `Payment: ${data.payment_by || "N/A"} - ${data.balance_type || "N/A"}`,
     ];
     if (data.note) notes.push(`Note: ${data.note}`);
-    if (paymentResult) {
-      notes.push(`Wallet: ${paymentResult.account_name}`);
-      notes.push(
-        `Balance: ${paymentResult.previous_balance} → ${paymentResult.new_balance}`
-      );
-    }
 
     await publishLedger(
       {
@@ -106,18 +86,18 @@ const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
-
-  const searchFields = ["material_id", "supplier_id"];
+  const { searchTerm, ...filterData } = filters;
+console.log(searchTerm)
+  // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 
-  if (search_term) {
-    andCondition.push({
-      $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
-      })),
-    });
-  }
+  // if (searchTerm) {
+  //   andCondition.push({
+  //     $or: searchFields.map((field) => ({
+  //       [field]: { $regex: searchTerm, $options: "i" },
+  //     })),
+  //   });
+  // }
 
   // Filter conditions
   if (Object.keys(filterData).length) {
@@ -149,7 +129,8 @@ const getAllPurchases = async (
     })
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   const total = await ManufacturePurchase.countDocuments(whereCondition);
 

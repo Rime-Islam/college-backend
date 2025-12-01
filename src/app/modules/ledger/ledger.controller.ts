@@ -11,7 +11,7 @@ const getAllLedgers = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "ledger_category",
     "payment_by",
-    "search_term",
+    "searchTerm",
   ]);
 
   const paginationOptions = pick(req.query, paginationFields);

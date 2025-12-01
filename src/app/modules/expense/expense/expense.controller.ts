@@ -20,7 +20,7 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
     expense_date: req.body.expense_date,
     expense_category: req.body.expense_category,
     expense_amount: req.body.expense_amount,
-    expense_note: "Expense: "+req.body.expense_note,
+    expense_note: "Expense: " + req.body.expense_note,
     damage_goods_quantity: req.body.damage_goods_quantity,
     expense_item_type: req.body.expense_item_type,
     expense_item_id: req.body.expense_item_id,
@@ -67,7 +67,7 @@ const getAllExpenses = catchAsync(async (req: Request, res: Response) => {
     "payment_method",
     "expense_item_type",
     "expense_title",
-    "search_term",
+    "searchTerm",
     "expense_category",
     "expense_item_id",
   ]);

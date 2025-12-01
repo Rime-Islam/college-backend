@@ -12,13 +12,13 @@ const getSuppliers = async (
   filters: ISupplierFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
   const andConditions = [];
   // Search condition
-  if (search_term) {
+  if (searchTerm) {
     andConditions.push({
       $or: searchableFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }
@@ -43,7 +43,6 @@ const getSuppliers = async (
   }
 
   const data = await SupplierModel.find(whereCondition, {
-    account_balance: 0,
     __v: 0,
     updatedAt: 0,
   })
@@ -52,10 +51,10 @@ const getSuppliers = async (
       branch_name: 1,
       branch_phone: 1,
     })
-
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   const total = await SupplierModel.countDocuments(whereCondition);
 
@@ -70,8 +69,7 @@ const getSupplierById = async (id: string) => {
     account_balance: 0,
     __v: 0,
     updatedAt: 0,
-  })
-  .populate("branch_id", {
+  }).populate("branch_id", {
     _id: 1,
     branch_name: 1,
     branch_phone: 1,

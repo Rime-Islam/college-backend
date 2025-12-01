@@ -20,27 +20,23 @@ const createOrder = async (data: IOrder) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create order");
   }
 
-  return
+  return;
 };
 
 const getAllOrders = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
-  const searchFields = [
-    "customer_name",
-    "customer_phone",
-    "customer_address",
-  ];
+  const searchFields = ["customer_name", "customer_phone", "customer_address"];
   const andCondition = [];
 
   // Search term condition
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }
@@ -123,7 +119,7 @@ const updateOrder = async (id: string, payload: IOrderPayload) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
   }
 
-  return
+  return;
 };
 
 const deleteOrder = async (id: string) => {

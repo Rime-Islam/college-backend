@@ -60,15 +60,15 @@ const getAllProducts = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["product_name", "unit_name"];
+  const searchFields = ["product_name", "unit_name", "status"];
   const andCondition = [];
 
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }

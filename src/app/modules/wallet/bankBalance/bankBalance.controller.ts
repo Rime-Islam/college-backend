@@ -22,7 +22,7 @@ const createBankBalance = catchAsync(async (req: Request, res: Response) => {
 
 // Get all bank accounts
 const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["account_name", "bank_name", "search_term"]);
+  const filters = pick(req.query, ["account_name", "bank_name", "searchTerm"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await BankBalanceService.getAllBankBalances(
@@ -52,19 +52,21 @@ const getSingleBankBalance = catchAsync(async (req: Request, res: Response) => {
 });
 
 // Update account info (NOT balance)
-const updateInfoBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const result = await BankBalanceService.updateInfoBankBalance(
-    req.params.id,
-    req.body
-  );
+const updateInfoBankBalance = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await BankBalanceService.updateInfoBankBalance(
+      req.params.id,
+      req.body
+    );
 
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Account Info updated successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Account Info updated successfully",
+      data: result,
+    });
+  }
+);
 
 // Change ONLY the balance
 const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
@@ -86,8 +88,6 @@ const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-
-
 
 export const BankBalanceController = {
   createBankBalance,

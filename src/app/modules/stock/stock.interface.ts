@@ -2,17 +2,16 @@ import { Types } from "mongoose";
 
 export interface IStock {
   product_id: Types.ObjectId;
-  product_manufacture_cost: number; // total_manufacture_cost from product
-  selling_price: number;
-  //   total_amount: number;
-  // due_amount?: number;
-  // paid_amount?: number;
+  product_manufacture_cost: number; // 410 // 240
+  selling_price: number;  // 500  
   expiry_date?: Date;
-  quantity: number; // product quantity
+  remaining_quantity: number;
+  quantity: number; // product quantity // 5  //2 
   stock_manage_status: "active" | "inactive";
   created_by: Types.ObjectId;
   updated_by?: Types.ObjectId | null;
 }
+
 
 export interface IStockPayload {
   product_id?: Types.ObjectId;
