@@ -19,6 +19,10 @@ const ManufacturePurchaseSchema: Schema<IManufacturePurchase> = new Schema(
       type: Number,
       required: true,
     },
+    remaining_quantity: {
+      type: Number,
+      required: true,
+    },
     buying_price: {
       type: Number,
       required: true,

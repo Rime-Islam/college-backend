@@ -1,6 +1,5 @@
-import mongoose, { Schema, Model } from "mongoose"; 
+import mongoose, { Schema, Model } from "mongoose";
 import { IManufactureMaterial } from "./manufactureMaterial.interface";
-
 
 const ManufactureMaterialSchema: Schema<IManufactureMaterial> = new Schema(
   {
@@ -13,10 +12,19 @@ const ManufactureMaterialSchema: Schema<IManufactureMaterial> = new Schema(
       type: String,
       required: true,
     },
+    average_buying_price: {
+      type: Number,
+    },
+    manufacture_material_quantity: {
+      type: Number,
+    },
   },
   { timestamps: true }
 );
 
 export const ManufactureMaterial: Model<IManufactureMaterial> =
   mongoose.models.ManufactureMaterial ||
-  mongoose.model<IManufactureMaterial>("manufacture_material", ManufactureMaterialSchema);
+  mongoose.model<IManufactureMaterial>(
+    "manufacture_material",
+    ManufactureMaterialSchema
+  );

@@ -43,7 +43,6 @@ const getSuppliers = async (
   }
 
   const data = await SupplierModel.find(whereCondition, {
-    account_balance: 0,
     __v: 0,
     updatedAt: 0,
   })
@@ -52,10 +51,10 @@ const getSuppliers = async (
       branch_name: 1,
       branch_phone: 1,
     })
-
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   const total = await SupplierModel.countDocuments(whereCondition);
 

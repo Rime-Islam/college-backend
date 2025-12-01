@@ -19,7 +19,7 @@ const SupplierSchema = new Schema<ISupplier>(
       trim: true,
     },
 
-    supplier_notes: {
+    supplier_address: {
       type: String,
       default: "",
     },
