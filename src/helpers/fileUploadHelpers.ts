@@ -88,7 +88,7 @@ const uploadToSpaces = async (file: any) => {
 
   const uploadParams = {
     Bucket: SpaceName,
-    Key: `gurudoyal/${file.filename}`,
+    Key: `young_cast_image/${file.filename}`,
     Body: fileStream,
     ACL: 'public-read' as ObjectCannedACL,
     ContentType: contentType,

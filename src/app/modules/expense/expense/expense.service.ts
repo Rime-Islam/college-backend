@@ -73,20 +73,17 @@ const createExpense = async (
 
     if (isDamage) {
       loss = await handleDamageExpense(payload, session);
+    } else {
+      payload = {
+        ...payload,
+        damage_goods_quantity: undefined,
+        expense_item_id: undefined,
+        expense_item_type: undefined,
+      };
     }
 
     // Save expense
-    const [created] = await Expense.create(
-      [
-        {
-          ...payload,
-          damage_goods_quantity: undefined,
-          expense_item_id: undefined,
-          expense_item_type: undefined,
-        },
-      ],
-      { session }
-    );
+    const [created] = await Expense.create([payload], { session });
 
     const lossAmount = isDamage
       ? loss?.cost
@@ -209,7 +206,10 @@ export const getAllExpenses = async (
   }
 
   const data = await Expense.find(whereCondition, { __v: 0, updatedAt: 0 })
-    .populate("expense_item_id", { updatedAt: 0, __v: 0 })
+    .populate({
+      path: "expense_item_id",
+      select: "-updatedAt -__v",
+    })
     .populate("expense_category", {
       updatedAt: 0,
       __v: 0,

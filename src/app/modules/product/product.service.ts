@@ -108,13 +108,38 @@ const getAllProducts = async (
 };
 
 const getSingleProduct = async (id: string) => {
-  const product = await Product.findById(id);
+  const product = await Product.findById(id).populate({
+    path: "manufacture.manufacture_products",
+    select: "",
+  });
 
-  if (!product) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
-  }
+  if (!product) throw new ApiError(404, "Product not found");
 
-  return product;
+  const manuProducts = product.manufacture?.manufacture_products || [];
+
+  const purchaseIds = manuProducts.map((p) => p.manufacture_purchase);
+
+  const purchaseDetails = await ManufacturePurchase.find({
+    _id: { $in: purchaseIds },
+  })
+    .populate("material_id", "material_name unit price")
+    .populate("supplier_id", "supplier_name phone email");
+
+  // merge back into array
+  const result = manuProducts.map((m) => ({
+    manufacture_cost: m.manufacture_cost,
+    manufacture_quantity: m.manufacture_quantity,
+    purchase: purchaseDetails.find((p) =>
+      m?.manufacture_purchase
+        ? p._id.toString() === m?.manufacture_purchase.toString()
+        : null
+    ),
+  }));
+
+  return {
+    ...product.toObject(),
+    manufacture_products: result,
+  };
 };
 
 const SellingProduct = async (
@@ -219,7 +244,7 @@ const SellingProduct = async (
     await createPriceHistory(
       {
         product_id: new Types.ObjectId(id),
-        price_update_updated_by: userId as any,
+        price_update_updated_by: userId as string,
         product_updated_price: updatedProduct?.selling_price || 0,
         product_previous_price: existingProduct?.selling_price || 0,
         product_quantity: newProductQuantity,

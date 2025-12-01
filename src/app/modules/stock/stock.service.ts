@@ -6,6 +6,7 @@ import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { IStockPayload } from "./stock.interface";
 import { Stock } from "./stock.model";
 import { IFilterOption } from "../order/order.interface";
+
 // import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 // import { Types } from "mongoose";
 
@@ -48,6 +49,7 @@ const getAllStocks = async (
   }
 
   const data = await Stock.find(whereCondition)
+    .populate("product_id")
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit);
@@ -72,7 +74,7 @@ const getSingleStock = async (id: string) => {
 
 const updateStock = async (
   id: string,
-  payload: IStockPayload,
+  payload: IStockPayload
   // user_id: string
 ) => {
   const exist = await Stock.findById(id);
