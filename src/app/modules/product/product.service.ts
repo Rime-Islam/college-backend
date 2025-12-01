@@ -12,10 +12,11 @@ import { createPriceHistory } from "../productPriceHistory/productPriceHistory.s
 
 const createProduct = async (
   parsedData: IProduct,
-  author_id: string 
+  author_id: string
   // productFile: string | undefined,
   // productFile_key: string | undefined
 ) => {
+  
   const session = await mongoose.startSession();
 
   try {
@@ -92,22 +93,22 @@ const getAllProducts = async (
     sortConditions[sort_by] = sort_order;
   }
 
-const data = await Product.find(whereCondition)
-  .populate({
-    path: 'manufacture.manufacture_products.manufacture_purchase',
-    model: 'manufacture_purchase',
-    populate: {
-      path: 'material_id',
-      model: 'manufacture_material', 
-    },
-  })
-  .sort({
-    ...sortConditions,
-    createdAt: -1,
-  })
-  .skip(skip)
-  .limit(limit)
-  .lean();
+  const data = await Product.find(whereCondition)
+    .populate({
+      path: "manufacture.manufacture_products.manufacture_purchase",
+      model: "manufacture_purchase",
+      populate: {
+        path: "material_id",
+        model: "manufacture_material",
+      },
+    })
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
+    .skip(skip)
+    .limit(limit)
+    .lean();
 
   const total = await Product.countDocuments(whereCondition);
 
@@ -154,7 +155,7 @@ const getSingleProduct = async (id: string) => {
 
 const SellingProduct = async (
   id: string,
-  parsedData: IProductPayload & { 
+  parsedData: IProductPayload & {
     manufacture?: {
       manufacture_products?: Array<{
         manufacture_purchase?: string;
@@ -177,12 +178,14 @@ const SellingProduct = async (
     }
 
     // Calculate final selling price after discounts
-    let finalSellingPrice = parsedData.selling_price || existingProduct.selling_price || 0;
+    let finalSellingPrice =
+      parsedData.selling_price || existingProduct.selling_price || 0;
 
     if (parsedData.discount_amount) {
       finalSellingPrice -= parsedData.discount_amount;
     } else if (parsedData.discount_percentage) {
-      const discountAmount = (finalSellingPrice * parsedData.discount_percentage) / 100;
+      const discountAmount =
+        (finalSellingPrice * parsedData.discount_percentage) / 100;
       finalSellingPrice -= discountAmount;
     }
 
@@ -221,7 +224,8 @@ const SellingProduct = async (
           selling_price: finalSellingPrice,
           quantity: stockQuantity,
           remaining_quantity: stockQuantity,
-          stock_manage_status: parsedData.status ?? updatedProduct.status ?? "active",
+          stock_manage_status:
+            parsedData.status ?? updatedProduct.status ?? "active",
           created_by: userId,
         },
       ],

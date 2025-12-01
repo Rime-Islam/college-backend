@@ -151,7 +151,7 @@ const getAllPurchases = async (
   paginationOptions: IPaginationOptions
 ) => {
   const { searchTerm, ...filterData } = filters;
-console.log(searchTerm)
+
   // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 

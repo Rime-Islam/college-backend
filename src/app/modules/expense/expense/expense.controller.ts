@@ -29,7 +29,6 @@ const createExpense = catchAsync(async (req: Request, res: Response) => {
     bank_id: req.body.bank_id,
     payment_note: req.body.payment_note,
   };
-console.log(data)
   // VALIDATE payment_by
   if (data.payment_by !== "cash" && data.payment_by !== "bank") {
     throw new ApiError(

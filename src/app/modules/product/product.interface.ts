@@ -30,5 +30,5 @@ export interface IProductPayload {
   product_quantity?: number;
   discount_percentage?: number;   
   discount_amount?: number;
-  total_manufacture_cost: number;
+  total_manufacture_cost: number; 
 }

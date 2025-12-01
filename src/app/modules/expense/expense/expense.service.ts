@@ -219,7 +219,6 @@ export const getAllExpenses = async (
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
-  console.log(data);
   const total = await Expense.countDocuments(whereCondition);
 
   return {
