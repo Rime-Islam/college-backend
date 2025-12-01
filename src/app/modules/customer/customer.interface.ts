@@ -6,6 +6,7 @@ export interface ICustomer {
 
   customer_phone: string;
   customer_address?: string;
+  customer_balance?: number;
   customer_id?: string;
   customer_status: "active" | "in-active";
   customer_created_by: Types.ObjectId;
@@ -13,3 +14,4 @@ export interface ICustomer {
   createdAt?: Date;
   updateAt?: Date;
 }
+// balance boshbe

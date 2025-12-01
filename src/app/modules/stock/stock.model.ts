@@ -47,6 +47,10 @@ const StockSchema = new Schema<IStock>(
       type: Number,
       default: 0,
     },
+    remaining_quantity: {
+      type: Number,
+      default: 0,
+    },
 
     stock_manage_status: {
       type: String,
