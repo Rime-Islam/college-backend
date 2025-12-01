@@ -13,13 +13,17 @@ const createMaterial = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Material created successfully",
-    data: '',
+    data: "",
   });
 });
 
 // Get All Materials
 const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["manufacture_material_name", "manufacture_material_unit", "search_term"]);
+  const filters = pick(req.query, [
+    "manufacture_material_name",
+    "manufacture_material_unit",
+    "searchTerm",
+  ]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await manufactureMaterialService.getAllMaterials(
@@ -52,16 +56,13 @@ const getSingleMaterial = catchAsync(async (req: Request, res: Response) => {
 
 // Update Material
 const updateMaterial = catchAsync(async (req: Request, res: Response) => {
-  await manufactureMaterialService.updateMaterial(
-    req.params.id,
-    req.body
-  );
+  await manufactureMaterialService.updateMaterial(req.params.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Material updated successfully",
-    data: '',
+    data: "",
   });
 });
 

@@ -39,16 +39,16 @@ const getAllBranches = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
-  const { search_term, ...filterData } = filters;
+  const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["branch_name", "branch_phone"];
   const andCondition = [];
 
   // Search term condition
-  if (search_term) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
-        [field]: { $regex: search_term, $options: "i" },
+        [field]: { $regex: searchTerm, $options: "i" },
       })),
     });
   }

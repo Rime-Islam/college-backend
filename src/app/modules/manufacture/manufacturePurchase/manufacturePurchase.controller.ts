@@ -10,7 +10,6 @@ import ApiError from "../../../../errors/ApiError";
 import { HttpStatusCode } from "axios";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
- 
   if (!req.user?.id) {
     throw new ApiError(
       HttpStatusCode.Unauthorized,
@@ -35,11 +34,7 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
 
 // Get All Purchases
 const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, [
-    "material_id",
-    "supplier_id",
-    "search_term",
-  ]);
+  const filters = pick(req.query, ["material_id", "supplier_id", "searchTerm"]);
   const paginationOptions = pick(req.query, paginationFields);
 
   const result = await manufacturePurchaseService.getAllPurchases(

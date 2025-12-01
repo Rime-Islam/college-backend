@@ -151,8 +151,8 @@ export const getAllExpenses = async (
     "expense_title",
   ];
 
-  if (filters.search_term) {
-    const searchTerm = filters.search_term;
+  if (filters.searchTerm) {
+    const searchTerm = filters.searchTerm;
 
     andConditions.push({
       $or: searchableFields.map((field) => ({
