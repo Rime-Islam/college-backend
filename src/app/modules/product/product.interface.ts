@@ -24,3 +24,11 @@ export interface IProduct {
     manufacture_products: IManufacture[];
   };
 }
+
+export interface IProductPayload {
+  selling_price?: number; 
+  product_quantity?: number;
+  discount_percentage?: number;   
+  discount_amount?: number;
+  total_manufacture_cost: number;
+}
