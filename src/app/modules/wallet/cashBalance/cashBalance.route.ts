@@ -30,6 +30,10 @@ router.patch(
   "/balance",
   // verifyToken("walletUpdate"),
   CashBalanceController.changeCashBalance
+);router.get(
+  "/balance_history",
+  // verifyToken("walletUpdate"),
+  CashBalanceController.balanceHistory
 );
 
 export const CashBalanceRoute = router;

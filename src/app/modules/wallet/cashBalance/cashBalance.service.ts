@@ -6,10 +6,22 @@ import { BankBalanceModel } from "../bankBalance/bankBalance.model";
 import { IPaymentPayload } from "../bankBalance/bankBalance.interface";
 import { ClientSession, Types } from "mongoose";
 import { CashBalanceUpdateHistoryService } from "../cashBalanceHistory/cashBalanceHistory.service";
+import { CashBalanceHistoryModel } from "../cashBalanceHistory/cashBalanceHistory.model";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
   const cashBalance = await CashBalanceModel.findOne({}, { __v: 0 });
+
+  if (!cashBalance) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+  }
+
+  return cashBalance;
+};
+const balanceHistory = async () => {
+  const cashBalance = await CashBalanceHistoryModel.find({}, { __v: 0 }).sort({
+    createdAt: "desc",
+  });
 
   if (!cashBalance) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
@@ -177,4 +189,5 @@ export const CashBalanceService = {
   createCashBalance,
   // updateCashBalance,
   changeBalance,
+  balanceHistory,
 };

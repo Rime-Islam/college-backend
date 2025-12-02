@@ -24,12 +24,13 @@ const createBankBalance = catchAsync(async (req: Request, res: Response) => {
 const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, ["account_name", "bank_name", "searchTerm"]);
   const paginationOptions = pick(req.query, paginationFields);
-
+  
   const result = await BankBalanceService.getAllBankBalances(
     filters,
     paginationOptions
   );
-
+  
+  console.log(result.data)
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,

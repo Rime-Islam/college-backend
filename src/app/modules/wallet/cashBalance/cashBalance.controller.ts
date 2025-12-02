@@ -62,6 +62,17 @@ const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
     message: "Cash balance updated successfully",
     data: result,
   });
+});const balanceHistory = catchAsync(async (req: Request, res: Response) => {
+   
+
+  const result = await CashBalanceService.balanceHistory();
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Cash balance history get successfully",
+    data: result,
+  });
 });
 
 export const CashBalanceController = {
@@ -69,4 +80,5 @@ export const CashBalanceController = {
   getCashBalance,
   // updateCashBalance,
   changeCashBalance,
+  balanceHistory
 };
