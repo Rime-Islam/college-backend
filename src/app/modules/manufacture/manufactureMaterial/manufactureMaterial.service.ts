@@ -1,4 +1,4 @@
-import { SortOrder } from "mongoose";
+import { SortOrder, Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
@@ -9,6 +9,9 @@ import {
 } from "./manufactureMaterial.interface";
 import { ManufactureMaterial } from "./manufactureMaterial.model";
 import httpStatus from "http-status";
+import { ManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.model";
+import { IManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.interface";
+import { ISupplier } from "../../supplier/supplier.interface";
 
 const createMaterial = async (data: IManufactureMaterialPayload) => {
   const exist = await ManufactureMaterial.findOne({
@@ -127,10 +130,50 @@ const deleteMaterial = async (id: string) => {
   return;
 };
 
+const getMaterialPurchasesByMaterialId = async (
+  materialId: string
+) => {
+  try {
+    if (!Types.ObjectId.isValid(materialId)) {
+      throw new Error('Invalid material ID');
+    }
+
+    const purchases = await ManufacturePurchase.find({
+      material_id: new Types.ObjectId(materialId),
+    })
+      .populate('supplier_id', 'supplier_name supplier_phone supplier_address')
+      .sort({ createdAt: -1 }) 
+      .lean<IManufacturePurchase[]>();
+
+
+    const purchaseInfo = purchases.map((purchase) => ({
+      _id: purchase._id!.toString(),
+      supplier: {
+        _id: (purchase.supplier_id as ISupplier)._id.toString(),
+        supplier_name: (purchase.supplier_id as ISupplier).supplier_name,
+        supplier_phone: (purchase.supplier_id as ISupplier).supplier_phone,
+        supplier_address: (purchase.supplier_id as ISupplier).supplier_address,
+      },
+      buying_price: purchase.buying_price,
+      remaining_quantity: purchase.remaining_quantity,
+      manufacture_purchase_quantity: purchase.manufacture_purchase_quantity,
+      expire_date: purchase.expire_date,
+      createdAt: purchase.createdAt,
+      updatedAt: purchase.updatedAt,
+    }));
+
+    return purchaseInfo;
+  } catch (error) {
+    console.error('Error fetching material purchases:', error);
+    throw error;
+  }
+};
+
 export const manufactureMaterialService = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,
   updateMaterial,
   deleteMaterial,
+  getMaterialPurchasesByMaterialId,
 };
