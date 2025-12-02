@@ -10,7 +10,6 @@ import {
   IManufacturePurchasePayload,
 } from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
-import { publishLedger } from "../../ledger/ledger.service";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
 
 const createPurchase = async (
@@ -104,39 +103,6 @@ const createPurchase = async (
         { session }
       );
     }
-
-    // Update supplier balance
-    const qty = purchase.manufacture_purchase_quantity;
-    const total_cost = purchase.buying_price * qty;
-    const updated_balance = (supplier.account_balance ?? 0) + total_cost;
-
-    await SupplierModel.findByIdAndUpdate(
-      purchase.supplier_id,
-      {
-        $set: { account_balance: updated_balance },
-      },
-      { session }
-    );
-
-    // Create ledger entry
-    const notes = [
-      `Purchase: ${material.manufacture_material_name}`,
-      `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
-      `Supplier: ${supplier.supplier_name}`,
-    ];
-    // if (data.note) notes.push(`Note: ${data.note}`);
-
-    await publishLedger(
-      {
-        ledger_category: "manufacture_purchase",
-        ledger_title: "Material Purchase",
-        ledger_debit_amount: total_cost,
-        ledger_item_name: material.manufacture_material_name,
-        created_by: data.auth_user_id,
-        ledger_notes: notes.join("\n"),
-      },
-      session
-    );
 
     await session.commitTransaction();
     session.endSession();
