@@ -27,7 +27,6 @@ export interface IOrder {
   customer_phone: string;
   customer_address?: string;
   dealer_name: string;
-  
 }
 
 export type IFilterOption = {
