@@ -23,7 +23,7 @@ const calculatePagination = (options: IOptions): IReturn => {
 
   // Queries
   const sort_by = options.sort_by || 'createdAt';
-  const sort_order = options.sort_order || 'asc';
+  const sort_order = options.sort_order || 'desc';
   return {
     page,
     limit,

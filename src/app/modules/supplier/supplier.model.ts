@@ -29,10 +29,10 @@ const SupplierSchema = new Schema<ISupplier>(
       default: 0,
     },
 
-    branch_id: {
-      type: Schema.Types.ObjectId,
-      ref: "branch",
-    },
+    // branch_id: {
+    //   type: Schema.Types.ObjectId,
+    //   ref: "branch",
+    // },
   },
   {
     timestamps: true,

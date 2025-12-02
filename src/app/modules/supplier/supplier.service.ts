@@ -40,17 +40,17 @@ const getSuppliers = async (
 
   if (sort_by && sort_order) {
     sortConditions[sort_by] = sort_order;
-  }
+  } 
 
   const data = await SupplierModel.find(whereCondition, {
     __v: 0,
     updatedAt: 0,
   })
-    .populate("branch_id", {
-      _id: 1,
-      branch_name: 1,
-      branch_phone: 1,
-    })
+    // .populate("branch_id", {
+    //   _id: 1,
+    //   branch_name: 1,
+    //   branch_phone: 1,
+    // })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit)
@@ -69,11 +69,11 @@ const getSupplierById = async (id: string) => {
     account_balance: 0,
     __v: 0,
     updatedAt: 0,
-  }).populate("branch_id", {
+  }); /* .populate("branch_id", {
     _id: 1,
     branch_name: 1,
     branch_phone: 1,
-  });
+  }); */
   if (!supplier) {
     throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
   }
