@@ -78,10 +78,25 @@ const deleteMaterial = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getSingleMaterialInfo = catchAsync(async (req: Request, res: Response) => {
+  const result = await manufactureMaterialService.getMaterialPurchasesByMaterialId(
+    req.params.id
+  );
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Material Info fetched successfully",
+    data: result,
+  });
+});
+
+
 export const manufactureMaterialController = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,
   updateMaterial,
   deleteMaterial,
+  getSingleMaterialInfo,
 };

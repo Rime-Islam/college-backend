@@ -4,15 +4,12 @@ import { ISupplier } from "../../supplier/supplier.interface";
 
 export interface IManufacturePurchase {
   _id?: string;
-
   material_id: Types.ObjectId | IManufactureMaterial; // a  
   supplier_id: Types.ObjectId | ISupplier; 
-
   buying_price: number; // 50  //60 
   manufacture_purchase_quantity: number;
   remaining_quantity: number;  // 0
   expire_date?: Date;
-
   createdAt?: Date;
   updatedAt?: Date;
 }
