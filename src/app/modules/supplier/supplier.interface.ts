@@ -1,8 +1,8 @@
-import { ObjectId, Types } from "mongoose";
+import { ObjectId } from "mongoose";
  
 
 export interface ISupplier {
-  _id?: ObjectId;
+  _id: ObjectId;
   supplier_name: string;
   supplier_phone: string;
   supplier_address?: string;
