@@ -129,7 +129,6 @@ const createPurchase = async (
         ledger_title: "Material Purchase",
         ledger_debit_amount: total_cost,
         ledger_item_name: material.manufacture_material_name,
-        payment_by: data.payment_by || "pending",
         created_by: data.auth_user_id,
         ledger_notes: notes.join("\n"),
       },
@@ -152,7 +151,7 @@ const getAllPurchases = async (
   paginationOptions: IPaginationOptions
 ) => {
   const { searchTerm, ...filterData } = filters;
-console.log(searchTerm)
+
   // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 
