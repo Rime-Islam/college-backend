@@ -86,8 +86,11 @@ const createPurchase = async (
       const newPrice = data.buying_price;
 
       const totalQty = existingQty + newQty;
-      const newAveragePrice =
-        (existingAvgPrice * existingQty + newPrice * newQty) / totalQty;
+
+      const newAveragePrice = (
+        (existingAvgPrice * existingQty + newPrice * newQty) /
+        totalQty
+      ).toFixed(2);
 
       // Update material with new averages
       await ManufactureMaterial.findByIdAndUpdate(
