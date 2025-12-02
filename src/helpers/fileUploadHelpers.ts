@@ -23,7 +23,7 @@ const s3 = new S3Client({
   },
 });
 
-const SpaceName = 'cit-node';
+const SpaceName = 'young_cast';
 
 const storage = multer.diskStorage({
   destination: 'uploads/',

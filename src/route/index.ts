@@ -11,6 +11,7 @@ import { ExpenseModuleRoutes } from "../app/modules/expense/expense.route";
 import { StockRoutes } from "../app/modules/stock/stock.route";
 import { LedgerRoutes } from "../app/modules/ledger/ledger.route";
 import { CustomerRoutes } from "../app/modules/customer/customer.route";
+import SiteSettingsRouter from "../app/modules/siteSettings/siteSettings.route";
 
 const router = express.Router();
 
@@ -18,7 +19,8 @@ const moduleRoutes = [
   {
     path: "/users",
     route: UserRoutes,
-  },  {
+  },
+  {
     path: "/customers",
     route: CustomerRoutes,
   },
@@ -61,6 +63,10 @@ const moduleRoutes = [
   {
     path: "/ledger",
     route: LedgerRoutes,
+  },
+  {
+    path: "/site_settings",
+    route: SiteSettingsRouter,
   },
 ];
 
