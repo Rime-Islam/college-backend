@@ -8,13 +8,13 @@ import { paginationFields } from "../../../constants/paginationConst";
 
 // Create Order
 const createOrder = catchAsync(async (req: Request, res: Response) => {
-  await OrderService.createOrder(req.body);
+  const result = await OrderService.createOrder(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Order created successfully",
-    data: "",
+    data: result,
   });
 });
 
@@ -53,13 +53,13 @@ const getSingleOrder = catchAsync(async (req: Request, res: Response) => {
 
 // Update Order
 const updateOrder = catchAsync(async (req: Request, res: Response) => {
-  await OrderService.updateOrder(req.params.id, req.body);
+  const result = await OrderService.updateOrder(req.params.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Order updated successfully",
-    data: "",
+    data: result,
   });
 });
 
