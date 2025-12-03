@@ -1,12 +1,14 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { ICashBalance } from "./cashBalance.interface";
+import { ICashBalanceHistoryPayloadForICash } from "./cashBalance.interface";
 import { CashBalanceModel } from "./cashBalance.model";
 import { BankBalanceModel } from "../bankBalance/bankBalance.model";
 import { IPaymentPayload } from "../bankBalance/bankBalance.interface";
-import { ClientSession, Types } from "mongoose";
-import { CashBalanceUpdateHistoryService } from "../cashBalanceHistory/cashBalanceHistory.service";
+import mongoose, { ClientSession, Types } from "mongoose";
+// import { CashBalanceUpdateHistoryService } from "../cashBalanceHistory/cashBalanceHistory.service";
 import { CashBalanceHistoryModel } from "../cashBalanceHistory/cashBalanceHistory.model";
+import { calculateBalanceType } from "../wallet.utils";
+import handleWallet from "../wallet.service";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
@@ -31,7 +33,7 @@ const balanceHistory = async () => {
 };
 
 // Create Cash Balance (cannot include balance)
-const createCashBalance = async (data: ICashBalance) => {
+const createCashBalance = async (data: ICashBalanceHistoryPayloadForICash) => {
   const existing = await CashBalanceModel.findOne();
 
   if (existing) {
@@ -41,14 +43,11 @@ const createCashBalance = async (data: ICashBalance) => {
     );
   }
 
-  // Prevent setting balance inside create
-  if (data.cash_balance !== undefined) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    delete (data as any).cash_balance;
-  }
-
   const created = await CashBalanceModel.create({
-    cash_balance: 0, // always starts at zero
+    cash_balance:
+      data.balance_type === "add"
+        ? data.add_remove_balance
+        : data.add_remove_balance * -1,
   });
 
   return created;
@@ -77,17 +76,63 @@ const createCashBalance = async (data: ICashBalance) => {
 // };
 
 // Change balance (only allowed route)
-const changeBalance = async (balance: number) => {
-  const existing = await CashBalanceModel.findOne({}, { __v: 0 });
+const changeBalance = async ({
+  add_remove_balance,
+  balance_note,
+  balance_type,
+}: {
+  add_remove_balance: number;
+  balance_note: string;
+  balance_type: "add" | "deduct";
+}) => {
+  const session = await mongoose.startSession();
 
-  if (!existing) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+  try {
+    session.startTransaction();
+
+    // Find existing cash wallet inside transaction
+    const existing = await CashBalanceModel.findOne({}, { __v: 0 }).session(
+      session
+    );
+
+    if (!existing) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+    }
+
+    // Calculate new balance
+    const newBalance = calculateBalanceType({
+      add_remove_balance,
+      balance_type,
+      previousBalance: existing.cash_balance,
+    });
+
+    existing.cash_balance = newBalance;
+
+    // Wallet history inside same session
+    await handleWallet(
+      {
+        add_remove_balance,
+        balance_note,
+        balance_type,
+        payment_type: "cash",
+        update_by: "69259a48fc44c735366db382",
+      },
+      session
+    );
+
+    // Save updated cash balance
+    await existing.save({ session });
+
+    await session.commitTransaction();
+    return existing;
+  } catch (error) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    throw error;
+  } finally {
+    session.endSession();
   }
-
-  existing.cash_balance = balance;
-  await existing.save();
-
-  return existing;
 };
 
 export const makePayment = async (
@@ -165,15 +210,15 @@ export const makePayment = async (
     }
 
     // 🔹 Log history in SAME SESSION (await required)
-    await CashBalanceUpdateHistoryService.createCashBalanceHistory(
-      {
-        cash_updated_by: auth_user_id,
-        cash_balance_note: payload.note || "",
-        new_balance: new_balance,
-        previous_balance: cash.cash_balance,
-      },
-      session
-    );
+    // await CashBalanceUpdateHistoryService.createCashBalanceHistory(
+    //   {
+    //     updated_by: auth_user_id,
+    //     balance_note: payload.note || "",
+    //     new_balance: new_balance,
+    //     previous_balance: cash.cash_balance,
+    //   },
+    //   session
+    // );
 
     return {
       previous_balance: cash.cash_balance,

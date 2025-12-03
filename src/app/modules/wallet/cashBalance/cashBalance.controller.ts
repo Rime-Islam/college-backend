@@ -43,18 +43,17 @@ const getCashBalance = catchAsync(async (req: Request, res: Response) => {
 
 //   Increase or Decrease Cash Balance
 const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
-  const { new_balance } = req.body; 
+  const { add_remove_balance, balance_note } = req.body;
 
-
-  if (!new_balance && new_balance !== 0) {
-    throw new ApiError(400, "Balance value is required!");
+  if (!balance_note && typeof balance_note === "string") {
+    throw new ApiError(400, "Balance note is required and must be string");
   }
 
-  if (typeof new_balance !== "number") {
+  if (typeof add_remove_balance !== "number") {
     throw new ApiError(400, "Balance must be a valid number!");
   }
 
-  const result = await CashBalanceService.changeBalance(new_balance);
+  const result = await CashBalanceService.changeBalance(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -62,9 +61,8 @@ const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
     message: "Cash balance updated successfully",
     data: result,
   });
-});const balanceHistory = catchAsync(async (req: Request, res: Response) => {
-   
-
+});
+const balanceHistory = catchAsync(async (req: Request, res: Response) => {
   const result = await CashBalanceService.balanceHistory();
 
   sendResponse(res, {
@@ -80,5 +78,5 @@ export const CashBalanceController = {
   getCashBalance,
   // updateCashBalance,
   changeCashBalance,
-  balanceHistory
+  balanceHistory,
 };

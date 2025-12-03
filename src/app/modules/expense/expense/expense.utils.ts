@@ -16,7 +16,7 @@ const handleStockDamage = async (
   const stock = await Stock.findById(payload.expense_item_id)
     .populate("product_id")
     .session(session);
- 
+
   if (!stock) throw new ApiError(404, "Stock not found");
   if (stock.stock_manage_status !== "active")
     throw new ApiError(400, "Stock inactive — damage not allowed");
@@ -39,10 +39,11 @@ const handleStockDamage = async (
   }
 
   stock.quantity = updatedQty;
-  await stock.save({ session }); 
+  await stock.save({ session });
   return {
     quantity: damageQty,
-    cost: damageQty * stock.product_manufacture_cost,
+    cost:
+      damageQty * (payload.expense_amount || stock.product_manufacture_cost),
   };
 };
 
@@ -78,7 +79,7 @@ const handleMaterialDamage = async (
   await material.save({ session });
   return {
     quantity: damageQty,
-    cost: damageQty * material.buying_price,
+    cost: damageQty * (payload.expense_amount || material.buying_price),
   };
 };
 

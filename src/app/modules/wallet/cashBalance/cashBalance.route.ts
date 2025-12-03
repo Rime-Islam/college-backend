@@ -4,13 +4,6 @@ import { CashBalanceController } from "./cashBalance.controller";
 
 const router = express.Router();
 
-// Create initial cash balance
-router.post(
-  "/",
-  // verifyToken("walletCreate"),
-  CashBalanceController.createCashBalance
-);
-
 // Get current cash balance
 router.get(
   "/",
@@ -30,7 +23,8 @@ router.patch(
   "/balance",
   // verifyToken("walletUpdate"),
   CashBalanceController.changeCashBalance
-);router.get(
+);
+router.get(
   "/balance_history",
   // verifyToken("walletUpdate"),
   CashBalanceController.balanceHistory

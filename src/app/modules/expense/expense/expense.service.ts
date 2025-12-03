@@ -12,8 +12,8 @@ import { ExpenseCategory } from "../expenseCategory/expenseCategory.model";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import ExpenseUtils from "./expense.utils";
-import { publishLedger } from "../../ledger/ledger.service";
-import { makePayment } from "../../wallet/cashBalance/cashBalance.service";
+
+import handleWallet, { IWalletParams } from "../../wallet/wallet.service";
 
 const handleDamageExpense = async (
   payload: IExpensePayload,
@@ -46,15 +46,10 @@ const handleDamageExpense = async (
   );
 };
 
-const createExpense = async (
-  payload: IExpensePayload & {
-    payment_by: "cash" | "bank";
-    bank_id: Types.ObjectId;
-    payment_note?: string;
-  }
-) => {
+const createExpense = async (payload: IExpensePayload & IWalletParams) => {
   const session = await mongoose.startSession();
   let loss: { quantity: number; cost: number } | undefined;
+
   try {
     session.startTransaction();
 
@@ -65,6 +60,7 @@ const createExpense = async (
     const category = await ExpenseCategory.findById(
       payload.expense_category
     ).session(session);
+
     if (!category) throw new ApiError(404, "expense_category not found");
 
     const isDamage =
@@ -81,44 +77,36 @@ const createExpense = async (
         expense_item_type: undefined,
       };
     }
-
+    console.log(loss);
     // Save expense
-    const [created] = await Expense.create([payload], { session });
-
-    const lossAmount = isDamage
-      ? loss?.cost
-      : (created?.damage_goods_quantity || 0) * created.expense_amount;
-
-    if (isDamage && (typeof lossAmount !== "number" || lossAmount < 1)) {
-      throw new ApiError(
-        400,
-        "stoke or purchase expense_amount must be a number"
-      );
-    }
-
-    makePayment(
-      {
-        wallet_type: payload.payment_by,
-        balance_type: "credit",
-        bank_id: payload.bank_id,
-        amount: lossAmount || 0,
-        note: payload.payment_note || "Expense amount",
-      },
-      payload.created_by,
-      session
+    const [created] = await Expense.create(
+      [{ ...payload, expense_amount: loss?.cost || payload.expense_amount }],
+      { session }
     );
 
-    const expense_category: string =
-      (isDamage ? payload.expense_item_type : category.expense_category_name) ||
-      "Expense";
-    await publishLedger(
+    const lossAmount = isDamage ? loss?.cost : created.expense_amount;
+
+    if (isDamage && (!lossAmount || lossAmount < 1)) {
+      throw new ApiError(
+        400,
+        "Stock or purchase expense_amount must be a valid number"
+      );
+    }
+    if (!lossAmount)
+      throw new ApiError(
+        httpStatus.INTERNAL_SERVER_ERROR,
+        "Expense Amount Not "
+      );
+
+    await handleWallet(
       {
-        ledger_category: expense_category,
-        ledger_title: payload.expense_title || "From Expense",
-        payment_by: payload.payment_by,
-        created_by: new Types.ObjectId("69259a48fc44c735366db382"), //note: after role base auth system make it dynamic
-        ledger_credit_amount: loss?.cost,
-        ledger_notes: payload.expense_note,
+        payment_type: payload.payment_type,
+        balance_type: "deduct",
+        bank_id: (payload as any)?.bank_id,
+        add_remove_balance: lossAmount,
+        balance_note:
+          payload?.balance_note || created.expense_note || "From Expense",
+        update_by: payload.created_by,
       },
       session
     );
@@ -126,12 +114,17 @@ const createExpense = async (
     await session.commitTransaction();
     return created;
   } catch (err) {
-    await session.abortTransaction();
+    // Prevent double abort
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+      session.endSession();
+    }
     throw err;
   } finally {
     session.endSession();
   }
 };
+
 export const getAllExpenses = async (
   filters: TExpenseFilters,
   paginationOptions: IPaginationOptions

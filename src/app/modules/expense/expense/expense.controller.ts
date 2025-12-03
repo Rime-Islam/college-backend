@@ -8,42 +8,41 @@ import { ExpenseService } from "./expense.service";
 import { IExpensePayload } from "./expense.interface";
 import { Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
+import { IWalletParams } from "../../wallet/wallet.service";
 
 // Create Expense
 const createExpense = catchAsync(async (req: Request, res: Response) => {
-  const data: IExpensePayload & {
-    payment_by: "cash" | "bank";
-    bank_id: Types.ObjectId;
-    payment_note: string;
-  } = {
-    expense_title: req.body.expense_title,
-    expense_date: req.body.expense_date,
-    expense_category: req.body.expense_category,
-    expense_amount: req.body.expense_amount,
+  let data:IWalletParams& IExpensePayload ;
+
+if (req.body.payment_type === "bank") {
+  data = {
+    ...req.body,
     expense_note: "Expense: " + req.body.expense_note,
-    damage_goods_quantity: req.body.damage_goods_quantity,
-    expense_item_type: req.body.expense_item_type,
-    expense_item_id: req.body.expense_item_id,
-    created_by: req.user?.id || req.body.created_by,
-    payment_by: req.body.payment_by,
+    add_remove_balance: req.body.expense_amount,
+    payment_type: "bank",
     bank_id: req.body.bank_id,
-    payment_note: req.body.payment_note,
   };
-  // VALIDATE payment_by
-  if (data.payment_by !== "cash" && data.payment_by !== "bank") {
+} else {
+  data = {
+    ...req.body,
+    expense_note: "Expense: " + req.body.expense_note,
+    add_remove_balance: req.body.expense_amount,
+    payment_type: "cash",
+  };
+}
+ 
+  if (data.payment_type !== "cash" && data.payment_type !== "bank") {
     throw new ApiError(
       400,
       "Invalid payment method — must be 'cash' or 'bank'"
     );
   }
-
-  // If BANK selected, bank_id must be valid string/ObjectId
-  if (data.payment_by === "bank" && !data.bank_id) {
+ 
+  if (data.payment_type === "bank" && !data.bank_id) {
     throw new ApiError(400, "Bank payment requires a valid bank_id");
   }
 
-  // If CASH selected, bank_id must NOT exist
-  if (data.payment_by === "cash" && data.bank_id) {
+  if (data.payment_type === "cash" && (data as any)?.bank_id) {
     throw new ApiError(400, "Cash payment should not include bank_id");
   }
 

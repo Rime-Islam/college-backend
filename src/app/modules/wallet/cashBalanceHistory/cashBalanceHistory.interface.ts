@@ -5,10 +5,11 @@ export interface ICashBalanceHistory {
   _id?: Types.ObjectId;
 
   previous_balance: number;
-  new_balance: number;
-  cash_balance_note: string;
+  add_remove_balance: number;
+  balance_note: string;
+  balance_type: "add" | "deduct";
 
-  cash_updated_by: Types.ObjectId | IUser | string;
+  updated_by: Types.ObjectId | IUser | string;
   createdAt?: Date;
   updatedAt?: Date;
 }

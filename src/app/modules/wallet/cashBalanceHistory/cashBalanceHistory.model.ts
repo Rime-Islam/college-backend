@@ -4,12 +4,13 @@ import { ICashBalanceHistory } from "./cashBalanceHistory.interface";
 const cashBalanceHistorySchema = new Schema<ICashBalanceHistory>(
   {
     previous_balance: { type: Number, required: true },
-    new_balance: { type: Number, required: true },
-    cash_balance_note: { type: String, required: true, trim: true },
+    add_remove_balance: { type: Number, required: true },
+    balance_note: { type: String, required: true, trim: true },
+    balance_type: { type: String, enum: ["add", "deduct"], required: true },
 
-    cash_updated_by: {
+    updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "users",
+      ref: "user",
       required: true,
     },
   },
