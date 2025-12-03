@@ -40,5 +40,10 @@ router.patch(
   // verifyToken("walletUpdate"),
   BankBalanceController.updateInfoBankBalance
 );
+router.get(
+  "/balance_history",
+  // verifyToken("walletUpdate"),
+  BankBalanceController.balanceHistory
+);
 
 export const BankBalanceRoute = router;

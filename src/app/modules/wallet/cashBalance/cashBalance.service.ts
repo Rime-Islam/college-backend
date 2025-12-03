@@ -8,7 +8,7 @@ import mongoose, { ClientSession, Types } from "mongoose";
 // import { CashBalanceUpdateHistoryService } from "../cashBalanceHistory/cashBalanceHistory.service";
 import { CashBalanceHistoryModel } from "../cashBalanceHistory/cashBalanceHistory.model";
 import { calculateBalanceType } from "../wallet.utils";
-import handleWallet from "../wallet.service";
+ 
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
@@ -26,7 +26,7 @@ const balanceHistory = async () => {
   });
 
   if (!cashBalance) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "Cash History not found");
   }
 
   return cashBalance;
@@ -90,40 +90,44 @@ const changeBalance = async ({
   try {
     session.startTransaction();
 
-    // Find existing cash wallet inside transaction
-    const existing = await CashBalanceModel.findOne({}, { __v: 0 }).session(
-      session
-    );
+    // find existing
+    const existing = await CashBalanceModel.findOne({}, { __v: 0 }).session(session);
 
     if (!existing) {
       throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
     }
 
-    // Calculate new balance
+    const previousBalance = existing.cash_balance;
+
+    // calculate new balance
     const newBalance = calculateBalanceType({
       add_remove_balance,
       balance_type,
-      previousBalance: existing.cash_balance,
+      previousBalance,
     });
 
     existing.cash_balance = newBalance;
 
-    // Wallet history inside same session
-    await handleWallet(
-      {
-        add_remove_balance,
-        balance_note,
-        balance_type,
-        payment_type: "cash",
-        update_by: "69259a48fc44c735366db382",
-      },
-      session
+    // write history manually (NOT via handleWallet)
+    await CashBalanceHistoryModel.create(
+      [
+        {
+          add_remove_balance,
+          balance_type,
+          previous_balance: previousBalance,
+          new_balance: newBalance,
+          balance_note,
+          updated_by: "69259a48fc44c735366db382",//node: updated_by
+        },
+      ],
+      { session }
     );
 
-    // Save updated cash balance
+    // save balance
     await existing.save({ session });
 
     await session.commitTransaction();
+
     return existing;
   } catch (error) {
     if (session.inTransaction()) {
@@ -134,6 +138,7 @@ const changeBalance = async ({
     session.endSession();
   }
 };
+
 
 export const makePayment = async (
   payload: IPaymentPayload & { note?: string },

@@ -5,7 +5,7 @@ import sendResponse from "../../../../shared/sendResponse";
 import { BankBalanceService } from "./bankBalance.service";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
-import mongoose from "mongoose";
+
 import ApiError from "../../../../errors/ApiError";
 
 // Create a new bank account
@@ -20,16 +20,37 @@ const createBankBalance = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const balanceHistory = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, [
+    "balance_type",
+    "balance_note",
+    "bank_id",
+    "searchTerm",
+  ]);
+  const paginationOptions = pick(req.query, paginationFields);
+  const result = await BankBalanceService.balanceHistory(
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Bank balance history get successfully",
+    data: result,
+  });
+});
+
 // Get all bank accounts
 const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, ["account_name", "bank_name", "searchTerm"]);
   const paginationOptions = pick(req.query, paginationFields);
-  
+
   const result = await BankBalanceService.getAllBankBalances(
     filters,
     paginationOptions
   );
-  
+
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
@@ -70,16 +91,19 @@ const updateInfoBankBalance = catchAsync(
 
 // Change ONLY the balance
 const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const { id, new_balance } = req.body;
+  const { add_remove_balance, balance_note, bank_id } = req.body;
 
-  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+  if (!bank_id) {
     throw new ApiError(400, "Bank account ID is required!");
   }
-  if (typeof new_balance !== "number") {
+  if (!balance_note) {
+    throw new ApiError(400, "Payment note is required!");
+  }
+  if (typeof add_remove_balance !== "number") {
     throw new Error("new_balance must be a number");
   }
 
-  const result = await BankBalanceService.updateBalance(id, new_balance);
+  const result = await BankBalanceService.updateBalance(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -95,4 +119,5 @@ export const BankBalanceController = {
   getSingleBankBalance,
   updateInfoBankBalance,
   changeBankBalance,
+  balanceHistory,
 };

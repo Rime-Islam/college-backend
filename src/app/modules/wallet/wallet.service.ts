@@ -28,7 +28,9 @@ export type IWalletParams =
 const handleWallet = async (params: IWalletParams, session: ClientSession) => {
   try {
     if (params.payment_type === "bank") {
-      const bank = await BankBalanceModel.findById(params.bank_id).session(session);
+      const bank = await BankBalanceModel.findById(params.bank_id).session(
+        session
+      );
 
       if (!bank) {
         throw new ApiError(HttpStatusCode.NotFound, "Bank account not found!");

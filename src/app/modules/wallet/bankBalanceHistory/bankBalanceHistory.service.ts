@@ -32,7 +32,7 @@ const getAllCashBalanceHistory = async (
   const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["cash_balance_note"];
-  const andCondition: any[] = [];
+  const andCondition = [];
 
   if (searchTerm) {
     andCondition.push({
