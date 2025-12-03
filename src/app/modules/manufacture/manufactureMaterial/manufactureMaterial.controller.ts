@@ -22,6 +22,7 @@ const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "manufacture_material_name",
     "manufacture_material_unit",
+    "material_status",
     "searchTerm",
   ]);
   const paginationOptions = pick(req.query, paginationFields);

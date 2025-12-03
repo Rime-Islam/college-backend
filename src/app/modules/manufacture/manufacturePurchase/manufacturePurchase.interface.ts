@@ -1,15 +1,15 @@
 import { Types } from "mongoose";
-import { IManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.interface";
 import { ISupplier } from "../../supplier/supplier.interface";
+import { IPurchaseItem } from "../purchaseItems/purchaseItems.interface";
 
 export interface IManufacturePurchase {
   _id?: string;
-  material_id: Types.ObjectId | IManufactureMaterial; // a  
+  purchase_items: IPurchaseItem[]; 
   supplier_id: Types.ObjectId | ISupplier; 
-  buying_price: number; // 50  //60 
-  manufacture_purchase_quantity: number;
-  remaining_quantity: number;  // 0
-  expire_date?: Date;
+  invoice_id?: Types.ObjectId; 
+  purchase_note?: string; 
+  purchase_return?: Types.ObjectId[]; 
+  purchase_expense?: Types.ObjectId[];
   createdAt?: Date;
   updatedAt?: Date;
 }

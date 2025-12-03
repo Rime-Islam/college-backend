@@ -1,9 +1,11 @@
 export interface IManufactureMaterial {
   _id?: string;
   manufacture_material_name: string;
-  manufacture_material_unit: string;
+  material_status: "active" | "inactive";
   average_buying_price?: number;
-  manufacture_material_quantity?:  number;
+  manufacture_material_quantity?: number;
+  material_quantity_alert?: number;
+  manufacture_material_unit: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

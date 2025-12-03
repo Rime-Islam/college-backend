@@ -12,6 +12,8 @@ import httpStatus from "http-status";
 import { ManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.model";
 import { IManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.interface";
 import { ISupplier } from "../../supplier/supplier.interface";
+import { PurchaseItem } from "../purchaseItems/purchaseItems.modal";
+import { IPurchaseItem } from "../purchaseItems/purchaseItems.interface";
 
 const createMaterial = async (data: IManufactureMaterialPayload) => {
   const exist = await ManufactureMaterial.findOne({
@@ -39,6 +41,7 @@ const getAllMaterials = async (
   const searchFields = [
     "manufacture_material_name",
     "manufacture_material_unit",
+    "material_status",
   ];
   const andCondition = [];
 
@@ -130,41 +133,102 @@ const deleteMaterial = async (id: string) => {
   return;
 };
 
-const getMaterialPurchasesByMaterialId = async (
-  materialId: string
-) => {
+const getMaterialPurchasesByMaterialId = async (materialId: string) => {
   try {
     if (!Types.ObjectId.isValid(materialId)) {
-      throw new Error('Invalid material ID');
+      throw new Error("Invalid material ID");
     }
 
-    const purchases = await ManufacturePurchase.find({
+    const material = await ManufactureMaterial.findById(materialId)
+      .select("manufacture_material_name material_status average_buying_price")
+      .lean<IManufactureMaterial>();
+
+    if (!material) {
+      throw new Error("Material not found");
+    }
+
+    const purchaseItems = await PurchaseItem.find({
       material_id: new Types.ObjectId(materialId),
     })
-      .populate('supplier_id', 'supplier_name supplier_phone supplier_address')
-      .sort({ createdAt: -1 }) 
+      .select("_id material_buying_price material_quantity remaining_quantity")
+      .lean<IPurchaseItem[]>();
+
+    if (purchaseItems.length === 0) {
+      return {
+        material: {
+          _id: material._id,
+          manufacture_material_name: material.manufacture_material_name,
+          material_status: material.material_status,
+          average_buying_price: material.average_buying_price,
+        },
+        summary: {
+          total_quantity: 0,
+          total_remaining_quantity: 0,
+        },
+        purchases: [],
+      };
+    }
+
+    const purchaseItemIds = purchaseItems.map((item) => item._id);
+
+    const purchases = await ManufacturePurchase.find({
+      purchase_items: { $in: purchaseItemIds },
+    })
+      .populate("purchase_items")
+      .populate("supplier_id", "supplier_name supplier_phone supplier_address")
+      .sort({ createdAt: -1 })
       .lean<IManufacturePurchase[]>();
 
+ 
+    const purchaseInfo = purchases.map((purchase) => {
+      const materialItems = (purchase.purchase_items as IPurchaseItem[]).filter(
+        (item) => item.material_id.toString() === materialId
+      );
 
-    const purchaseInfo = purchases.map((purchase) => ({
-      _id: purchase._id!.toString(),
-      supplier: {
-        _id: (purchase.supplier_id as ISupplier)._id.toString(),
-        supplier_name: (purchase.supplier_id as ISupplier).supplier_name,
-        supplier_phone: (purchase.supplier_id as ISupplier).supplier_phone,
-        supplier_address: (purchase.supplier_id as ISupplier).supplier_address,
+      return {
+        purchase_id: purchase._id!.toString(),
+        supplier: {
+          _id: (purchase.supplier_id as ISupplier)._id.toString(),
+          supplier_name: (purchase.supplier_id as ISupplier).supplier_name,
+          supplier_phone: (purchase.supplier_id as ISupplier).supplier_phone,
+          supplier_address: (purchase.supplier_id as ISupplier).supplier_address,
+        },
+        items: materialItems.map((item) => ({
+          material_buying_price: item.material_buying_price,
+          material_quantity: item.material_quantity,
+          remaining_quantity: item.remaining_quantity,
+        })),
+        createdAt: purchase.createdAt,
+        updatedAt: purchase.updatedAt,
+      };
+    });
+
+    const totalQuantity = purchaseInfo.reduce(
+      (sum, p) =>
+        sum + p.items.reduce((s, item) => s + item.material_quantity, 0),
+      0
+    );
+    const totalRemainingQuantity = purchaseInfo.reduce(
+      (sum, p) =>
+        sum + p.items.reduce((s, item) => s + item.remaining_quantity, 0),
+      0
+    );
+
+    return {
+      material: {
+        _id: material._id,
+        manufacture_material_name: material.manufacture_material_name,
+        material_status: material.material_status,
+        average_buying_price: material.average_buying_price,
       },
-      buying_price: purchase.buying_price,
-      remaining_quantity: purchase.remaining_quantity,
-      manufacture_purchase_quantity: purchase.manufacture_purchase_quantity,
-      expire_date: purchase.expire_date,
-      createdAt: purchase.createdAt,
-      updatedAt: purchase.updatedAt,
-    }));
-
-    return purchaseInfo;
+      summary: {
+        total_quantity: totalQuantity,
+        total_remaining_quantity: totalRemainingQuantity,
+      },
+      purchases: purchaseInfo,
+    };
   } catch (error) {
-    console.error('Error fetching material purchases:', error);
+    console.error("Error fetching material purchases:", error);
     throw error;
   }
 };
