@@ -30,7 +30,6 @@ const getAllBankBalances = catchAsync(async (req: Request, res: Response) => {
     paginationOptions
   );
   
-  console.log(result.data)
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,

@@ -5,31 +5,31 @@ import {
   ObjectCannedACL,
   PutObjectCommand,
   S3Client,
-} from '@aws-sdk/client-s3';
-import multer from 'multer';
-import * as fs from 'fs';
-import path from 'path';
-import crypto from 'crypto'; // built-in for unique IDs
+} from "@aws-sdk/client-s3";
+import multer from "multer";
+import * as fs from "fs";
+import path from "path";
+import crypto from "crypto"; // built-in for unique IDs
 
 // Set up AWS configuration
-const region = 'ap-south-1';
-const endpoint = 'https://blr1.digitaloceanspaces.com';
+const region = "ap-south-1";
+const endpoint = "https://blr1.digitaloceanspaces.com";
 const s3 = new S3Client({
   region,
   endpoint,
   credentials: {
-    accessKeyId: 'DO003NGNH3Z8U72AGPHW',
-    secretAccessKey: 'y05jtj5lb1CGu9XxZMCYVggZSTNhaQuukluw+AuCuME',
+    accessKeyId: "DO003NGNH3Z8U72AGPHW",
+    secretAccessKey: "y05jtj5lb1CGu9XxZMCYVggZSTNhaQuukluw+AuCuME",
   },
 });
 
-const SpaceName = 'young_cast';
+const SpaceName = "cit-node";
 
 const storage = multer.diskStorage({
-  destination: 'uploads/',
+  destination: "uploads/",
   filename: function (req, file, cb) {
     const uniqueSuffix = crypto.randomUUID(); // unique ID without uuid package
-    cb(null, uniqueSuffix + '-' + file.originalname);
+    cb(null, uniqueSuffix + "-" + file.originalname);
   },
 });
 
@@ -42,43 +42,43 @@ const ImageUpload = multer({
     if (supportedImage.test(extension)) {
       cb(null, true);
     } else {
-      cb(new Error('Must be a png|jpg|webp|jpeg|gif image'));
+      cb(new Error("Must be a png|jpg|webp|jpeg|gif image"));
     }
   },
   limits: {
-    fileSize: 10000000, // 10MB limit
+    fileSize: 10000000,
   },
 });
 
 const getContentType = (filename: string) => {
   const extension = path.extname(filename).toLowerCase();
   switch (extension) {
-    case '.webp':
-      return 'image/webp';
-    case '.png':
-      return 'image/png';
-    case '.jpg':
-      return 'image/jpg';
-    case '.jpeg':
-      return 'image/jpeg';
-    case '.gif':
-      return 'image/gif';
-    case '.WEBP':
-      return 'image/WEBP';
-    case '.PNG':
-      return 'image/PNG';
-    case '.JPG':
-      return 'image/JPG';
-    case '.JPEG':
-      return 'image/JPEG';
-    case '.GIF':
-      return 'image/GIF';
-    case '.pdf':
-      return 'application/pdf';
-    case '.PDF':
-      return 'application/PDF';
+    case ".webp":
+      return "image/webp";
+    case ".png":
+      return "image/png";
+    case ".jpg":
+      return "image/jpg";
+    case ".jpeg":
+      return "image/jpeg";
+    case ".gif":
+      return "image/gif";
+    case ".WEBP":
+      return "image/WEBP";
+    case ".PNG":
+      return "image/PNG";
+    case ".JPG":
+      return "image/JPG";
+    case ".JPEG":
+      return "image/JPEG";
+    case ".GIF":
+      return "image/GIF";
+    case ".pdf":
+      return "application/pdf";
+    case ".PDF":
+      return "application/PDF";
     default:
-      return 'application/octet-stream';
+      return "application/octet-stream";
   }
 };
 
@@ -90,7 +90,7 @@ const uploadToSpaces = async (file: any) => {
     Bucket: SpaceName,
     Key: `young_cast_image/${file.filename}`,
     Body: fileStream,
-    ACL: 'public-read' as ObjectCannedACL,
+    ACL: "public-read" as ObjectCannedACL,
     ContentType: contentType,
   };
 

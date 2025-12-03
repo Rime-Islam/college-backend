@@ -1,22 +1,22 @@
-import mongoose, { Schema, Document, model } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
+import { ISiteSettings } from "./siteSettings.interface";
 
-export interface ISiteSettings extends Document {
-  site_logo: string;
-  site_favicon: string;
-  site_title: string;
-  site_email: string;
-  site_phone: string;
-  site_address: string;
-}
+const ImageSchema = new Schema(
+  {
+    location: { type: String },
+    key: { type: String },
+  },
+  { _id: false } 
+);
 
 const SiteSettingsSchema = new Schema<ISiteSettings>(
   {
     site_logo: {
-      type: String,
+      type: ImageSchema,
       required: [true, "Logo is required"],
     },
     site_favicon: {
-      type: String,
+      type: ImageSchema,
       required: [true, "Favicon is required"],
     },
     site_title: {
@@ -41,7 +41,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
   },
   { timestamps: true }
 );
- 
+
 export const SiteSettings =
   mongoose.models.SiteSettings ||
   model<ISiteSettings>("site_setting", SiteSettingsSchema);

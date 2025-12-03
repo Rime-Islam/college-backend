@@ -1,4 +1,5 @@
-import { ISiteSettings, SiteSettings } from "./siteSettings.model";
+import { ISiteSettings } from "./siteSettings.interface";
+import { SiteSettings } from "./siteSettings.model";
 
 export const getSettings = async (): Promise<ISiteSettings | null> => {
   const settings = await SiteSettings.findOne();
@@ -7,7 +8,7 @@ export const getSettings = async (): Promise<ISiteSettings | null> => {
 export const createOrUpdateSettingsController = async (
   data: Partial<ISiteSettings>
 ): Promise<ISiteSettings> => {
-  const updatedSettings = await SiteSettings.findOneAndUpdate(
+  return await SiteSettings.findOneAndUpdate(
     {},
     { $set: data },
     {
@@ -16,6 +17,5 @@ export const createOrUpdateSettingsController = async (
       runValidators: true,
     }
   );
-
-  return updatedSettings;
 };
+
