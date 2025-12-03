@@ -2,12 +2,12 @@ import catchAsync from "../../../../shared/catchAsync";
 import sendResponse from "../../../../shared/sendResponse";
 import httpStatus from "http-status";
 import { manufacturePurchaseService } from "./manufacturePurchase.service";
-import { IManufacturePurchasePayload } from "./manufacturePurchase.interface";
 import { Request, Response } from "express";
 import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
 import ApiError from "../../../../errors/ApiError";
 import { HttpStatusCode } from "axios";
+import { IMaterialPurchasePayload } from "../purchaseItems/purchaseItems.interface";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
   if (!req.user?.id) {
@@ -17,12 +17,8 @@ const createPurchase = catchAsync(async (req: Request, res: Response) => {
     );
   }
 
-  const materialData: IManufacturePurchasePayload = req.body;
-
-  await manufacturePurchaseService.createPurchase({
-    ...materialData,
-    auth_user_id: req.user.id,
-  });
+  const materialData: IMaterialPurchasePayload = req.body;
+  await manufacturePurchaseService.createPurchase(materialData);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
