@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 export interface ICustomer {
   _id?: Types.ObjectId;
   customer_name: string;
-
+  organization_name: string;
   customer_phone: string;
   customer_address?: string;
   customer_balance?: number;

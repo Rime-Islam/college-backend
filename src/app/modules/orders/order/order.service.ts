@@ -1,8 +1,8 @@
 import httpStatus from "http-status";
 import { SortOrder } from "mongoose";
-import ApiError from "../../../errors/ApiError";
-import { paginationHelper } from "../../../helpers/paginationHelper";
-import { IPaginationOptions } from "../../../interfaces/paginationType";
+import ApiError from "../../../../errors/ApiError";
+import { paginationHelper } from "../../../../helpers/paginationHelper";
+import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption, IOrder, IOrderPayload } from "./order.interface";
 import { OrderModel } from "./order.model";
 

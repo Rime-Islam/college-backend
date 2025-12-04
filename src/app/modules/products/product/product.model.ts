@@ -37,10 +37,6 @@ const ProductSchema = new Schema<IProduct & Document>(
 
     product_quantity: { type: Number },
 
-    discount_percentage: { type: Number },
-
-    discount_amount: { type: Number },
-
     status: {
       type: String,
       enum: ["active", "inactive"],

@@ -5,7 +5,7 @@ import { IPaginationOptions } from "../../../interfaces/paginationType";
 import httpStatus from "http-status";
 import { ICustomer } from "./customer.interface";
 import { CustomerModel } from "./customer.model";
-import { IFilterOption } from "../order/order.interface";
+import { IFilterOption } from "../orders/order/order.interface";
 
 const createCustomer = async (data: ICustomer) => {
   const existPhone = await CustomerModel.findOne({

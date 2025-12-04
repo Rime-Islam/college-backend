@@ -5,7 +5,7 @@ import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
 import { IStockPayload } from "./stock.interface";
 import { Stock } from "./stock.model";
-import { IFilterOption } from "../order/order.interface";
+import { IFilterOption } from "../orders/order/order.interface";
 
 // import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 // import { Types } from "mongoose";

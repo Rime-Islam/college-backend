@@ -2,7 +2,7 @@ import { ClientSession, SortOrder } from "mongoose";
 
 import httpStatus from "http-status";
 
-import { IFilterOption } from "../../order/order.interface"; // using same filter type style
+import { IFilterOption } from "../../orders/order/order.interface"; // using same filter type style
 import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";

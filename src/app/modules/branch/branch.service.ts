@@ -2,7 +2,7 @@ import { SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { IFilterOption } from "../order/order.interface";
+import { IFilterOption } from "../orders/order/order.interface";
 import { IBranch } from "./branch.interface";
 import { BranchModel } from "./branch.model";
 import httpStatus from "http-status";

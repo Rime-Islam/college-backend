@@ -3,7 +3,7 @@ import { IBankBalance } from "./bankBalance.interface";
 import { BankBalanceModel } from "./bankBalance.model";
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IFilterOption } from "../../order/order.interface";
+import { IFilterOption } from "../../orders/order/order.interface";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { calculateBalanceType } from "../wallet.utils";

@@ -1,6 +1,6 @@
 import express from "express";
 import { ProductController } from "./product.controller";
-import { verifyToken } from "../../../helpers/verify.token";
+import { verifyToken } from "../../../../helpers/verify.token";
 // import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 
 const router = express.Router();

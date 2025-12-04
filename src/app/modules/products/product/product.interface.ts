@@ -12,14 +12,15 @@ export interface IManufacture {
 }
 export interface IProduct {
   product_name: string;
+  status: "active" | "inactive"; 
   product_image?: IImage;
+  selling_price?: number; 
+  total_manufacture_cost: number; 
+  product_quantity?: number; 
+  product_quantity_alert?: number; 
   unit_name: string;
-  selling_price?: number; // 500
-  product_quantity?: number; // 5  // 7
-  discount_percentage?: number;   
-  discount_amount?: number;
-  status: "active" | "inactive";  
-  total_manufacture_cost: number; // 410  // 325
+  product_barcode?: string;
+  category_id: Types.ObjectId;
   manufacture?: {
     manufacture_products: IManufacture[];
   };
