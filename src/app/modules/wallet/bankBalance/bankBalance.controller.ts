@@ -7,10 +7,17 @@ import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 
 import ApiError from "../../../../errors/ApiError";
+import { IBankBalance } from "./bankBalance.interface";
+import { IWalletParams } from "../wallet.service";
 
 // Create a new bank account
 const createBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const result = await BankBalanceService.createBankBalance(req.body);
+  const data: IBankBalance & IWalletParams = {
+    ...req.body,
+    update_by: "692816a18d111537f71e7a91", //note: update_by from authorize user
+  };
+
+  const result = await BankBalanceService.createBankBalance(data);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
@@ -24,11 +31,31 @@ const balanceHistory = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "balance_type",
     "balance_note",
-    "bank_id",
     "searchTerm",
   ]);
   const paginationOptions = pick(req.query, paginationFields);
+
   const result = await BankBalanceService.balanceHistory(
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Bank balance history get successfully",
+    data: result,
+  });
+});
+const balanceHistoryById = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, [
+    "balance_type",
+    "balance_note",
+    "searchTerm",
+  ]);
+  const paginationOptions = pick(req.query, paginationFields);
+  const result = await BankBalanceService.balanceHistoryById(
+    req.params.bank_id,
     filters,
     paginationOptions
   );
@@ -113,6 +140,55 @@ const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Change ONLY the balance
+const balanceTransferToBank = catchAsync(
+  async (req: Request, res: Response) => {
+    const {
+      add_remove_balance,
+      balance_note,
+      from_bank_id,
+      to_bank_id,
+      balance_type,
+    } = req.body;
+
+    // Validate IDs
+    if (!from_bank_id) {
+      throw new ApiError(
+        400,
+        "Sender bank account (from_bank_id) is required!"
+      );
+    }
+
+    if (!to_bank_id) {
+      throw new ApiError(
+        400,
+        "Receiver bank account (to_bank_id) is required!"
+      );
+    }
+
+    if (balance_type !== "add" && balance_type !== "deduct") {
+      throw new ApiError(400, "balance_type must be either 'add' or 'deduct'");
+    }
+
+    if (!balance_note || typeof balance_note !== "string") {
+      throw new ApiError(400, "Payment note is required and must be a string");
+    }
+
+    if (!add_remove_balance || add_remove_balance <= 0) {
+      throw new ApiError(400, "Transfer amount must be a positive number");
+    }
+
+    const result = await BankBalanceService.balanceTransferToBank(req.body);
+
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Bank-to-bank balance transfer successful",
+      data: result,
+    });
+  }
+);
+
 export const BankBalanceController = {
   createBankBalance,
   getAllBankBalances,
@@ -120,4 +196,6 @@ export const BankBalanceController = {
   updateInfoBankBalance,
   changeBankBalance,
   balanceHistory,
+  balanceTransferToBank,
+  balanceHistoryById,
 };

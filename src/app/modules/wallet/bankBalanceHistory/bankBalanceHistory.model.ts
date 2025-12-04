@@ -18,7 +18,7 @@ const BankBalanceHistorySchema = new Schema<IBankBalanceHistory>(
 
     updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "users",
+      ref: "user",
       required: true,
     },
   },

@@ -9,8 +9,12 @@ router.post(
   "/",
   // verifyToken("walletCreate"),
   BankBalanceController.createBankBalance
+);// Create bank account
+router.patch(
+  "/balance_transfer",
+  // verifyToken("walletCreate"),
+  BankBalanceController.balanceTransferToBank
 );
-
 
 // Get all bank accounts
 router.get(
@@ -22,7 +26,7 @@ router.get(
 // Update ONLY the balance
 router.patch(
   "/balance",
- 
+
   // verifyToken("walletUpdate"),
   BankBalanceController.changeBankBalance
 );
@@ -44,6 +48,11 @@ router.get(
   "/balance_history",
   // verifyToken("walletUpdate"),
   BankBalanceController.balanceHistory
+);
+router.get(
+  "/balance_history/:bank_id",
+  // verifyToken("walletUpdate"),
+  BankBalanceController.balanceHistoryById
 );
 
 export const BankBalanceRoute = router;

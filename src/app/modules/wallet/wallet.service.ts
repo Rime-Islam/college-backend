@@ -7,6 +7,8 @@ import { BankBalanceModel } from "./bankBalance/bankBalance.model";
 import { BankBalanceHistoryModel } from "./bankBalanceHistory/bankBalanceHistory.model";
 import { ICashBalance } from "./cashBalance/cashBalance.interface";
 import { calculateBalanceType } from "./wallet.utils";
+import catchAsync from "../../../shared/catchAsync";
+import sendResponse from "../../../shared/sendResponse";
 
 export type IWalletParams =
   | {
@@ -132,5 +134,32 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
     );
   }
 };
+export const getWalletAllHistory = catchAsync(async (req, res) => {
+  const cashHistory = await CashBalanceHistoryModel.find()
+    .populate("updated_by", "user_name")
+    .lean();
+  const bankHistory = await BankBalanceHistoryModel.find()
+    .populate("bank_id", "account_name bank_name")
+    .populate("updated_by", "user_name")
+    .lean();
+
+  const merged = [
+    ...cashHistory.map((x) => ({ ...x, Wallet_type: "cash" })),
+    ...bankHistory.map((x) => ({ ...x, Wallet_type: "bank" })),
+  ];
+
+  merged.sort(
+    (a, b) =>
+      new Date(b.createdAt as Date).getTime() -
+      new Date(a.createdAt as Date).getTime()
+  );
+
+  sendResponse(res, {
+    status_code: 200,
+    success: true,
+    message: "Wallet history merged successfully",
+    data: merged,
+  });
+});
 
 export default handleWallet;
