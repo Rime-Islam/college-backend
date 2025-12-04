@@ -3,11 +3,11 @@ import { IBankBalance } from "./bankBalance.interface";
 import { BankBalanceModel } from "./bankBalance.model";
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IFilterOption } from "../../order/order.interface";
+import { IFilterOption } from "../../orders/order/order.interface";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { calculateBalanceType } from "../wallet.utils";
- 
+
 import { BankBalanceHistoryModel } from "../bankBalanceHistory/bankBalanceHistory.model";
 
 // Create Bank Account
@@ -202,8 +202,7 @@ const updateBalance = async ({
   try {
     session.startTransaction();
 
-    const existing = await BankBalanceModel.findById(bank_id)
-      .session(session);
+    const existing = await BankBalanceModel.findById(bank_id).session(session);
 
     if (!existing) {
       throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
@@ -219,7 +218,7 @@ const updateBalance = async ({
 
     existing.bank_balance = newBalance;
     await existing.save({ session });
- 
+
     await BankBalanceHistoryModel.create(
       [
         {
@@ -229,7 +228,7 @@ const updateBalance = async ({
           previous_balance: previousBalance,
           new_balance: newBalance,
           balance_note,
-          updated_by: "69259a48fc44c735366db382",//note: update_by
+          updated_by: "69259a48fc44c735366db382", //note: update_by
         },
       ],
       { session }

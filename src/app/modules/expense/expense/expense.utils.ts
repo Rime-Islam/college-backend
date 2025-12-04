@@ -6,7 +6,7 @@ import { Stock } from "../../stock/stock.model";
 import { IExpensePayload } from "./expense.interface";
 import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
 import { IManufactureMaterial } from "../../manufacture/manufactureMaterial/manufactureMaterial.interface";
-import { IProduct } from "../../product/product.interface";
+import { IProduct } from "../../products/product/product.interface";
 
 const handleStockDamage = async (
   payload: IExpensePayload,

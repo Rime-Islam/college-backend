@@ -2,7 +2,7 @@ import mongoose, { SortOrder } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
-import { IFilterOption } from "../../order/order.interface";
+import { IFilterOption } from "../../orders/order/order.interface";
 import httpStatus from "http-status";
 import { ManufacturePurchase } from "./manufacturePurchase.model";
 import { IManufacturePurchase } from "./manufacturePurchase.interface";
@@ -45,7 +45,6 @@ const createPurchase = async (data: IMaterialPurchasePayload) => {
     const createdPurchaseItemIds: mongoose.Types.ObjectId[] = [];
 
     for (const item of data.purchaseItem) {
-
       const material = materials.find(
         (m) => m._id.toString() === item.material_id.toString()
       );
@@ -58,7 +57,6 @@ const createPurchase = async (data: IMaterialPurchasePayload) => {
         (material.manufacture_material_quantity || 0) + item.material_quantity;
 
       if (existingItem) {
- 
         if (existingItem.remaining_quantity > 0) {
           newAveragePrice =
             (existingItem.material_buying_price + item.material_buying_price) /
@@ -125,7 +123,7 @@ const getAllPurchases = async (
   paginationOptions: IPaginationOptions
 ) => {
   const { searchTerm, ...filterData } = filters;
-console.log(searchTerm)
+  console.log(searchTerm);
   // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 

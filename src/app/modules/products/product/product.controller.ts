@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
 import httpStatus from "http-status";
 import { ProductService } from "./product.service";
-import catchAsync from "../../../shared/catchAsync";
-import sendResponse from "../../../shared/sendResponse";
-import pick from "../../../shared/pick";
-import { paginationFields } from "../../../constants/paginationConst";
-import ApiError from "../../../errors/ApiError";
+import catchAsync from "../../../../shared/catchAsync";
+import sendResponse from "../../../../shared/sendResponse";
+import pick from "../../../../shared/pick";
+import { paginationFields } from "../../../../constants/paginationConst";
+import ApiError from "../../../../errors/ApiError";
 // import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 // import { IProduct } from "./product.interface";
 // import ApiError from "../../../../errors/ApiError";

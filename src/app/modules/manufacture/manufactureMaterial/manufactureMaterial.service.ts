@@ -2,7 +2,7 @@ import { SortOrder, Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
-import { IFilterOption } from "../../order/order.interface";
+import { IFilterOption } from "../../orders/order/order.interface";
 import {
   IManufactureMaterial,
   IManufactureMaterialPayload,
@@ -179,7 +179,6 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
       .sort({ createdAt: -1 })
       .lean<IManufacturePurchase[]>();
 
- 
     const purchaseInfo = purchases.map((purchase) => {
       const materialItems = (purchase.purchase_items as IPurchaseItem[]).filter(
         (item) => item.material_id.toString() === materialId
@@ -191,7 +190,8 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
           _id: (purchase.supplier_id as ISupplier)._id.toString(),
           supplier_name: (purchase.supplier_id as ISupplier).supplier_name,
           supplier_phone: (purchase.supplier_id as ISupplier).supplier_phone,
-          supplier_address: (purchase.supplier_id as ISupplier).supplier_address,
+          supplier_address: (purchase.supplier_id as ISupplier)
+            .supplier_address,
         },
         items: materialItems.map((item) => ({
           material_buying_price: item.material_buying_price,

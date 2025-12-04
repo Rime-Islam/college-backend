@@ -2,12 +2,12 @@ import mongoose, { SortOrder, Types } from "mongoose";
 import httpStatus from "http-status";
 import { IProduct, IProductPayload } from "./product.interface";
 import { Product } from "./product.model";
-import ApiError from "../../../errors/ApiError";
-import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { IFilterOption } from "../order/order.interface";
-import { paginationHelper } from "../../../helpers/paginationHelper";
-import { Stock } from "../stock/stock.model";
-import { ManufacturePurchase } from "../manufacture/manufacturePurchase/manufacturePurchase.model";
+import ApiError from "../../../../errors/ApiError";
+import { IPaginationOptions } from "../../../../interfaces/paginationType";
+import { paginationHelper } from "../../../../helpers/paginationHelper";
+import { Stock } from "../../stock/stock.model";
+import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
+import { IFilterOption } from "../../orders/order/order.interface";
 import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 
 const createProduct = async (
@@ -16,7 +16,6 @@ const createProduct = async (
   // productFile: string | undefined,
   // productFile_key: string | undefined
 ) => {
-  
   const session = await mongoose.startSession();
 
   try {
