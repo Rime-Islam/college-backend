@@ -5,109 +5,114 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../order/order.interface";
 import httpStatus from "http-status";
 import { ManufacturePurchase } from "./manufacturePurchase.model";
-import {
-  IManufacturePurchase,
-  IManufacturePurchasePayload,
-} from "./manufacturePurchase.interface";
+import { IManufacturePurchase } from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 import { ManufactureMaterial } from "../manufactureMaterial/manufactureMaterial.model";
+import { IMaterialPurchasePayload } from "../purchaseItems/purchaseItems.interface";
+import { PurchaseItem } from "../purchaseItems/purchaseItems.modal";
 
-const createPurchase = async (
-  data: IManufacturePurchasePayload & { auth_user_id: string }
-) => {
+const createPurchase = async (data: IMaterialPurchasePayload) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
-    // Check if material exists
-    const material = await ManufactureMaterial.findById(
-      data.material_id
-    ).session(session);
-    if (!material) throw new ApiError(400, "Material Not Found");
-
-    // Check if supplier exists
     const supplier = await SupplierModel.findById(data.supplier_id).session(
       session
     );
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
-    // Check if any purchase exists for this material
-    const existingPurchase = await ManufacturePurchase.findOne({
-      material_id: data.material_id,
+    const materialIds = data.purchaseItem.map((item) => item.material_id);
+    const materials = await ManufactureMaterial.find({
+      _id: { $in: materialIds },
     }).session(session);
 
-    let purchase;
-    const isFirstPurchase = !existingPurchase;
-
-    if (isFirstPurchase) {
-      // First purchase for this material
-      const [newPurchase] = await ManufacturePurchase.create(
-        [
-          {
-            ...data,
-            remaining_quantity: data.manufacture_purchase_quantity,
-          },
-        ],
-        { session }
-      );
-      if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
-      purchase = newPurchase;
-
-      // Update material with initial values
-      await ManufactureMaterial.findByIdAndUpdate(
-        data.material_id,
-        {
-          $set: {
-            average_buying_price: data.buying_price,
-            manufacture_material_quantity: data.manufacture_purchase_quantity,
-          },
-        },
-        { session }
-      );
-    } else {
-      // Subsequent purchase for this material
-      const [newPurchase] = await ManufacturePurchase.create(
-        [
-          {
-            ...data,
-            remaining_quantity: data.manufacture_purchase_quantity,
-          },
-        ],
-        { session }
-      );
-      if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
-      purchase = newPurchase;
-
-      // Calculate new average price
-      const existingAvgPrice = material.average_buying_price || 0;
-      const existingQty = material.manufacture_material_quantity || 0;
-      const newQty = data.manufacture_purchase_quantity;
-      const newPrice = data.buying_price;
-
-      const totalQty = existingQty + newQty;
-
-      const newAveragePrice = (
-        (existingAvgPrice * existingQty + newPrice * newQty) /
-        totalQty
-      ).toFixed(2);
-
-      // Update material with new averages
-      await ManufactureMaterial.findByIdAndUpdate(
-        data.material_id,
-        {
-          $set: {
-            average_buying_price: newAveragePrice,
-            manufacture_material_quantity: totalQty,
-          },
-        },
-        { session }
-      );
+    if (materials.length !== materialIds.length) {
+      throw new ApiError(400, "One or more materials not found");
     }
+
+    const existingPurchases = await PurchaseItem.find({
+      material_id: { $in: materialIds },
+    }).session(session);
+
+    const existingItemsMap = new Map();
+    existingPurchases.forEach((item) => {
+      const materialIdStr = item.material_id.toString();
+      if (materialIds.some((id) => id.toString() === materialIdStr)) {
+        existingItemsMap.set(materialIdStr, item);
+      }
+    });
+
+    const createdPurchaseItemIds: mongoose.Types.ObjectId[] = [];
+
+    for (const item of data.purchaseItem) {
+
+      const material = materials.find(
+        (m) => m._id.toString() === item.material_id.toString()
+      );
+      if (!material) throw new ApiError(400, "Material not found");
+
+      const existingItem = existingItemsMap.get(item.material_id.toString());
+
+      let newAveragePrice: number;
+      const newTotalQuantity =
+        (material.manufacture_material_quantity || 0) + item.material_quantity;
+
+      if (existingItem) {
+ 
+        if (existingItem.remaining_quantity > 0) {
+          newAveragePrice =
+            (existingItem.material_buying_price + item.material_buying_price) /
+            2;
+        } else {
+          newAveragePrice = item.material_buying_price;
+        }
+      } else {
+        newAveragePrice = item.material_buying_price;
+      }
+      await ManufactureMaterial.findByIdAndUpdate(
+        item.material_id,
+        {
+          $set: {
+            average_buying_price: parseFloat(newAveragePrice.toFixed(2)),
+            manufacture_material_quantity: newTotalQuantity,
+          },
+        },
+        { session }
+      );
+
+      const [purchaseItem] = await PurchaseItem.create(
+        [
+          {
+            material_id: item.material_id,
+            material_buying_price: item.material_buying_price,
+            material_quantity: item.material_quantity,
+            remaining_quantity: item.material_quantity,
+          },
+        ],
+        { session }
+      );
+
+      createdPurchaseItemIds.push(purchaseItem._id);
+    }
+
+    // Create the ManufacturePurchase record with references to PurchaseItems
+    const [newPurchase] = await ManufacturePurchase.create(
+      [
+        {
+          purchase_items: createdPurchaseItemIds,
+          supplier_id: data.supplier_id,
+          purchase_note: data.purchase_note,
+        },
+      ],
+      { session }
+    );
+
+    if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
 
     await session.commitTransaction();
     session.endSession();
 
-    return purchase;
+    return newPurchase;
   } catch (err) {
     await session.abortTransaction();
     session.endSession();
@@ -120,17 +125,9 @@ const getAllPurchases = async (
   paginationOptions: IPaginationOptions
 ) => {
   const { searchTerm, ...filterData } = filters;
-
+console.log(searchTerm)
   // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
-
-  // if (searchTerm) {
-  //   andCondition.push({
-  //     $or: searchFields.map((field) => ({
-  //       [field]: { $regex: searchTerm, $options: "i" },
-  //     })),
-  //   });
-  // }
 
   // Filter conditions
   if (Object.keys(filterData).length) {
@@ -152,13 +149,17 @@ const getAllPurchases = async (
   }
 
   const data = await ManufacturePurchase.find(whereCondition)
-    .populate("material_id", { _id: 0, __v: 0 })
-    .populate("supplier_id", {
-      _id: 0,
-      account_balance: 0,
-      createdAt: 0,
-      updatedAt: 0,
-      __v: 0,
+    .populate({
+      path: "purchase_items",
+      populate: {
+        path: "material_id",
+        select: "-__v",
+        model: "manufacture_material",
+      },
+    })
+    .populate({
+      path: "supplier_id",
+      select: "-__v -account_balance -createdAt -updatedAt",
     })
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
@@ -181,8 +182,6 @@ const getSinglePurchase = async (id: string) => {
   }
   return Purchase;
 };
-
-/* the update and delete purchase are not available yet   */
 
 const updatePurchase = async (
   id: string,
