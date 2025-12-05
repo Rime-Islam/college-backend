@@ -9,12 +9,24 @@ router.post(
   "/",
   // verifyToken("walletCreate"),
   BankBalanceController.createBankBalance
-);// Create bank account
+);
+// Create bank account
 router.patch(
-  "/balance_transfer",
+  "/balance_bank_transfer",
   // verifyToken("walletCreate"),
   BankBalanceController.balanceTransferToBank
 );
+
+
+
+// Create bank account
+router.patch(
+  "/balance_cash_transfer",
+  // verifyToken("walletCreate"),
+  BankBalanceController.balanceTransferToCash
+);
+
+
 
 // Get all bank accounts
 router.get(

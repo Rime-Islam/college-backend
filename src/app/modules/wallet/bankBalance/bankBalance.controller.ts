@@ -118,16 +118,23 @@ const updateInfoBankBalance = catchAsync(
 
 // Change ONLY the balance
 const changeBankBalance = catchAsync(async (req: Request, res: Response) => {
-  const { add_remove_balance, balance_note, bank_id } = req.body;
+  const { add_remove_balance, balance_note, bank_id, balance_type } = req.body;
 
   if (!bank_id) {
     throw new ApiError(400, "Bank account ID is required!");
   }
-  if (!balance_note) {
-    throw new ApiError(400, "Payment note is required!");
+  if (balance_type !== "add" && balance_type !== "deduct") {
+    throw new ApiError(400, "balance_type must be either 'add' or 'deduct'");
   }
   if (typeof add_remove_balance !== "number") {
     throw new Error("new_balance must be a number");
+  }
+  if (!add_remove_balance || add_remove_balance <= 0) {
+    throw new ApiError(400, "Transfer amount must be a positive number");
+  }
+
+  if (!balance_note) {
+    throw new ApiError(400, "Payment note is required!");
   }
 
   const result = await BankBalanceService.updateBalance(req.body);
@@ -189,6 +196,37 @@ const balanceTransferToBank = catchAsync(
   }
 );
 
+// Change ONLY the balance
+const balanceTransferToCash = catchAsync(
+  async (req: Request, res: Response) => {
+    const { add_remove_balance, balance_note, bank_id } = req.body;
+
+    if (!bank_id) {
+      throw new ApiError(
+        400,
+        "Receiver bank account (to_bank_id) is required!"
+      );
+    }
+
+    if (!balance_note || typeof balance_note !== "string") {
+      throw new ApiError(400, "Payment note is required and must be a string");
+    }
+
+    if (!add_remove_balance || add_remove_balance <= 0) {
+      throw new ApiError(400, "Transfer amount must be a positive number");
+    }
+
+    const result = await BankBalanceService.balanceTransferToCash(req.body);
+
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Bank-to-cash balance transfer successful",
+      data: result,
+    });
+  }
+);
+
 export const BankBalanceController = {
   createBankBalance,
   getAllBankBalances,
@@ -198,4 +236,5 @@ export const BankBalanceController = {
   balanceHistory,
   balanceTransferToBank,
   balanceHistoryById,
+  balanceTransferToCash,
 };

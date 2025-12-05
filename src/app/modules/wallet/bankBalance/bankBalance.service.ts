@@ -10,6 +10,7 @@ import { calculateBalanceType } from "../wallet.utils";
 
 import { BankBalanceHistoryModel } from "../bankBalanceHistory/bankBalanceHistory.model";
 import handleWallet, { IWalletParams } from "../wallet.service";
+import { CashBalanceModel } from "../cashBalance/cashBalance.model";
 
 // Create Bank Account
 const createBankBalance = async (data: IBankBalance & IWalletParams) => {
@@ -293,8 +294,8 @@ const updateInfoBankBalance = async (
 const updateBalance = async ({
   add_remove_balance,
   balance_note,
-  balance_type,
   bank_id,
+  balance_type,
 }: {
   add_remove_balance: number;
   balance_note: string;
@@ -367,10 +368,10 @@ export const balanceTransferToBank = async (data: {
   balance_note: string;
   from_bank_id: string;
   to_bank_id: string;
-  balance_type: "add" | "deduct";
   update_by: string;
 }) => {
-  data.update_by = "692816a18d111537f71e7a91"; // note: updated_by from authenticate user
+  data.update_by = "692816a18d111537f71e7a91";
+
   const session = await mongoose.startSession();
 
   try {
@@ -378,7 +379,6 @@ export const balanceTransferToBank = async (data: {
 
     const {
       add_remove_balance,
-      balance_type,
       from_bank_id,
       to_bank_id,
       update_by,
@@ -397,23 +397,31 @@ export const balanceTransferToBank = async (data: {
     const toBank = await BankBalanceModel.findById(to_bank_id).session(session);
     if (!toBank) throw new ApiError(404, "Receiver bank account not found");
 
-    if (balance_type === "add") {
-      if (fromBank.bank_balance < add_remove_balance) {
-        throw new ApiError(400, "Insufficient balance in sender account");
-      }
-    } else {
-      if (toBank.bank_balance < add_remove_balance) {
-        throw new ApiError(400, "Insufficient balance in receiver account");
-      }
+    if (fromBank.bank_balance < add_remove_balance) {
+      throw new ApiError(400, "Insufficient balance in sender account");
     }
 
     await handleWallet(
       {
         payment_type: "bank",
         add_remove_balance,
-        balance_note: `Transfer to bank: ${toBank.bank_name}. ${balance_note}`,
-        balance_type: balance_type === "add" ? "deduct" : "add",
+        balance_note: `Transfer to ${toBank.bank_name} from ${balance_note}.\n
+        Note: ${data.balance_note}`,
+        balance_type: "deduct",
         bank_id: from_bank_id,
+        update_by,
+      },
+      session
+    );
+
+    await handleWallet(
+      {
+        payment_type: "bank",
+        add_remove_balance,
+        balance_note: `Received from ${fromBank.bank_name} to ${balance_note}.\n
+        Note: ${data.balance_note}`,
+        balance_type: "add",
+        bank_id: to_bank_id,
         update_by,
       },
       session
@@ -426,11 +434,11 @@ export const balanceTransferToBank = async (data: {
       message: "Bank to bank transfer completed successfully",
       sender: {
         bank_id: from_bank_id,
-        operation: balance_type === "add" ? "deduct" : "add",
+        operation: "deduct",
       },
       receiver: {
         bank_id: to_bank_id,
-        operation: balance_type,
+        operation: "add",
       },
       amount: add_remove_balance,
     };
@@ -441,6 +449,84 @@ export const balanceTransferToBank = async (data: {
     session.endSession();
   }
 };
+
+// transfer balance Account
+export const balanceTransferToCash = async (data: {
+  add_remove_balance: number;
+  balance_note: string;
+  bank_id: string;
+  update_by?: string;
+}) => {
+  data.update_by = "692816a18d111537f71e7a91";
+
+  const session = await mongoose.startSession();
+
+  try {
+    session.startTransaction();
+
+    const { add_remove_balance, bank_id, update_by, balance_note } = data;
+
+    const bank = await BankBalanceModel.findById(bank_id).session(session);
+    if (!bank) throw new ApiError(404, "Bank account not found");
+
+    const cash = await CashBalanceModel.findOne().session(session);
+    if (!cash) throw new ApiError(404, "Cash Balance not found");
+
+    if (bank.bank_balance < add_remove_balance) {
+      throw new ApiError(400, "Insufficient balance in bank account");
+    }
+
+    await handleWallet(
+      {
+        payment_type: "bank",
+        add_remove_balance,
+        balance_note: `Transfer in Cash Balance.\n
+        Note: ${balance_note}`,
+        balance_type: "deduct",
+        bank_id: bank._id as unknown as string,
+        update_by,
+      },
+      session
+    );
+
+    await handleWallet(
+      {
+        payment_type: "cash",
+        add_remove_balance,
+        balance_note: `Received from ${bank.bank_name} ${
+          balance_note &&
+          `.\n
+        Note:` + balance_note
+        }`,
+        balance_type: "add",
+        update_by,
+      },
+      session
+    );
+
+    await session.commitTransaction();
+
+    return {
+      success: true,
+      message: "Bank to bank transfer completed successfully",
+      sender: {
+        bank_id: bank._id,
+        operation: "deduct",
+      },
+      receiver: {
+        bank_id: "cash",
+        operation: "add",
+      },
+      amount: add_remove_balance,
+    };
+  } catch (error) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
+};
+
 export const BankBalanceService = {
   createBankBalance,
   getAllBankBalances,
@@ -451,4 +537,5 @@ export const BankBalanceService = {
   balanceHistory,
   balanceTransferToBank,
   balanceHistoryById,
+  balanceTransferToCash,
 };

@@ -48,8 +48,7 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
 
       bank.bank_balance = newBalance;
       await bank.save({ session });
-
-      // 🧾 bank history create
+ 
       await BankBalanceHistoryModel.create(
         [
           {
