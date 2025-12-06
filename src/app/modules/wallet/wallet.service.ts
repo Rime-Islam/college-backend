@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { HttpStatusCode } from "axios";
 import ApiError from "../../../errors/ApiError";
 import { ClientSession, Schema } from "mongoose";
@@ -9,6 +10,9 @@ import { ICashBalance } from "./cashBalance/cashBalance.interface";
 import { calculateBalanceType } from "./wallet.utils";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
+import pick from "../../../shared/pick";
+import { paginationFields } from "../../../constants/paginationConst";
+import { paginationHelper } from "../../../helpers/paginationHelper";
 
 export type IWalletParams =
   | {
@@ -48,7 +52,7 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
 
       bank.bank_balance = newBalance;
       await bank.save({ session });
- 
+
       await BankBalanceHistoryModel.create(
         [
           {
@@ -134,11 +138,68 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
   }
 };
 export const getWalletAllHistory = catchAsync(async (req, res) => {
-  const cashHistory = await CashBalanceHistoryModel.find()
+  const filters: any = pick(req.query, [
+    "balance_type",
+    "searchTerm",
+    "startDate",
+    "endDate",
+  ]);
+
+  const paginationOptions = paginationHelper.calculatePagination(
+    pick(req.query, paginationFields)
+  );
+
+  const { page, limit, skip } = paginationOptions;
+
+  const dateFilter: any = {};
+
+  if (filters.startDate) {
+    dateFilter.$gte = new Date(filters.startDate);
+  }
+  if (filters.endDate) {
+    dateFilter.$lte = new Date(new Date(filters.endDate).setHours(23, 59, 59));
+  }
+
+  const cashQuery: any = {};
+
+  if (filters.balance_type) {
+    cashQuery.balance_type = filters.balance_type;
+  }
+
+  if (filters.searchTerm) {
+    const regex = new RegExp(filters.searchTerm, "i");
+    cashQuery.$or = [{ balance_note: regex }];
+  }
+
+  if (filters.startDate || filters.endDate) {
+    cashQuery.createdAt = dateFilter;
+  }
+
+  const bankQuery: any = {};
+
+  if (filters.balance_type) {
+    bankQuery.balance_type = filters.balance_type;
+  }
+
+  if (filters.searchTerm) {
+    const regex = new RegExp(filters.searchTerm, "i");
+    bankQuery.$or = [
+      { balance_note: regex },
+      { "bank_id.account_name": regex },
+      { "bank_id.bank_name": regex },
+    ];
+  }
+
+  if (filters?.startDate || filters.endDate) {
+    bankQuery.createdAt = dateFilter;
+  }
+
+  const cashHistory = await CashBalanceHistoryModel.find(cashQuery)
     .populate("updated_by", "user_name")
     .lean();
-  const bankHistory = await BankBalanceHistoryModel.find()
-    .populate("bank_id", "account_name bank_name")
+
+  const bankHistory = await BankBalanceHistoryModel.find(bankQuery)
+    .populate("bank_id", "bank_name account_name")
     .populate("updated_by", "user_name")
     .lean();
 
@@ -147,17 +208,25 @@ export const getWalletAllHistory = catchAsync(async (req, res) => {
     ...bankHistory.map((x) => ({ ...x, Wallet_type: "bank" })),
   ];
 
-  merged.sort(
-    (a, b) =>
-      new Date(b.createdAt as Date).getTime() -
-      new Date(a.createdAt as Date).getTime()
-  );
+  merged.sort((a, b) => {
+    const dateA = new Date(a?.createdAt ?? 0).getTime();
+    const dateB = new Date(b?.createdAt ?? 0).getTime();
+    return dateB - dateA;
+  });
 
-  sendResponse(res, {
+  const total = merged.length;
+  const paginatedData = merged.slice(skip, skip + limit);
+
+  return sendResponse(res, {
     status_code: 200,
     success: true,
     message: "Wallet history merged successfully",
-    data: merged,
+    data: paginatedData,
+    meta: {
+      total,
+      page,
+      limit,
+    },
   });
 });
 

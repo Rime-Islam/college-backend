@@ -23,6 +23,10 @@ router.patch(
   "/balance",
   // verifyToken("walletUpdate"),
   CashBalanceController.changeCashBalance
+);router.patch(
+  "/balance_cash_to_bank",
+  // verifyToken("walletUpdate"),
+  CashBalanceController.changeCashBalanceToBank
 );
 router.get(
   "/balance_history",

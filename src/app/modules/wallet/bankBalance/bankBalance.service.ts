@@ -122,7 +122,14 @@ const balanceHistory = async (
   const data = await BankBalanceHistoryModel.find(whereCondition, { __v: 0 })
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit);
+    .limit(limit).populate({
+    path: "updated_by",
+    select: "user_name user_role",
+    populate: {
+      path: "user_role",
+      select: "role_name",
+    },
+  });;
 
   const total = await BankBalanceHistoryModel.countDocuments(whereCondition);
 

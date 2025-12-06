@@ -62,6 +62,34 @@ const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+const changeCashBalanceToBank = catchAsync(
+  async (req: Request, res: Response) => {
+    const { add_remove_balance, balance_note } = req.body;
+    req.body.update_by = "692846662edfd869eb6985da";
+    // if (balance_type !== "add" && balance_type !== "deduct") {
+    //   throw new ApiError(400, "balance_type must be either 'add' or 'deduct'");
+    // }
+    if (!balance_note && typeof balance_note === "string") {
+      throw new ApiError(400, "Balance note is required and must be string");
+    }
+
+    if (typeof add_remove_balance !== "number") {
+      throw new ApiError(400, "Balance must be a valid number!");
+    }
+    if (!req.body.update_by) {
+      throw new ApiError(400, "User Must Be login!");
+    }
+
+    const result = await CashBalanceService.changeCashBalanceToBank(req.body);
+
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Cash balance updated successfully",
+      data: result,
+    });
+  }
+);
 const balanceHistory = catchAsync(async (req: Request, res: Response) => {
   const result = await CashBalanceService.balanceHistory();
 
@@ -77,6 +105,7 @@ export const CashBalanceController = {
   createCashBalance,
   getCashBalance,
   // updateCashBalance,
+  changeCashBalanceToBank,
   changeCashBalance,
   balanceHistory,
 };
