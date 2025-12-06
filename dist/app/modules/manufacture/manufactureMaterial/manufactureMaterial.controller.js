@@ -38,7 +38,7 @@ var __importDefault =
     return mod && mod.__esModule ? mod : { default: mod };
   };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.manufactureMaterialController = void 0;
+exports.MaterialController = void 0;
 const catchAsync_1 = __importDefault(require("../../../../shared/catchAsync"));
 const sendResponse_1 = __importDefault(
   require("../../../../shared/sendResponse")
@@ -46,12 +46,10 @@ const sendResponse_1 = __importDefault(
 const http_status_1 = __importDefault(require("http-status"));
 const pick_1 = __importDefault(require("../../../../shared/pick"));
 const paginationConst_1 = require("../../../../constants/paginationConst");
-const manufactureMaterial_service_1 = require("./manufactureMaterial.service");
+const Material_service_1 = require("./Material.service");
 const createMaterial = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    yield manufactureMaterial_service_1.manufactureMaterialService.createMaterial(
-      req.body
-    );
+    yield Material_service_1.MaterialService.createMaterial(req.body);
     (0, sendResponse_1.default)(res, {
       status_code: http_status_1.default.CREATED,
       success: true,
@@ -64,19 +62,18 @@ const createMaterial = (0, catchAsync_1.default)((req, res) =>
 const getAllMaterials = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, [
-      "manufacture_material_name",
-      "manufacture_material_unit",
+      "material_name  ",
+      "material_unit_name",
       "searchTerm",
     ]);
     const paginationOptions = (0, pick_1.default)(
       req.query,
       paginationConst_1.paginationFields
     );
-    const result =
-      yield manufactureMaterial_service_1.manufactureMaterialService.getAllMaterials(
-        filters,
-        paginationOptions
-      );
+    const result = yield Material_service_1.MaterialService.getAllMaterials(
+      filters,
+      paginationOptions
+    );
     (0, sendResponse_1.default)(res, {
       status_code: http_status_1.default.OK,
       success: true,
@@ -89,10 +86,9 @@ const getAllMaterials = (0, catchAsync_1.default)((req, res) =>
 // Get Single Material
 const getSingleMaterial = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    const result =
-      yield manufactureMaterial_service_1.manufactureMaterialService.getSingleMaterial(
-        req.params.id
-      );
+    const result = yield Material_service_1.MaterialService.getSingleMaterial(
+      req.params.id
+    );
     (0, sendResponse_1.default)(res, {
       status_code: http_status_1.default.OK,
       success: true,
@@ -104,7 +100,7 @@ const getSingleMaterial = (0, catchAsync_1.default)((req, res) =>
 // Update Material
 const updateMaterial = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    yield manufactureMaterial_service_1.manufactureMaterialService.updateMaterial(
+    yield Material_service_1.MaterialService.updateMaterial(
       req.params.id,
       req.body
     );
@@ -119,9 +115,7 @@ const updateMaterial = (0, catchAsync_1.default)((req, res) =>
 // Delete Material
 const deleteMaterial = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    yield manufactureMaterial_service_1.manufactureMaterialService.deleteMaterial(
-      req.params.id
-    );
+    yield Material_service_1.MaterialService.deleteMaterial(req.params.id);
     (0, sendResponse_1.default)(res, {
       status_code: http_status_1.default.OK,
       success: true,
@@ -130,7 +124,7 @@ const deleteMaterial = (0, catchAsync_1.default)((req, res) =>
     });
   })
 );
-exports.manufactureMaterialController = {
+exports.MaterialController = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,

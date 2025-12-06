@@ -131,7 +131,7 @@ const handleDamageExpense = (payload, session) =>
         session
       );
     }
-    if (payload.expense_item_type === "manufacture_purchase") {
+    if (payload.expense_item_type === "purchase") {
       return expense_utils_1.default.handleMaterialDamage(
         payload,
         damageQty,
@@ -140,7 +140,7 @@ const handleDamageExpense = (payload, session) =>
     }
     throw new ApiError_1.default(
       400,
-      "expense_item_type must be either 'stock' or 'manufacture_purchase'"
+      "expense_item_type must be either 'stock' or 'purchase'"
     );
   });
 const createExpense = (payload) =>

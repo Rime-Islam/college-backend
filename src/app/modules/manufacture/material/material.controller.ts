@@ -4,10 +4,10 @@ import httpStatus from "http-status";
 import { Request, Response } from "express";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
-import { manufactureMaterialService } from "./manufactureMaterial.service";
+import { MaterialService } from "./material.service";
 
 const createMaterial = catchAsync(async (req: Request, res: Response) => {
-  await manufactureMaterialService.createMaterial(req.body);
+  await MaterialService.createMaterial(req.body);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
@@ -20,14 +20,14 @@ const createMaterial = catchAsync(async (req: Request, res: Response) => {
 // Get All Materials
 const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
-    "manufacture_material_name",
-    "manufacture_material_unit",
+    "material_name  ",
+    "material_unit_name",
     "material_status",
     "searchTerm",
   ]);
   const paginationOptions = pick(req.query, paginationFields);
 
-  const result = await manufactureMaterialService.getAllMaterials(
+  const result = await MaterialService.getAllMaterials(
     filters,
     paginationOptions
   );
@@ -43,9 +43,7 @@ const getAllMaterials = catchAsync(async (req: Request, res: Response) => {
 
 // Get Single Material
 const getSingleMaterial = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufactureMaterialService.getSingleMaterial(
-    req.params.id
-  );
+  const result = await MaterialService.getSingleMaterial(req.params.id);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -57,7 +55,7 @@ const getSingleMaterial = catchAsync(async (req: Request, res: Response) => {
 
 // Update Material
 const updateMaterial = catchAsync(async (req: Request, res: Response) => {
-  await manufactureMaterialService.updateMaterial(req.params.id, req.body);
+  await MaterialService.updateMaterial(req.params.id, req.body);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -69,7 +67,7 @@ const updateMaterial = catchAsync(async (req: Request, res: Response) => {
 
 // Delete Material
 const deleteMaterial = catchAsync(async (req: Request, res: Response) => {
-  await manufactureMaterialService.deleteMaterial(req.params.id);
+  await MaterialService.deleteMaterial(req.params.id);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -79,21 +77,22 @@ const deleteMaterial = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getSingleMaterialInfo = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufactureMaterialService.getMaterialPurchasesByMaterialId(
-    req.params.id
-  );
+const getSingleMaterialInfo = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await MaterialService.getMaterialPurchasesByMaterialId(
+      req.params.id
+    );
 
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Material Info fetched successfully",
-    data: result,
-  });
-});
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Material Info fetched successfully",
+      data: result,
+    });
+  }
+);
 
-
-export const manufactureMaterialController = {
+export const MaterialController = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,

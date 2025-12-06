@@ -13,7 +13,7 @@ const OrderProductSchema: Schema<orderProduct> = new Schema(
       type: Number,
       required: true,
     },
-    unit_name: {
+    product_unit_name: {
       type: String,
       required: true,
     },

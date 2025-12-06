@@ -93,12 +93,12 @@ const updateStock = async (
   if (!updatedStock) {
     throw new ApiError(httpStatus.NOT_FOUND, "Stock not found");
   }
-  if (payload.selling_price !== exist.selling_price) {
+  if (payload.product_price !== exist.product_price) {
     // createPriceHistory(
     //   {
     //     product_id: new Types.ObjectId(id),
     //     price_update_updated_by: user_id,
-    //     product_updated_price: product?.selling_price || 0,
+    //     product_updated_price: product?.product_price || 0,
     //     product_previous_price: 0,
     //     product_quantity: parsedData.product_quantity,
     //   }

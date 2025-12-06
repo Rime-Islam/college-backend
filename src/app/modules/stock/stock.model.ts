@@ -20,7 +20,7 @@ const StockSchema = new Schema<IStock>(
       required: true,
     },
 
-    selling_price: {
+    product_price: {
       type: Number,
       required: true,
     },
