@@ -56,7 +56,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "product_name",
-    "unit_name",
+    "product_unit_name",
     "status",
     "searchTerm",
   ]);

@@ -25,7 +25,7 @@ const expenseSchema: Schema<IExpensePayload> = new Schema(
     },
     expense_item_type: {
       type: String,
-      enum: ["stock", "manufacture_purchase"],
+      enum: ["stock", "purchase"],
     },
 
     created_by: {

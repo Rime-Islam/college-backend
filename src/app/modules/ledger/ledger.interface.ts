@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-export type TLedgerCategory = "order" | "manufacture_purchase" | "salary";
+export type TLedgerCategory = "order" | "purchase" | "salary";
 
 export type TLedgerPayload = {
   ledger_title: string;
@@ -15,7 +15,7 @@ export type TLedgerPayload = {
 
   ledger_notes?: string;
 
-  created_by?: Types.ObjectId|string;
+  created_by?: Types.ObjectId | string;
 };
 
 export type TLedger = TLedgerPayload & {

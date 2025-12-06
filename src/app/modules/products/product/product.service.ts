@@ -6,7 +6,7 @@ import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { Stock } from "../../stock/stock.model";
-import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
+import { ManufacturePurchase } from "../../manufacture/purchase/purchase.model";
 import { IFilterOption } from "../../orders/order/order.interface";
 import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 
@@ -33,12 +33,12 @@ const createProduct = async (
       throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create product");
     }
 
-    if (product[0]?.selling_price && product[0].selling_price > 0) {
+    if (product[0]?.product_price && product[0].product_price > 0) {
       await createPriceHistory(
         {
           product_id: product[0]?._id as string,
           price_update_updated_by: author_id,
-          product_updated_price: product[0]?.selling_price,
+          product_updated_price: product[0]?.product_price,
           product_previous_price: 0,
           product_quantity: parsedData.product_quantity || 0,
         },
@@ -63,7 +63,7 @@ const getAllProducts = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["product_name", "unit_name", "status"];
+  const searchFields = ["product_name", "product_unit_name", "status"];
   const andCondition = [];
 
   if (searchTerm) {
@@ -94,11 +94,11 @@ const getAllProducts = async (
 
   const data = await Product.find(whereCondition)
     .populate({
-      path: "manufacture.manufacture_products.manufacture_purchase",
-      model: "manufacture_purchase",
+      path: "manufacture.manufacture_products.purchase",
+      model: "purchase",
       populate: {
-        path: "material_id",
-        model: "manufacture_material",
+        path: "purchase_items",
+        model: "purchase_item",
       },
     })
     .sort({
@@ -108,7 +108,7 @@ const getAllProducts = async (
     .skip(skip)
     .limit(limit)
     .lean();
-
+  console.log(data);
   const total = await Product.countDocuments(whereCondition);
 
   return {
@@ -127,7 +127,7 @@ const getSingleProduct = async (id: string) => {
 
   const manuProducts = product.manufacture?.manufacture_products || [];
 
-  const purchaseIds = manuProducts.map((p) => p.manufacture_purchase);
+  const purchaseIds = manuProducts.map((p) => p.purchase);
 
   const purchaseDetails = await ManufacturePurchase.find({
     _id: { $in: purchaseIds },
@@ -140,9 +140,7 @@ const getSingleProduct = async (id: string) => {
     manufacture_cost: m.manufacture_cost,
     manufacture_quantity: m.manufacture_quantity,
     purchase: purchaseDetails.find((p) =>
-      m?.manufacture_purchase
-        ? p._id.toString() === m?.manufacture_purchase.toString()
-        : null
+      m?.purchase ? p._id.toString() === m?.purchase.toString() : null
     ),
   }));
 
@@ -157,7 +155,7 @@ const SellingProduct = async (
   parsedData: IProductPayload & {
     manufacture?: {
       manufacture_products?: Array<{
-        manufacture_purchase?: string;
+        purchase?: string;
         manufacture_quantity?: number;
         manufacture_cost?: number;
       }>;
@@ -178,7 +176,7 @@ const SellingProduct = async (
 
     // Calculate final selling price after discounts
     let finalSellingPrice =
-      parsedData.selling_price || existingProduct.selling_price || 0;
+      parsedData.product_price || existingProduct.product_price || 0;
 
     if (parsedData.discount_amount) {
       finalSellingPrice -= parsedData.discount_amount;
@@ -198,9 +196,9 @@ const SellingProduct = async (
       id,
       {
         $set: {
-          selling_price: finalSellingPrice,
+          product_price: finalSellingPrice,
           product_quantity: newProductQuantity,
-          total_manufacture_cost: parsedData.total_manufacture_cost,
+          product_buying_price: parsedData.product_buying_price,
           discount_percentage: parsedData.discount_percentage,
           discount_amount: parsedData.discount_amount,
           status: parsedData.status,
@@ -219,8 +217,8 @@ const SellingProduct = async (
       [
         {
           product_id: updatedProduct._id,
-          product_manufacture_cost: parsedData.total_manufacture_cost,
-          selling_price: finalSellingPrice,
+          product_manufacture_cost: parsedData.product_buying_price,
+          product_price: finalSellingPrice,
           quantity: stockQuantity,
           remaining_quantity: stockQuantity,
           stock_manage_status:
@@ -237,7 +235,7 @@ const SellingProduct = async (
         product_id: new Types.ObjectId(id),
         price_update_updated_by: userId as string,
         product_updated_price: finalSellingPrice,
-        product_previous_price: existingProduct?.selling_price || 0,
+        product_previous_price: existingProduct?.product_price || 0,
         product_quantity: newProductQuantity,
       },
       session

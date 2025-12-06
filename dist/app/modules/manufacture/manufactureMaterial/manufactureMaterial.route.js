@@ -1,15 +1,17 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
+var __importDefault =
+  (this && this.__importDefault) ||
+  function (mod) {
+    return mod && mod.__esModule ? mod : { default: mod };
+  };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.manufactureMaterialRoutes = void 0;
+exports.MaterialRoutes = void 0;
 const express_1 = __importDefault(require("express"));
-const manufactureMaterial_controller_1 = require("./manufactureMaterial.controller");
+const Material_controller_1 = require("./Material.controller");
 const router = express_1.default.Router();
-router.post("/", manufactureMaterial_controller_1.manufactureMaterialController.createMaterial);
-router.get("/", manufactureMaterial_controller_1.manufactureMaterialController.getAllMaterials);
-router.get("/:id", manufactureMaterial_controller_1.manufactureMaterialController.getSingleMaterial);
-router.patch("/:id", manufactureMaterial_controller_1.manufactureMaterialController.updateMaterial);
-// router.delete("/:id", manufactureMaterialController.deleteMaterial);
-exports.manufactureMaterialRoutes = router;
+router.post("/", Material_controller_1.MaterialController.createMaterial);
+router.get("/", Material_controller_1.MaterialController.getAllMaterials);
+router.get("/:id", Material_controller_1.MaterialController.getSingleMaterial);
+router.patch("/:id", Material_controller_1.MaterialController.updateMaterial);
+// router.delete("/:id", MaterialController.deleteMaterial);
+exports.MaterialRoutes = router;

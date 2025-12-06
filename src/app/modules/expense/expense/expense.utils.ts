@@ -4,8 +4,8 @@ import { ClientSession } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { Stock } from "../../stock/stock.model";
 import { IExpensePayload } from "./expense.interface";
-import { ManufacturePurchase } from "../../manufacture/manufacturePurchase/manufacturePurchase.model";
-import { IManufactureMaterial } from "../../manufacture/manufactureMaterial/manufactureMaterial.interface";
+import { ManufacturePurchase } from "../../manufacture/purchase/purchase.model";
+import { IMaterial } from "../../manufacture/material/material.interface";
 import { IProduct } from "../../products/product/product.interface";
 
 const handleStockDamage = async (
@@ -60,10 +60,10 @@ const handleMaterialDamage = async (
   if (!material.material_id) throw new ApiError(404, "Material not found");
 
   payload.expense_item_name = (
-    material.material_id as IManufactureMaterial
-  )?.manufacture_material_name;
+    material.material_id as IMaterial
+  )?.material_name;
 
-  const qty = Number(material.manufacture_purchase_quantity ?? 0);
+  const qty = Number(material.purchase_quantity ?? 0);
 
   if (qty < damageQty)
     throw new ApiError(400, "Material quantity not sufficient");
@@ -75,7 +75,7 @@ const handleMaterialDamage = async (
     return;
   }
 
-  material.manufacture_purchase_quantity = newQty;
+  material.purchase_quantity = newQty;
   await material.save({ session });
   return {
     quantity: damageQty,

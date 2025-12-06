@@ -14,9 +14,9 @@ const ImageSchema = new Schema<IImage>(
 const ManufactureSchema = new Schema<IManufacture>(
   {
     manufacture_cost: { type: Number, required: true },
-    manufacture_purchase: {
+    purchase: {
       type: Schema.Types.ObjectId,
-      ref: "manufacture_purchase",
+      ref: "purchase",
       default: null,
     },
     manufacture_quantity: { type: Number, default: 0 },
@@ -31,9 +31,9 @@ const ProductSchema = new Schema<IProduct & Document>(
 
     product_image: ImageSchema,
 
-    unit_name: { type: String, required: true },
+    product_unit_name: { type: String, required: true },
 
-    selling_price: { type: Number },
+    product_price: { type: Number },
 
     product_quantity: { type: Number },
 
@@ -43,7 +43,7 @@ const ProductSchema = new Schema<IProduct & Document>(
       default: "active",
     },
 
-    total_manufacture_cost: {
+    product_buying_price: {
       type: Number,
       required: true,
       default: 0,

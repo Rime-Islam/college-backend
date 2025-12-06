@@ -36,13 +36,13 @@ const handleDamageExpense = async (
     return ExpenseUtils.handleStockDamage(payload, damageQty, session);
   }
 
-  if (payload.expense_item_type === "manufacture_purchase") {
+  if (payload.expense_item_type === "purchase") {
     return ExpenseUtils.handleMaterialDamage(payload, damageQty, session);
   }
 
   throw new ApiError(
     400,
-    "expense_item_type must be either 'stock' or 'manufacture_purchase'"
+    "expense_item_type must be either 'stock' or 'purchase'"
   );
 };
 
