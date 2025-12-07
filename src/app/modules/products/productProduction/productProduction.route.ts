@@ -5,5 +5,6 @@ import { ProductProductionController } from "./productProduction.controller";
 const router = express.Router();
 
 router.post("/", verifyToken("user_create"), ProductProductionController.createProductProduction);
+router.get("/", ProductProductionController.getAllProductProduction);
 
 export const ProductProductionRoutes = router;
