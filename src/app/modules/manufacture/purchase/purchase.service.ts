@@ -86,6 +86,7 @@ const createPurchase = async (data: IPurchasePayload) => {
           $set: {
             material_buying_price: parseFloat(newAveragePrice.toFixed(2)),
             material_quantity: newTotalQuantity,
+            material_quantity_alert: data?.material_quantity_alert,
           },
         },
         { session }

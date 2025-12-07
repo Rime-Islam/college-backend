@@ -13,7 +13,7 @@ const ProductProductionSchema = new Schema<IProductProduction>(
       required: true,
       min: 0,
     },
-    product_product_price: {
+    product_selling_price: {
       type: Number,
       required: true,
       min: 0,
