@@ -15,6 +15,12 @@ const BankBalanceSchema: Schema<IBankBalance> = new Schema(
       type: String,
       required: true,
     },
+    bank_status: {
+      type: String,
+      require: true,
+      default: "active",
+      enum: ["active", "inactive"],
+    },
     bank_balance: {
       type: Number,
       required: true,

@@ -20,7 +20,7 @@ export type IWalletParams =
       add_remove_balance: number;
       balance_note: string;
       balance_type: "add" | "deduct";
-      update_by: string;
+      updated_by: string;
     }
   | {
       payment_type: "bank";
@@ -28,7 +28,7 @@ export type IWalletParams =
       balance_note: string;
       balance_type: "add" | "deduct";
       bank_id: string;
-      update_by: string | Schema.Types.ObjectId;
+      updated_by: string | Schema.Types.ObjectId;
     };
 
 const handleWallet = async (params: IWalletParams, session: ClientSession) => {
@@ -40,6 +40,12 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
 
       if (!bank) {
         throw new ApiError(HttpStatusCode.NotFound, "Bank account not found!");
+      }
+      if (bank.bank_status !== "active") {
+        throw new ApiError(
+          400,
+          "Bank account is inactive — cannot transfer to cash"
+        );
       }
 
       const previousBalance = bank.bank_balance;
@@ -62,7 +68,7 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
             previous_balance: previousBalance,
             new_balance: newBalance,
             balance_note: params.balance_note,
-            updated_by: params.update_by,
+            updated_by: params.updated_by,
           },
         ],
         { session }
@@ -83,9 +89,9 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
       cashWallet = await CashBalanceModel.create(
         [
           {
-            cash_balance: 0,
-            created_by: params.update_by,
-            updated_by: params.update_by,
+            cash_balance: addEventListener,
+            created_by: params.updated_by,
+            updated_by: params.updated_by,
           },
         ],
         { session }
@@ -114,7 +120,7 @@ const handleWallet = async (params: IWalletParams, session: ClientSession) => {
           balance_note: params.balance_note,
           balance_type: params.balance_type,
           previous_balance: previousBalance,
-          updated_by: params.update_by,
+          updated_by: params.updated_by,
         },
       ],
       { session }
@@ -199,7 +205,7 @@ export const getWalletAllHistory = catchAsync(async (req, res) => {
     .lean();
 
   const bankHistory = await BankBalanceHistoryModel.find(bankQuery)
-    .populate("bank_id", "bank_name account_name")
+    .populate("bank_id", "bank_name account_name bank_status")
     .populate("updated_by", "user_name")
     .lean();
 

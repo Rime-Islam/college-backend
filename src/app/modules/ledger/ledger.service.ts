@@ -1,49 +1,58 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ClientSession, SortOrder } from "mongoose";
 import ApiError from "../../../errors/ApiError";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginationType";
-import { Ledger } from "./ledger.model";
 import httpStatus from "http-status";
-import { TLedgerPayload } from "./ledger.interface";
+import { Ledger } from "./ledger.model";
 
 interface ILedgerFilter {
-  ledger_category?: string;
-  payment_by?: string;
+  ledger_title?: string;
   searchTerm?: string;
 }
 
 export const publishLedger = async (
-  payload: TLedgerPayload,
+  payload: {
+    ledger_title: string;
+    ledger_debit?: number | string;
+    ledger_credit?: number | string;
+  },
   session?: ClientSession
 ) => {
-  if (!payload.ledger_title)
-    throw new ApiError(httpStatus.BAD_REQUEST, "Ledger title is required");
-  if (!payload.ledger_category)
-    throw new ApiError(httpStatus.BAD_REQUEST, "Ledger category is required");
+  // --------- Normalize Payload ---------
+  const ledgerData = {
+    ledger_title: payload.ledger_title,
+    ledger_debit: Number(payload.ledger_debit) || 0,
+    ledger_credit: Number(payload.ledger_credit) || 0,
+    ledger_balance: 0,
+    created_by: "692846662edfd869eb6985da", // note: created_by from authorized user
+  };
 
-  payload.ledger_credit_amount ??= 0;
-  payload.ledger_debit_amount ??= 0;
+  // --------- Validations ---------
+  if (!ledgerData.ledger_title?.trim())
+    throw new ApiError(httpStatus.BAD_REQUEST, "Ledger Title is required");
 
-  if (payload.ledger_credit_amount < 0 || payload.ledger_debit_amount < 0) {
+  if (ledgerData?.ledger_debit < 0 || ledgerData?.ledger_credit < 0)
     throw new ApiError(httpStatus.BAD_REQUEST, "Amount cannot be negative");
-  }
 
-  // 📌 last ledger for running balance
-  const lastLedger = await Ledger.findOne({ created_by: payload.created_by })
+  // --------- Get last ledger globally (correct) ---------
+  const lastLedger = await Ledger.findOne()
     .sort({ createdAt: -1 })
     .session(session ?? null);
 
   const previousBalance = lastLedger?.ledger_balance ?? 0;
 
-  payload.ledger_balance =
-    previousBalance +
-    (payload.ledger_credit_amount || 0) -
-    (payload.ledger_debit_amount || 0);
+  // --------- Compute New Ledger Balance ---------
+  ledgerData.ledger_balance =
+    previousBalance + ledgerData?.ledger_credit - ledgerData?.ledger_debit;
 
-  //   MUST BE SESSION BASED
-  const [ledger] = await Ledger.create([payload], { session: session ?? null });
+  // --------- Create Ledger Row ---------
+  const [ledger] = await Ledger.create([ledgerData], {
+    session: session ?? null,
+  });
 
   if (!ledger) throw new ApiError(500, "Failed to publish ledger");
+
   return ledger;
 };
 
@@ -53,10 +62,9 @@ const getAllLedgers = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["ledger_title", "ledger_notes"];
-  const andConditions = [];
+  const searchFields = ["ledger_title"];
+  const andConditions: any[] = [];
 
-  //  Search Term
   if (searchTerm) {
     andConditions.push({
       $or: searchFields.map((field) => ({
@@ -88,7 +96,8 @@ const getAllLedgers = async (
       createdAt: -1,
     })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .populate("created_by");
 
   const total = await Ledger.countDocuments(whereCondition);
 
@@ -107,15 +116,15 @@ const getSingleLedger = async (id: string) => {
 };
 
 const deleteLedger = async (id: string) => {
-  const deletedLedger = await Ledger.findByIdAndDelete(id);
+  const deleted = await Ledger.findByIdAndDelete(id);
 
-  if (!deletedLedger)
-    throw new ApiError(httpStatus.NOT_FOUND, "Ledger not found");
+  if (!deleted) throw new ApiError(httpStatus.NOT_FOUND, "Ledger not found");
 
-  return deletedLedger;
+  return deleted;
 };
 
 export const LedgerService = {
+  publishLedger,
   getAllLedgers,
   getSingleLedger,
   deleteLedger,

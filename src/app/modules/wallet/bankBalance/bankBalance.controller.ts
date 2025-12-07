@@ -14,7 +14,7 @@ import { IWalletParams } from "../wallet.service";
 const createBankBalance = catchAsync(async (req: Request, res: Response) => {
   const data: IBankBalance & IWalletParams = {
     ...req.body,
-    update_by: "692816a18d111537f71e7a91", //note: update_by from authorize user
+    updated_by: "692816a18d111537f71e7a91", //note: updated_by from authorize user
   };
 
   const result = await BankBalanceService.createBankBalance(data);
@@ -44,6 +44,19 @@ const balanceHistory = catchAsync(async (req: Request, res: Response) => {
     status_code: httpStatus.OK,
     success: true,
     message: "Bank balance history get successfully",
+    data: result,
+  });
+});
+
+const update_status = catchAsync(async (req: Request, res: Response) => {
+ 
+
+  const result = await BankBalanceService.update_status(req.params.bank_id);
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Bank status update successfully",
     data: result,
   });
 });
@@ -229,6 +242,7 @@ const balanceTransferToCash = catchAsync(
 
 export const BankBalanceController = {
   createBankBalance,
+  update_status,
   getAllBankBalances,
   getSingleBankBalance,
   updateInfoBankBalance,

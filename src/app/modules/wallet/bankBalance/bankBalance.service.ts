@@ -11,11 +11,13 @@ import { calculateBalanceType } from "../wallet.utils";
 import { BankBalanceHistoryModel } from "../bankBalanceHistory/bankBalanceHistory.model";
 import handleWallet, { IWalletParams } from "../wallet.service";
 import { CashBalanceModel } from "../cashBalance/cashBalance.model";
+import { ILedgerPayload } from "../../ledger/ledger.interface";
+import { publishLedger } from "../../ledger/ledger.service";
 
 // Create Bank Account
 const createBankBalance = async (data: IBankBalance & IWalletParams) => {
   const session = await mongoose.startSession();
-
+  data.bank_status = "active";
   try {
     session.startTransaction();
 
@@ -42,16 +44,23 @@ const createBankBalance = async (data: IBankBalance & IWalletParams) => {
         {
           account_name: data.account_name,
           account_number: data.account_number,
-          bank_balance: 0, // IMPORTANT: always zero!
+          bank_balance: 0,  
           bank_name: data.bank_name,
-          created_by: data.update_by,
-          updated_by: data.update_by,
+          created_by: data.updated_by,
+          updated_by: data.updated_by,
         },
       ],
       { session }
     );
 
     if (initialBalance > 0) {
+      const ledgerInfo: ILedgerPayload = {
+        ledger_title: "Set Initial Balance on " + data.bank_name,
+        created_by: data.updated_by as string,
+      };
+      ledgerInfo.ledger_credit = initialBalance;
+      await publishLedger(ledgerInfo, session);
+
       await handleWallet(
         {
           add_remove_balance: initialBalance,
@@ -60,7 +69,7 @@ const createBankBalance = async (data: IBankBalance & IWalletParams) => {
           balance_type: "add",
           bank_id: newAccount._id.toString(),
           payment_type: "bank",
-          update_by: data.update_by,
+          updated_by: data.updated_by,
         },
         session
       );
@@ -122,14 +131,15 @@ const balanceHistory = async (
   const data = await BankBalanceHistoryModel.find(whereCondition, { __v: 0 })
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit).populate({
-    path: "updated_by",
-    select: "user_name user_role",
-    populate: {
-      path: "user_role",
-      select: "role_name",
-    },
-  });;
+    .limit(limit)
+    .populate({
+      path: "updated_by",
+      select: "user_name user_role",
+      populate: {
+        path: "user_role",
+        select: "role_name",
+      },
+    });
 
   const total = await BankBalanceHistoryModel.countDocuments(whereCondition);
 
@@ -269,6 +279,15 @@ const updateInfoBankBalance = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
   }
 
+  if (payload?.bank_balance !== undefined) {
+    throw new ApiError(
+      httpStatus.UNPROCESSABLE_ENTITY,
+      "Bank Balance cannot be updated manually"
+    );
+  }
+
+  delete payload.bank_balance;
+
   if (payload.account_number) {
     const exists = await BankBalanceModel.findOne({
       account_number: payload.account_number,
@@ -303,13 +322,16 @@ const updateBalance = async ({
   balance_note,
   bank_id,
   balance_type,
+  updated_by,
 }: {
   add_remove_balance: number;
   balance_note: string;
   balance_type: "add" | "deduct";
   bank_id: string;
+  updated_by?: string;
 }) => {
   const session = await mongoose.startSession();
+  updated_by = "692816a18d111537f71e7a91";
 
   try {
     session.startTransaction();
@@ -318,6 +340,10 @@ const updateBalance = async ({
 
     if (!existing) {
       throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
+    }
+
+    if (existing.bank_status === "inactive") {
+      throw new ApiError(400, "Bank account is inactive — action not allowed");
     }
 
     const previousBalance = existing.bank_balance;
@@ -340,11 +366,24 @@ const updateBalance = async ({
           previous_balance: previousBalance,
           new_balance: newBalance,
           balance_note,
-          updated_by: "69259a48fc44c735366db382", //note: update_by
+          updated_by,
         },
       ],
       { session }
     );
+ 
+    const ledgerInfo: ILedgerPayload = {
+      ledger_title: "Update balance in " + existing.bank_name,
+      created_by: updated_by as string,
+    };
+
+    if (balance_type === "add") {
+      ledgerInfo.ledger_credit = add_remove_balance;
+    } else {
+      ledgerInfo.ledger_debit = add_remove_balance; 
+    }
+
+    await publishLedger(ledgerInfo, session); 
 
     await session.commitTransaction();
     return existing;
@@ -357,7 +396,6 @@ const updateBalance = async ({
     session.endSession();
   }
 };
-
 // Delete Account
 const deleteBankBalance = async (id: string) => {
   const deleted = await BankBalanceModel.findByIdAndDelete(id);
@@ -369,15 +407,34 @@ const deleteBankBalance = async (id: string) => {
   return deleted;
 };
 
+// Status Update
+const update_status = async (id: string) => {
+  const exist = await BankBalanceModel.findById(id);
+
+  if (!exist) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Bank account not found");
+  }
+
+  const newStatus = exist.bank_status === "active" ? "inactive" : "active";
+
+  const updated = await BankBalanceModel.findByIdAndUpdate(
+    id,
+    { bank_status: newStatus },
+    { new: true }
+  );
+
+  return updated;
+};
+
 // transfer balance Account
 export const balanceTransferToBank = async (data: {
   add_remove_balance: number;
   balance_note: string;
   from_bank_id: string;
   to_bank_id: string;
-  update_by: string;
+  updated_by: string;
 }) => {
-  data.update_by = "692816a18d111537f71e7a91";
+  data.updated_by = "692816a18d111537f71e7a91";
 
   const session = await mongoose.startSession();
 
@@ -388,7 +445,7 @@ export const balanceTransferToBank = async (data: {
       add_remove_balance,
       from_bank_id,
       to_bank_id,
-      update_by,
+      updated_by,
       balance_note,
     } = data;
 
@@ -407,6 +464,13 @@ export const balanceTransferToBank = async (data: {
     if (fromBank.bank_balance < add_remove_balance) {
       throw new ApiError(400, "Insufficient balance in sender account");
     }
+    if (fromBank.bank_status !== "active") {
+      throw new ApiError(400, "Sender bank account is inactive");
+    }
+
+    if (toBank.bank_status !== "active") {
+      throw new ApiError(400, "Receiver bank account is inactive");
+    }
 
     await handleWallet(
       {
@@ -416,7 +480,7 @@ export const balanceTransferToBank = async (data: {
         Note: ${data.balance_note}`,
         balance_type: "deduct",
         bank_id: from_bank_id,
-        update_by,
+        updated_by,
       },
       session
     );
@@ -429,7 +493,7 @@ export const balanceTransferToBank = async (data: {
         Note: ${data.balance_note}`,
         balance_type: "add",
         bank_id: to_bank_id,
-        update_by,
+        updated_by,
       },
       session
     );
@@ -462,19 +526,25 @@ export const balanceTransferToCash = async (data: {
   add_remove_balance: number;
   balance_note: string;
   bank_id: string;
-  update_by?: string;
+  updated_by?: string;
 }) => {
-  data.update_by = "692816a18d111537f71e7a91";
+  data.updated_by = "692816a18d111537f71e7a91"; // note: updated_by from authorize user
 
   const session = await mongoose.startSession();
 
   try {
     session.startTransaction();
 
-    const { add_remove_balance, bank_id, update_by, balance_note } = data;
+    const { add_remove_balance, bank_id, updated_by, balance_note } = data;
 
     const bank = await BankBalanceModel.findById(bank_id).session(session);
     if (!bank) throw new ApiError(404, "Bank account not found");
+    if (bank.bank_status !== "active") {
+      throw new ApiError(
+        400,
+        "Bank account is inactive — cannot transfer to cash"
+      );
+    }
 
     const cash = await CashBalanceModel.findOne().session(session);
     if (!cash) throw new ApiError(404, "Cash Balance not found");
@@ -491,7 +561,7 @@ export const balanceTransferToCash = async (data: {
         Note: ${balance_note}`,
         balance_type: "deduct",
         bank_id: bank._id as unknown as string,
-        update_by,
+        updated_by,
       },
       session
     );
@@ -506,7 +576,7 @@ export const balanceTransferToCash = async (data: {
         Note:` + balance_note
         }`,
         balance_type: "add",
-        update_by,
+        updated_by,
       },
       session
     );
@@ -545,4 +615,5 @@ export const BankBalanceService = {
   balanceTransferToBank,
   balanceHistoryById,
   balanceTransferToCash,
+  update_status,
 };

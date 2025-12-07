@@ -7,7 +7,11 @@ import ApiError from "../../../../errors/ApiError";
 
 //  Create Cash Balance (only once)
 const createCashBalance = catchAsync(async (req: Request, res: Response) => {
-  const result = await CashBalanceService.createCashBalance(req.body);
+  req.body.updated_by = "692a7a6f6835b9f0ab24782f";
+  const result = await CashBalanceService.createCashBalance({
+    add_remove_balance: req.body.add_remove_balance,
+    updated_by: req.body.updated_by,
+  });
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
@@ -65,7 +69,7 @@ const changeCashBalance = catchAsync(async (req: Request, res: Response) => {
 const changeCashBalanceToBank = catchAsync(
   async (req: Request, res: Response) => {
     const { add_remove_balance, balance_note } = req.body;
-    req.body.update_by = "692846662edfd869eb6985da";
+    req.body.updated_by = "692846662edfd869eb6985da";
     // if (balance_type !== "add" && balance_type !== "deduct") {
     //   throw new ApiError(400, "balance_type must be either 'add' or 'deduct'");
     // }
@@ -76,7 +80,7 @@ const changeCashBalanceToBank = catchAsync(
     if (typeof add_remove_balance !== "number") {
       throw new ApiError(400, "Balance must be a valid number!");
     }
-    if (!req.body.update_by) {
+    if (!req.body.updated_by) {
       throw new ApiError(400, "User Must Be login!");
     }
 

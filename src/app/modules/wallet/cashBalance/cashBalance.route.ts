@@ -10,6 +10,11 @@ router.get(
   // verifyToken("walletShow"),
   CashBalanceController.getCashBalance
 );
+router.post(
+  "/",
+  // verifyToken("walletShow"),
+  CashBalanceController.createCashBalance
+);
 
 // // Update full cash balance amount
 // router.patch(

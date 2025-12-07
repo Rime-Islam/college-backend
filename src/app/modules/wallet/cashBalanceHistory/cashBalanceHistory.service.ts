@@ -32,6 +32,7 @@ const getAllCashBalanceHistory = async (
   const { searchTerm, ...filterData } = filters;
 
   const searchFields = ["cash_balance_note"];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const andCondition: any[] = [];
 
   if (searchTerm) {

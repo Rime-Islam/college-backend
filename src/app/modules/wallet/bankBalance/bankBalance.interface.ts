@@ -7,6 +7,7 @@ export interface IBankBalance {
   account_number: string;
   bank_name: string;
   bank_balance: number;
+  bank_status:"active"|"inactive"
 
   createdAt?: Date;
   updatedAt?: Date;

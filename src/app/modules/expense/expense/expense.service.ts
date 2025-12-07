@@ -106,7 +106,7 @@ const createExpense = async (payload: IExpensePayload & IWalletParams) => {
         add_remove_balance: lossAmount,
         balance_note:
           payload?.balance_note || created.expense_note || "From Expense",
-        update_by: payload.created_by,
+        updated_by: payload.created_by,
       },
       session
     );

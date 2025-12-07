@@ -1,6 +1,5 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { ICashBalanceHistoryPayloadForICash } from "./cashBalance.interface";
 import { CashBalanceModel } from "./cashBalance.model";
 import { BankBalanceModel } from "../bankBalance/bankBalance.model";
 import { IPaymentPayload } from "../bankBalance/bankBalance.interface";
@@ -9,29 +8,25 @@ import mongoose, { ClientSession, Types } from "mongoose";
 import { CashBalanceHistoryModel } from "../cashBalanceHistory/cashBalanceHistory.model";
 import { calculateBalanceType } from "../wallet.utils";
 import handleWallet from "../wallet.service";
+import { publishLedger } from "../../ledger/ledger.service";
 
 // Get Cash Balance (single document)
 const getCashBalance = async () => {
   const cashBalance = await CashBalanceModel.findOne({}, { __v: 0 });
 
-  if (!cashBalance) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
-  }
-
-  return cashBalance;
+  return cashBalance || {};
 };
 const balanceHistory = async () => {
-const cashBalance = await CashBalanceHistoryModel.find({}, { __v: 0 })
-  .sort({ createdAt: "desc" })
-  .populate({
-    path: "updated_by",
-    select: "user_name user_role",
-    populate: {
-      path: "user_role",
-      select: "role_name",
-    },
-  });
-
+  const cashBalance = await CashBalanceHistoryModel.find({}, { __v: 0 })
+    .sort({ createdAt: "desc" })
+    .populate({
+      path: "updated_by",
+      select: "user_name user_role",
+      populate: {
+        path: "user_role",
+        select: "role_name",
+      },
+    });
 
   if (!cashBalance) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cash History not found");
@@ -41,58 +36,88 @@ const cashBalance = await CashBalanceHistoryModel.find({}, { __v: 0 })
 };
 
 // Create Cash Balance (cannot include balance)
-const createCashBalance = async (data: ICashBalanceHistoryPayloadForICash) => {
-  const existing = await CashBalanceModel.findOne();
+const createCashBalance = async ({
+  add_remove_balance,
+  updated_by,
+}: {
+  add_remove_balance: number;
+  updated_by: string;
+}) => {
+  const session = await mongoose.startSession();
 
-  if (existing) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Cash balance already exists! Use /balance instead."
+  try {
+    session.startTransaction();
+
+    const existing = await CashBalanceModel.findOne().session(session);
+    if (existing) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Cash balance already exists! Use /balance instead."
+      );
+    }
+
+    if (add_remove_balance < 0)
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Cash Balance Cannot be negative"
+      );
+
+    const created = await CashBalanceModel.create(
+      [
+        {
+          cash_balance: add_remove_balance,
+        },
+      ],
+      { session }
     );
+
+    if (add_remove_balance > 0) {
+      await CashBalanceHistoryModel.create(
+        [
+          {
+            add_remove_balance,
+            balance_note: "Cash Balance Initialized",
+            balance_type: "add",
+            previous_balance: 0,
+            new_balance: add_remove_balance,
+            updated_by,
+          },
+        ],
+        { session }
+      );
+
+      await publishLedger(
+        {
+          ledger_title: "Initial Cash Balance Deposit",
+          ledger_credit: add_remove_balance,
+        },
+        session
+      );
+    }
+
+    await session.commitTransaction();
+    return created;
+  } catch (error) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
   }
-
-  const created = await CashBalanceModel.create({
-    cash_balance:
-      data.balance_type === "add"
-        ? data.add_remove_balance
-        : data.add_remove_balance * -1,
-  });
-
-  return created;
 };
 
-// Update fields EXCEPT balance
-// const updateCashBalance = async (payload: Partial<ICashBalance>) => {
-//   const existing = await CashBalanceModel.findOne();
-
-//   if (!existing) {
-//     throw new ApiError(httpStatus.NOT_FOUND, "Cash balance not found");
-//   }
-
-//   //  DO NOT update balance here
-//   if (payload.cashBalance !== undefined) {
-//     delete payload.cashBalance;
-//   }
-
-//   const updated = await CashBalanceModel.findByIdAndUpdate(
-//     existing._id,
-//     { $set: payload },
-//     { new: true, runValidators: true }
-//   );
-
-//   return updated;
-// };
-
-// Change balance (only allowed route)
+// Change balance
 const changeBalance = async ({
   add_remove_balance,
   balance_note,
   balance_type,
+  updated_by,
 }: {
   add_remove_balance: number;
   balance_note: string;
   balance_type: "add" | "deduct";
+  updated_by?: string;
 }) => {
+  updated_by = "69259a48fc44c735366db382"; //node: updated_by
   const session = await mongoose.startSession();
 
   try {
@@ -127,12 +152,22 @@ const changeBalance = async ({
           previous_balance: previousBalance,
           new_balance: newBalance,
           balance_note,
-          updated_by: "69259a48fc44c735366db382", //node: updated_by
+          updated_by: updated_by,
         },
       ],
       { session }
     );
-
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const ledgerInfo: any = {
+      ledger_title:
+        balance_type === "add"
+          ? "Cash deposit in Cash Balance"
+          : "Cash withdrawal from Cash Balance",
+      created_by: updated_by,
+    };
+    if (balance_type === "add") ledgerInfo.ledger_credit = add_remove_balance;
+    else ledgerInfo.ledger_debit = add_remove_balance;
+    await publishLedger(ledgerInfo, session);
     // save balance
     await existing.save({ session });
 
@@ -163,6 +198,13 @@ export const makePayment = async (
     const bank = await BankBalanceModel.findById(bank_id).session(session);
     if (!bank) {
       throw new ApiError(404, "Bank account not found");
+    }
+
+    if (bank.bank_status !== "active") {
+      throw new ApiError(
+        400,
+        "Bank account is inactive — cannot transfer to cash"
+      );
     }
 
     let new_balance: number;
@@ -200,7 +242,6 @@ export const makePayment = async (
 
     let new_balance: number;
 
-    // 🔹 If credit → add, if debit → subtract & prevent negative
     if (balance_type === "credit") {
       new_balance = cash.cash_balance + amount;
     } else {
@@ -211,7 +252,6 @@ export const makePayment = async (
       }
     }
 
-    // 🔹 UPDATE CASH BALANCE
     const newCas = await CashBalanceModel.findOneAndUpdate(
       {},
       { $set: { cash_balance: new_balance } },
@@ -246,12 +286,12 @@ const changeCashBalanceToBank = async ({
   add_remove_balance,
   balance_note,
   bank_id,
-  update_by,
+  updated_by,
 }: {
   add_remove_balance: number;
   balance_note: string;
   bank_id: string;
-  update_by: string;
+  updated_by: string;
 }) => {
   const session = await mongoose.startSession();
 
@@ -267,6 +307,12 @@ const changeCashBalanceToBank = async ({
     if (!bank) {
       throw new ApiError(404, "Bank account not found");
     }
+    if (bank.bank_status !== "active") {
+      throw new ApiError(
+        400,
+        "Bank account is inactive — cannot transfer to cash"
+      );
+    }
 
     if (cash.cash_balance < add_remove_balance) {
       throw new ApiError(400, "Insufficient cash balance");
@@ -278,7 +324,7 @@ const changeCashBalanceToBank = async ({
         balance_note: `Cash → Bank: ${bank.bank_name}. ${balance_note}`,
         balance_type: "deduct",
         payment_type: "cash",
-        update_by: update_by,
+        updated_by: updated_by,
       },
       session
     );
@@ -290,7 +336,7 @@ const changeCashBalanceToBank = async ({
         balance_type: "add",
         payment_type: "bank",
         bank_id,
-        update_by: update_by,
+        updated_by: updated_by,
       },
       session
     );

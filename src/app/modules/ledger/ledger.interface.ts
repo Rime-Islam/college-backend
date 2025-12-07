@@ -1,26 +1,18 @@
 import { Types } from "mongoose";
 
-export type TLedgerCategory = "order" | "manufacture_purchase" | "salary";
-
-export type TLedgerPayload = {
+export type ILedgerPayload = {
+  [x: string]: number;
   ledger_title: string;
-  ledger_item_name?: string;
-  ledger_category: TLedgerCategory | string;
 
-  ledger_debit_amount?: number;
-  ledger_credit_amount?: number;
+  ledger_debit?: number;
+  ledger_credit?: number;
 
-  ledger_balance?: number;
-  payment_by?: "cash" | "bank";
-
-  ledger_notes?: string;
-
-  created_by?: Types.ObjectId|string;
+  created_by?: Types.ObjectId | string;
 };
 
-export type TLedger = TLedgerPayload & {
+export type ILedger = ILedgerPayload & {
   _id: Types.ObjectId;
-  ledger_id: string;
   createdAt: Date;
+  ledger_balance: number;
   updatedAt: Date;
 };

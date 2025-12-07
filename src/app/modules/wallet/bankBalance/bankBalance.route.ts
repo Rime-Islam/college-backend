@@ -17,16 +17,12 @@ router.patch(
   BankBalanceController.balanceTransferToBank
 );
 
-
-
 // Create bank account
 router.patch(
   "/balance_cash_transfer",
   // verifyToken("walletCreate"),
   BankBalanceController.balanceTransferToCash
 );
-
-
 
 // Get all bank accounts
 router.get(
@@ -41,6 +37,12 @@ router.patch(
 
   // verifyToken("walletUpdate"),
   BankBalanceController.changeBankBalance
+);
+router.patch(
+  "/update_status/:bank_id",
+
+  // verifyToken("walletUpdate"),
+  BankBalanceController.update_status
 );
 
 // Get single bank account
