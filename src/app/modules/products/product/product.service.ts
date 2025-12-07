@@ -1,50 +1,70 @@
 import mongoose, { SortOrder, Types } from "mongoose";
 import httpStatus from "http-status";
-import { IProduct, IProductPayload } from "./product.interface";
+import { IProduct } from "./product.interface";
 import { Product } from "./product.model";
 import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { Stock } from "../../stock/stock.model";
-import { ManufacturePurchase } from "../../manufacture/purchase/purchase.model";
 import { IFilterOption } from "../../orders/order/order.interface";
 import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
+import { Purchase } from "../../manufacture/purchase/purchase.model";
+import { generateBarcode, generateProductId } from "./product.utils";
 
 const createProduct = async (
+  author_id: string,
   parsedData: IProduct,
-  author_id: string
-  // productFile: string | undefined,
-  // productFile_key: string | undefined
+  productFile: string | undefined,
+  productFile_key: string | undefined
 ) => {
+  console.log(author_id);
   const session = await mongoose.startSession();
 
   try {
-    session.startTransaction(); // START SESSION
+    session.startTransaction();
 
-    //   if (parsedData) {
-    //     parsedData.product_image = {
-    //       location: productFile,
-    //       key: productFile_key,
-    //     };
+    const productId = generateProductId(parsedData.product_name);
 
-    const product = await Product.create([{ ...parsedData }], { session });
+    const barcode = generateBarcode(
+      parsedData.product_name,
+      productId,
+      parsedData.product_unit_name
+    );
 
-    if (!product || product.length === 0 || !product[0]) {
+    if (productFile && productFile_key) {
+      parsedData.product_image = {
+        location: productFile,
+        key: productFile_key,
+      };
+    }
+
+    const product = await Product.create(
+      [
+        {
+          ...parsedData,
+          product_id: parsedData?.product_id || productId,
+          product_barcode: barcode,
+        },
+      ],
+      { session }
+    );
+
+    if (!product || !product[0]) {
       throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create product");
     }
 
-    if (product[0]?.product_price && product[0].product_price > 0) {
-      await createPriceHistory(
-        {
-          product_id: product[0]?._id as string,
-          price_update_updated_by: author_id,
-          product_updated_price: product[0]?.product_price,
-          product_previous_price: 0,
-          product_quantity: parsedData.product_quantity || 0,
-        },
-        session
-      );
-    }
+    // if (product[0].product_price && product[0].product_price > 0) {
+    //   await createPriceHistory(
+    //     {
+    //       product_id: product[0]._id,
+    //       price_update_updated_by: author_id,
+    //       product_updated_price: product[0].product_price,
+    //       product_previous_price: 0,
+    //       product_quantity: parsedData.product_quantity || 0,
+    //     },
+    //     session
+    //   );
+    // }
 
     await session.commitTransaction();
     session.endSession();
@@ -82,7 +102,7 @@ const getAllProducts = async (
     });
   }
 
-  const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
+  const whereCondition = andCondition.length ? { $and: andCondition } : {};
 
   const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
@@ -93,14 +113,16 @@ const getAllProducts = async (
   }
 
   const data = await Product.find(whereCondition)
-    .populate({
-      path: "manufacture.manufacture_products.purchase",
-      model: "purchase",
-      populate: {
-        path: "purchase_items",
-        model: "purchase_item",
+    .populate([
+      {
+        path: "product_materials.material_id",
+        model: "material",
       },
-    })
+      {
+        path: "category_id",
+        model: "category",
+      },
+    ])
     .sort({
       ...sortConditions,
       createdAt: -1,
@@ -108,7 +130,7 @@ const getAllProducts = async (
     .skip(skip)
     .limit(limit)
     .lean();
-  console.log(data);
+
   const total = await Product.countDocuments(whereCondition);
 
   return {
@@ -129,7 +151,7 @@ const getSingleProduct = async (id: string) => {
 
   const purchaseIds = manuProducts.map((p) => p.purchase);
 
-  const purchaseDetails = await ManufacturePurchase.find({
+  const purchaseDetails = await Purchase.find({
     _id: { $in: purchaseIds },
   })
     .populate("material_id", "material_name unit price")

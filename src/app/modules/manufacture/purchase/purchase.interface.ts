@@ -32,6 +32,8 @@ export interface IPurchasePayload {
   supplier_id: Types.ObjectId;
   purchase_note?: string;
 }
+
+
 export interface IPurchasePayload {
   material_id: Types.ObjectId;
   supplier_id: Types.ObjectId;
