@@ -9,6 +9,7 @@ import { Material } from "../../manufacture/material/material.model";
 import { Purchase } from "../../manufacture/purchase/purchase.model";
 import { ProductProduction } from "./productProduction.model";
 import ApiError from "../../../../errors/ApiError";
+import { paginationHelper } from "../../../../helpers/paginationHelper";
 
 
 const createProductionProduct = async (
@@ -275,13 +276,72 @@ const createProductionProduct = async (
   }
 };
 
-export default createProductionProduct;
-
-const getAllProductProduction =  async (
+const getAllProductProduction = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
 ) => {
+  const { searchTerm, ...filterData } = filters;
 
+  const andCondition = [];
+
+  if (searchTerm) {
+    // Option 1: Search by populated product name (requires aggregation)
+
+  }
+
+  if (Object.keys(filterData).length) {
+    andCondition.push({
+      $and: Object.entries(filterData).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const whereCondition = andCondition.length ? { $and: andCondition } : {};
+
+  const { page, limit, skip, sort_by, sort_order } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sort_by && sort_order) {
+    sortConditions[sort_by] = sort_order;
+  }
+
+  const data = await ProductProduction.find(whereCondition)
+    .populate([
+      {
+        path: "product_id",
+        model: "product",
+        populate: [
+          {
+            path: "category_id",
+            model: "category",
+          },
+        ],
+      },
+    //   {
+    //     path: "expense_ids",
+    //     model: "expense", 
+    //   },
+    //   {
+    //     path: "return_ids",
+    //     model: "return", 
+    //   },
+    ])
+    .sort({
+      ...sortConditions,
+      createdAt: -1,
+    })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  const total = await ProductProduction.countDocuments(whereCondition);
+
+  return {
+    meta: { page, limit, total },
+    data,
+  };
 };
 
 

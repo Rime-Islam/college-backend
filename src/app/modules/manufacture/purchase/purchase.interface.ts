@@ -26,14 +26,13 @@ interface purchaseItemPayload {
   material_id: Types.ObjectId;
   material_buying_price: number;
   material_quantity: number;
+  material_quantity_alert: number;
 }
 export interface IPurchasePayload {
   purchaseItem: purchaseItemPayload[];
   supplier_id: Types.ObjectId;
-  material_quantity_alert: number;
   purchase_note?: string;
 }
-
 
 export interface IPurchasePayload {
   material_id: Types.ObjectId;

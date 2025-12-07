@@ -80,19 +80,24 @@ const createPurchase = async (data: IPurchasePayload) => {
         newAveragePrice = item.material_buying_price;
       }
 
+      // Prepare update object
+      const updateData: any = {
+        material_buying_price: parseFloat(newAveragePrice.toFixed(2)),
+        material_quantity: newTotalQuantity,
+      };
+
+      // Only update material_quantity_alert if provided in the request
+      if (item.material_quantity_alert !== undefined && item.material_quantity_alert !== null) {
+        updateData.material_quantity_alert = item.material_quantity_alert;
+      }
+
       await Material.findByIdAndUpdate(
         item.material_id,
-        {
-          $set: {
-            material_buying_price: parseFloat(newAveragePrice.toFixed(2)),
-            material_quantity: newTotalQuantity,
-            material_quantity_alert: data?.material_quantity_alert,
-          },
-        },
+        { $set: updateData },
         { session }
       );
 
-      // Build the purchase item object to embed
+      // Build the purchase item object to embed (without material_quantity_alert)
       purchaseItemsToEmbed.push({
         material_id: item.material_id,
         material_buying_price: item.material_buying_price,
