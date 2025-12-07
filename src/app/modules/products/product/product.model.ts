@@ -1,61 +1,87 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
-import { IImage, IManufacture, IProduct } from "./product.interface";
+import { Schema, model } from "mongoose";
+import { IImage, IMaterialItems, IProduct } from "./product.interface";
 
-// Image Schema
 const ImageSchema = new Schema<IImage>(
   {
-    location: { type: String },
-    key: { type: String },
-  },
-  { _id: false }
-);
-
-// Manufacture Schema
-const ManufactureSchema = new Schema<IManufacture>(
-  {
-    manufacture_cost: { type: Number, required: true },
-    purchase: {
-      type: Schema.Types.ObjectId,
-      ref: "purchase",
-      default: null,
+    location: {
+      type: String,
     },
-    manufacture_quantity: { type: Number, default: 0 },
+    key: {
+      type: String,
+    },
   },
   { _id: false }
 );
 
-// Product Schema
-const ProductSchema = new Schema<IProduct & Document>(
+const MaterialItemSchema = new Schema<IMaterialItems>(
   {
-    product_name: { type: String, required: true },
+    material_id: {
+      type: Schema.Types.ObjectId,
+      ref: "material",
+      required: true,
+    },
+    material_quantity: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
 
-    product_image: ImageSchema,
-
-    product_unit_name: { type: String, required: true },
-
-    product_price: { type: Number },
-
-    product_quantity: { type: Number },
-
+const ProductSchema = new Schema<IProduct>(
+  {
+    product_name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     status: {
       type: String,
       enum: ["active", "inactive"],
       default: "active",
     },
-
+    product_image: {
+      type: ImageSchema,
+      required: false,
+    },
+    product_price: {
+      type: Number,
+    },
     product_buying_price: {
       type: Number,
-      required: true,
       default: 0,
     },
-
-    manufacture: {
-      manufacture_products: [ManufactureSchema],
+    product_quantity: {
+      type: Number,
+      default: 0,
+    },
+    product_quantity_alert: {
+      type: Number,
+      default: 0,
+    },
+    product_id: {
+      type: String,
+      unique: true,
+      required: true,
+    },
+    product_unit_name: {
+      type: String,
+      required: true,
+    },
+    product_materials: {
+      type: [MaterialItemSchema],
+      required: true,
+    },
+    category_id: {
+      type: Schema.Types.ObjectId,
+      ref: "category",
+      required: true,
+    },
+    product_barcode: {
+      type: String,
     },
   },
   { timestamps: true }
 );
 
-export const Product: Model<IProduct & Document> =
-  mongoose.models.Product ||
-  mongoose.model<IProduct & Document>("product", ProductSchema);
+export const Product = model<IProduct>("product", ProductSchema);
