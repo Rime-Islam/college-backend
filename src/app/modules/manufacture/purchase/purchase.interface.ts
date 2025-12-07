@@ -30,6 +30,7 @@ interface purchaseItemPayload {
 export interface IPurchasePayload {
   purchaseItem: purchaseItemPayload[];
   supplier_id: Types.ObjectId;
+  material_quantity_alert: number;
   purchase_note?: string;
 }
 

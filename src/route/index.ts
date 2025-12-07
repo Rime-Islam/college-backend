@@ -13,6 +13,7 @@ import { LedgerRoutes } from "../app/modules/ledger/ledger.route";
 import { CustomerRoutes } from "../app/modules/customer/customer.route";
 import SiteSettingsRouter from "../app/modules/siteSettings/siteSettings.route";
 import { CategoryRoutes } from "../app/modules/products/category/categoryRoute";
+import { ProductProductionRoutes } from "../app/modules/products/productProduction/productProduction.route";
 
 const router = express.Router();
 
@@ -44,6 +45,10 @@ const moduleRoutes = [
   {
     path: "/product",
     route: ProductRoutes,
+  },
+  {
+    path: "/production-product",
+    route: ProductProductionRoutes,
   },
   {
     path: "/category",
