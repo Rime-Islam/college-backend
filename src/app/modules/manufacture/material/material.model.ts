@@ -1,9 +1,9 @@
 import mongoose, { Schema, Model } from "mongoose";
-import { IManufactureMaterial } from "./manufactureMaterial.interface";
+import { IMaterial } from "./material.interface";
 
-const ManufactureMaterialSchema = new Schema<IManufactureMaterial>(
+const MaterialSchema = new Schema<IMaterial>(
   {
-    manufacture_material_name: {
+    material_name: {
       type: String,
       required: true,
       trim: true,
@@ -15,12 +15,12 @@ const ManufactureMaterialSchema = new Schema<IManufactureMaterial>(
       default: "active",
     },
 
-    average_buying_price: {
+    material_buying_price: {
       type: Number,
       default: 0,
     },
 
-    manufacture_material_quantity: {
+    material_quantity: {
       type: Number,
       default: 0,
     },
@@ -30,7 +30,12 @@ const ManufactureMaterialSchema = new Schema<IManufactureMaterial>(
       default: 0,
     },
 
-    manufacture_material_unit: {
+    material_id: {
+      type: String,
+      required: true,
+    },
+
+    material_unit_name: {
       type: String,
       required: true,
     },
@@ -38,9 +43,6 @@ const ManufactureMaterialSchema = new Schema<IManufactureMaterial>(
   { timestamps: true }
 );
 
-export const ManufactureMaterial: Model<IManufactureMaterial> =
-  mongoose.models.ManufactureMaterial ||
-  mongoose.model<IManufactureMaterial>(
-    "manufacture_material",
-    ManufactureMaterialSchema
-  );
+export const Material: Model<IMaterial> =
+  mongoose.models.Material ||
+  mongoose.model<IMaterial>("material", MaterialSchema);

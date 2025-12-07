@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
 export type ILedgerPayload = {
-  [x: string]: number;
+ 
   ledger_title: string;
 
   ledger_debit?: number;

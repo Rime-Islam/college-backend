@@ -55,26 +55,23 @@ var __importDefault =
     return mod && mod.__esModule ? mod : { default: mod };
   };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.manufactureMaterialService = void 0;
+exports.MaterialService = void 0;
 const ApiError_1 = __importDefault(require("../../../../errors/ApiError"));
 const paginationHelper_1 = require("../../../../helpers/paginationHelper");
-const manufactureMaterial_model_1 = require("./manufactureMaterial.model");
+const Material_model_1 = require("./Material.model");
 const http_status_1 = __importDefault(require("http-status"));
 const createMaterial = (data) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    const exist = yield manufactureMaterial_model_1.ManufactureMaterial.findOne(
-      {
-        manufacture_material_name: data.manufacture_material_name,
-      }
-    );
+    const exist = yield Material_model_1.Material.findOne({
+      material_name: data.material_name,
+    });
     if (exist) {
       throw new ApiError_1.default(
         http_status_1.default.CONFLICT,
         "Material Already exist"
       );
     }
-    const Material =
-      yield manufactureMaterial_model_1.ManufactureMaterial.create(data);
+    const Material = yield Material_model_1.Material.create(data);
     if (!Material) {
       throw new ApiError_1.default(
         http_status_1.default.BAD_REQUEST,
@@ -87,10 +84,7 @@ const getAllMaterials = (filters, paginationOptions) =>
   __awaiter(void 0, void 0, void 0, function* () {
     const { searchTerm } = filters,
       filterData = __rest(filters, ["searchTerm"]);
-    const searchFields = [
-      "manufacture_material_name",
-      "manufacture_material_unit",
-    ];
+    const searchFields = ["material_name  ", "material_unit_name"];
     const andCondition = [];
     if (searchTerm) {
       andCondition.push({
@@ -117,16 +111,13 @@ const getAllMaterials = (filters, paginationOptions) =>
     if (sort_by && sort_order) {
       sortConditions[sort_by] = sort_order;
     }
-    const data = yield manufactureMaterial_model_1.ManufactureMaterial.find(
-      whereCondition
-    )
+    const data = yield Material_model_1.Material.find(whereCondition)
       .sort(Object.assign(Object.assign({}, sortConditions), { createdAt: -1 }))
       .skip(skip)
       .limit(limit);
-    const total =
-      yield manufactureMaterial_model_1.ManufactureMaterial.countDocuments(
-        whereCondition
-      );
+    const total = yield Material_model_1.Material.countDocuments(
+      whereCondition
+    );
     return {
       meta: { page, limit, total },
       data,
@@ -134,8 +125,7 @@ const getAllMaterials = (filters, paginationOptions) =>
   });
 const getSingleMaterial = (id) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    const Material =
-      yield manufactureMaterial_model_1.ManufactureMaterial.findById(id);
+    const Material = yield Material_model_1.Material.findById(id);
     if (!Material) {
       throw new ApiError_1.default(
         http_status_1.default.NOT_FOUND,
@@ -146,12 +136,11 @@ const getSingleMaterial = (id) =>
   });
 const updateMaterial = (id, payload) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    if (payload.manufacture_material_name) {
-      const exist =
-        yield manufactureMaterial_model_1.ManufactureMaterial.findOne({
-          manufacture_material_name: payload.manufacture_material_name,
-          _id: { $ne: id },
-        });
+    if (payload.material_name) {
+      const exist = yield Material_model_1.Material.findOne({
+        material_name: payload.material_name,
+        _id: { $ne: id },
+      });
       if (exist) {
         throw new ApiError_1.default(
           http_status_1.default.CONFLICT,
@@ -159,12 +148,11 @@ const updateMaterial = (id, payload) =>
         );
       }
     }
-    const updatedMaterial =
-      yield manufactureMaterial_model_1.ManufactureMaterial.findByIdAndUpdate(
-        id,
-        { $set: payload },
-        { new: true, runValidators: true }
-      );
+    const updatedMaterial = yield Material_model_1.Material.findByIdAndUpdate(
+      id,
+      { $set: payload },
+      { new: true, runValidators: true }
+    );
     if (!updatedMaterial) {
       throw new ApiError_1.default(
         http_status_1.default.NOT_FOUND,
@@ -175,10 +163,9 @@ const updateMaterial = (id, payload) =>
   });
 const deleteMaterial = (id) =>
   __awaiter(void 0, void 0, void 0, function* () {
-    const deletedMaterial =
-      yield manufactureMaterial_model_1.ManufactureMaterial.findByIdAndDelete(
-        id
-      );
+    const deletedMaterial = yield Material_model_1.Material.findByIdAndDelete(
+      id
+    );
     if (!deletedMaterial) {
       throw new ApiError_1.default(
         http_status_1.default.NOT_FOUND,
@@ -187,7 +174,7 @@ const deleteMaterial = (id) =>
     }
     return;
   });
-exports.manufactureMaterialService = {
+exports.MaterialService = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,

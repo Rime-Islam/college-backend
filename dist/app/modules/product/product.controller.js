@@ -87,7 +87,7 @@ const getAllProducts = (0, catchAsync_1.default)((req, res) =>
   __awaiter(void 0, void 0, void 0, function* () {
     const filters = (0, pick_1.default)(req.query, [
       "product_name",
-      "unit_name",
+      "product_unit_name",
       "searchTerm",
     ]);
     const paginationOptions = (0, pick_1.default)(

@@ -95,7 +95,7 @@ const getAllProducts = (filters, paginationOptions) =>
   __awaiter(void 0, void 0, void 0, function* () {
     const { searchTerm } = filters,
       filterData = __rest(filters, ["searchTerm"]);
-    const searchFields = ["product_name", "unit_name"];
+    const searchFields = ["product_name", "product_unit_name"];
     const andCondition = [];
     if (searchTerm) {
       andCondition.push({
@@ -172,32 +172,32 @@ const SellingProduct = (id, parsedData, userId) =>
             Number(item.manufacture_cost) * Number(item.manufacture_quantity);
           totalManufactureCost += cost;
         });
-        parsedData.total_manufacture_cost = totalManufactureCost;
+        parsedData.product_buying_price = totalManufactureCost;
         for (const item of parsedData.manufacture.manufacture_products) {
-          if (item.manufacture_purchase && item.manufacture_quantity) {
+          if (item.purchase && item.manufacture_quantity) {
             const manufacturePurchase =
               yield manufacturePurchase_model_1.ManufacturePurchase.findById(
-                item.manufacture_purchase
+                item.purchase
               ).session(session);
             if (!manufacturePurchase) {
               throw new ApiError_1.default(
                 http_status_1.default.NOT_FOUND,
-                `Manufacture purchase ${item.manufacture_purchase} not found`
+                `Manufacture purchase ${item.purchase} not found`
               );
             }
             const newQuantity =
-              manufacturePurchase.manufacture_purchase_quantity -
+              manufacturePurchase.purchase_quantity -
               Number(item.manufacture_quantity);
             if (newQuantity < 0) {
               throw new ApiError_1.default(
                 http_status_1.default.BAD_REQUEST,
-                `Insufficient quantity in manufacture purchase ${item.manufacture_purchase}. Available: ${manufacturePurchase.manufacture_purchase_quantity}, Required: ${item.manufacture_quantity}`
+                `Insufficient quantity in manufacture purchase ${item.purchase}. Available: ${manufacturePurchase.purchase_quantity}, Required: ${item.manufacture_quantity}`
               );
             }
             yield manufacturePurchase_model_1.ManufacturePurchase.findByIdAndUpdate(
-              item.manufacture_purchase,
+              item.purchase,
               {
-                $set: { manufacture_purchase_quantity: newQuantity },
+                $set: { purchase_quantity: newQuantity },
               },
               { session }
             );
@@ -226,11 +226,11 @@ const SellingProduct = (id, parsedData, userId) =>
           {
             product_id: updatedProduct._id,
             product_manufacture_cost: totalManufactureCost,
-            selling_price:
+            product_price:
               (_d =
-                (_c = parsedData.selling_price) !== null && _c !== void 0
+                (_c = parsedData.product_price) !== null && _c !== void 0
                   ? _c
-                  : updatedProduct.selling_price) !== null && _d !== void 0
+                  : updatedProduct.product_price) !== null && _d !== void 0
                 ? _d
                 : 0,
             quantity: stockQuantity,

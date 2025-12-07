@@ -15,7 +15,7 @@ const OrderProductsSchema = new Schema<IOrderProducts>(
       min: 0,
     },
 
-    product_selling_price: {
+    product_product_price: {
       type: Number,
       required: true,
       min: 0,

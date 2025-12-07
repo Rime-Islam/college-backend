@@ -119,7 +119,7 @@ const http_status_1 = __importDefault(require("http-status"));
 const manufacturePurchase_model_1 = require("./manufacturePurchase.model");
 const supplier_model_1 = require("../../supplier/supplier.model");
 const ledger_service_1 = require("../../ledger/ledger.service");
-const manufactureMaterial_model_1 = require("../manufactureMaterial/manufactureMaterial.model");
+const Material_model_1 = require("../Material/Material.model");
 const cashBalance_service_1 = require("../../wallet/cashBalance/cashBalance.service");
 const createPurchase = (data) =>
   __awaiter(void 0, void 0, void 0, function* () {
@@ -133,12 +133,11 @@ const createPurchase = (data) =>
         });
       if (!purchase)
         throw new ApiError_1.default(400, "Failed to create Purchase");
-      const qty = purchase.manufacture_purchase_quantity;
+      const qty = purchase.purchase_quantity;
       const total_cost = purchase.buying_price * qty;
-      const material =
-        yield manufactureMaterial_model_1.ManufactureMaterial.findById(
-          purchase.material_id
-        ).session(session);
+      const material = yield Material_model_1.Material.findById(
+        purchase.material_id
+      ).session(session);
       if (!material) throw new ApiError_1.default(400, "Material Not Found");
       const supplier = yield supplier_model_1.SupplierModel.findById(
         purchase.supplier_id
@@ -169,7 +168,7 @@ const createPurchase = (data) =>
         );
       }
       const notes = [
-        `Purchase: ${material.manufacture_material_name}`,
+        `Purchase: ${material.material_name}`,
         `Qty: ${qty} × ${purchase.buying_price} = ${total_cost}`,
         `Supplier: ${supplier.supplier_name}`,
         `Payment: ${data.payment_by || "N/A"} - ${data.balance_type || "N/A"}`,
@@ -183,10 +182,10 @@ const createPurchase = (data) =>
       }
       yield (0, ledger_service_1.publishLedger)(
         {
-          ledger_category: "manufacture_purchase",
+          ledger_category: "purchase",
           ledger_title: "Material Purchase",
           ledger_debit_amount: total_cost,
-          ledger_item_name: material.manufacture_material_name,
+          ledger_item_name: material.material_name,
           payment_by: data.payment_by || "pending",
           created_by: new mongoose_1.Types.ObjectId("69259a48fc44c735366db382"),
           ledger_notes: notes.join("\n"),

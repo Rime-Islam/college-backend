@@ -6,43 +6,42 @@ import sendResponse from "../../../../shared/sendResponse";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import ApiError from "../../../../errors/ApiError";
-// import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
-// import { IProduct } from "./product.interface";
-// import ApiError from "../../../../errors/ApiError";
+import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
+import { IProduct } from "./product.interface";
 
 const createProduct = catchAsync(async (req: Request, res: Response) => {
-  const data = req.body;
-  // let productFile;
-  // let productFile_key;
+
+  let productFile;
+  let productFile_key;
 
   if (!req.user || !req.user.id) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "Login First");
   }
-  // if (req.files && "attachment" in req.files) {
-  //   const productImage = req.files["attachment"][0];
-  //   const uploadResult = await FileUploadHelper.uploadToSpaces(productImage);
+  if (req.files && "attachment" in req.files) {
+    const productImage = req.files["attachment"][0];
+    const uploadResult = await FileUploadHelper.uploadToSpaces(productImage);
 
-  //   productFile = uploadResult?.Location;
-  //   productFile_key = uploadResult?.Key;
-  // }
+    productFile = uploadResult?.Location;
+    productFile_key = uploadResult?.Key;
+  }
 
-  // let parsedData: IProduct;
-  // try {
-  //   parsedData = JSON.parse(req.body.productData);
-  //   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // } catch (error) {
-  //   throw new ApiError(
-  //     httpStatus.BAD_REQUEST,
-  //     "Invalid JSON in 'productData' field"
-  //   );
-  // }
+  let parsedData: IProduct;
+  try {
+
+    parsedData = JSON.parse(req.body.data);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Invalid JSON in 'productData' field"
+    );
+  }
 
   await ProductService.createProduct(
-    data,
-    req.user.id as string
-    // parsedData,
-    // productFile,
-    // productFile_key
+    req.user.id as string,
+    parsedData,
+    productFile,
+    productFile_key
   );
 
   sendResponse(res, {
@@ -56,7 +55,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, [
     "product_name",
-    "unit_name",
+    "product_unit_name",
     "status",
     "searchTerm",
   ]);

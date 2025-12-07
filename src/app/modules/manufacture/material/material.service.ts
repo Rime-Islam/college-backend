@@ -3,29 +3,29 @@ import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../orders/order/order.interface";
-import {
-  IManufactureMaterial,
-  IManufactureMaterialPayload,
-} from "./manufactureMaterial.interface";
-import { ManufactureMaterial } from "./manufactureMaterial.model";
+import { IMaterial, IMaterialPayload } from "./material.interface";
 import httpStatus from "http-status";
-import { ManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.model";
-import { IManufacturePurchase } from "../manufacturePurchase/manufacturePurchase.interface";
 import { ISupplier } from "../../supplier/supplier.interface";
-import { PurchaseItem } from "../purchaseItems/purchaseItems.modal";
-import { IPurchaseItem } from "../purchaseItems/purchaseItems.interface";
+import { Material } from "./material.model";
+import { generateMaterialId } from "./material.utils";
+import { IPurchase } from "../purchase/purchase.interface";
+import { Purchase } from "../purchase/purchase.model";
 
-const createMaterial = async (data: IManufactureMaterialPayload) => {
-  const exist = await ManufactureMaterial.findOne({
-    manufacture_material_name: data.manufacture_material_name,
+const createMaterial = async (data: IMaterialPayload) => {
+  const exist = await Material.findOne({
+    material_name: data.material_name,
   });
 
   if (exist) {
     throw new ApiError(httpStatus.CONFLICT, "Material Already exist");
   }
+  const materialId = await generateMaterialId();
 
-  const Material = await ManufactureMaterial.create(data);
-  if (!Material) {
+  const material = await Material.create({
+    ...data,
+    material_id: materialId,
+  });
+  if (!material) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create Material");
   }
 
@@ -39,8 +39,8 @@ const getAllMaterials = async (
   const { searchTerm, ...filterData } = filters;
 
   const searchFields = [
-    "manufacture_material_name",
-    "manufacture_material_unit",
+    "material_name  ",
+    "material_unit_name",
     "material_status",
   ];
   const andCondition = [];
@@ -72,12 +72,12 @@ const getAllMaterials = async (
     sortConditions[sort_by] = sort_order;
   }
 
-  const data = await ManufactureMaterial.find(whereCondition)
+  const data = await Material.find(whereCondition)
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit);
 
-  const total = await ManufactureMaterial.countDocuments(whereCondition);
+  const total = await Material.countDocuments(whereCondition);
 
   return {
     meta: { page, limit, total },
@@ -86,21 +86,18 @@ const getAllMaterials = async (
 };
 
 const getSingleMaterial = async (id: string) => {
-  const Material = await ManufactureMaterial.findById(id);
+  const material = await Material.findById(id);
 
-  if (!Material) {
+  if (!material) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
-  return Material;
+  return material;
 };
 
-const updateMaterial = async (
-  id: string,
-  payload: Partial<IManufactureMaterial>
-) => {
-  if (payload.manufacture_material_name) {
-    const exist = await ManufactureMaterial.findOne({
-      manufacture_material_name: payload.manufacture_material_name,
+const updateMaterial = async (id: string, payload: Partial<IMaterial>) => {
+  if (payload.material_name) {
+    const exist = await Material.findOne({
+      material_name: payload.material_name,
       _id: { $ne: id },
     });
 
@@ -112,7 +109,7 @@ const updateMaterial = async (
     }
   }
 
-  const updatedMaterial = await ManufactureMaterial.findByIdAndUpdate(
+  const updatedMaterial = await Material.findByIdAndUpdate(
     id,
     { $set: payload },
     { new: true, runValidators: true }
@@ -126,7 +123,7 @@ const updateMaterial = async (
 };
 
 const deleteMaterial = async (id: string) => {
-  const deletedMaterial = await ManufactureMaterial.findByIdAndDelete(id);
+  const deletedMaterial = await Material.findByIdAndDelete(id);
   if (!deletedMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Material not found");
   }
@@ -139,27 +136,30 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
       throw new Error("Invalid material ID");
     }
 
-    const material = await ManufactureMaterial.findById(materialId)
-      .select("manufacture_material_name material_status average_buying_price")
-      .lean<IManufactureMaterial>();
+    const material = await Material.findById(materialId)
+      .select("material_name material_status material_buying_price material_id material_unit_name")
+      .lean<IMaterial>();
 
     if (!material) {
       throw new Error("Material not found");
     }
 
-    const purchaseItems = await PurchaseItem.find({
-      material_id: new Types.ObjectId(materialId),
+    const purchases = await Purchase.find({
+      "purchase_items.material_id": new Types.ObjectId(materialId),
     })
-      .select("_id material_buying_price material_quantity remaining_quantity")
-      .lean<IPurchaseItem[]>();
+      .populate("supplier_id", "supplier_name supplier_phone supplier_address")
+      .sort({ createdAt: -1 })
+      .lean<IPurchase[]>();
 
-    if (purchaseItems.length === 0) {
+    if (purchases.length === 0) {
       return {
         material: {
           _id: material._id,
-          manufacture_material_name: material.manufacture_material_name,
+          material_name: material.material_name,
           material_status: material.material_status,
-          average_buying_price: material.average_buying_price,
+          material_buying_price: material.material_buying_price,
+          material_id: material.material_id,
+          material_unit_name: material.material_unit_name,
         },
         summary: {
           total_quantity: 0,
@@ -169,18 +169,8 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
       };
     }
 
-    const purchaseItemIds = purchaseItems.map((item) => item._id);
-
-    const purchases = await ManufacturePurchase.find({
-      purchase_items: { $in: purchaseItemIds },
-    })
-      .populate("purchase_items")
-      .populate("supplier_id", "supplier_name supplier_phone supplier_address")
-      .sort({ createdAt: -1 })
-      .lean<IManufacturePurchase[]>();
-
     const purchaseInfo = purchases.map((purchase) => {
-      const materialItems = (purchase.purchase_items as IPurchaseItem[]).filter(
+      const materialItems = purchase.purchase_items.filter(
         (item) => item.material_id.toString() === materialId
       );
 
@@ -217,9 +207,11 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
     return {
       material: {
         _id: material._id,
-        manufacture_material_name: material.manufacture_material_name,
+        material_name: material.material_name,
         material_status: material.material_status,
-        average_buying_price: material.average_buying_price,
+        material_buying_price: material.material_buying_price,
+        material_id: material.material_id,
+        material_unit_name: material.material_unit_name,
       },
       summary: {
         total_quantity: totalQuantity,
@@ -232,8 +224,7 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
     throw error;
   }
 };
-
-export const manufactureMaterialService = {
+export const MaterialService = {
   createMaterial,
   getAllMaterials,
   getSingleMaterial,
