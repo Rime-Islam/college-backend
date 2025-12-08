@@ -5,38 +5,84 @@ import sendResponse from "../../../../shared/sendResponse";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import { ExpenseService } from "./expense.service";
-import { IExpensePayload } from "./expense.interface";
+import { IExpensePayload, IExpensePayloadSupplier } from "./expense.interface";
 import ApiError from "../../../../errors/ApiError";
 import { IWalletParams } from "../../wallet/wallet.service";
 
+// Create Expense form supplier
+const supplierPayment = catchAsync(async (req: Request, res: Response) => {
+  const data: IExpensePayloadSupplier = req.body;
+
+  if (data.payment_method !== "bank" && data.payment_method !== "cash") {
+    throw new ApiError(
+      400,
+      "Invalid payment method — must be 'cash' or 'bank'"
+    );
+  }
+
+  if (data.payment_method === "bank" && !data.bank_id) {
+    throw new ApiError(400, "Bank payment requires a valid bank_id");
+  }
+  const valid = ["pay", "receive"];
+
+  if (!valid.includes(data.expense_pay_or_receive)) {
+    throw new ApiError(
+      400,
+      "expense_pay_or_receive must be either 'pay' or 'receive'"
+    );
+  }
+
+  if (data.payment_method === "cash" && data?.bank_id) {
+    throw new ApiError(400, "Cash payment should not include bank_id");
+  }
+
+  if (!data.expense_amount || data.expense_amount < 0) {
+    throw new ApiError(400, "Expense Amount Must Be positive");
+  }
+
+  if (!data.expense_supplier_id) {
+    throw new ApiError(400, "Supplier Id must be required ");
+  }
+ 
+
+  const result = await ExpenseService.createExpense(data);
+
+  sendResponse(res, {
+    status_code: httpStatus.CREATED,
+    success: true,
+    message: "Expense created successfully",
+    data: result,
+  });
+});
+
 // Create Expense
 const createExpense = catchAsync(async (req: Request, res: Response) => {
-  let data:IWalletParams& IExpensePayload ;
+  let data: IWalletParams & IExpensePayload;
 
-if (req.body.payment_type === "bank") {
-  data = {
-    ...req.body,
-    expense_note: "Expense: " + req.body.expense_note,
-    add_remove_balance: req.body.expense_amount,
-    payment_type: "bank",
-    bank_id: req.body.bank_id,
-  };
-} else {
-  data = {
-    ...req.body,
-    expense_note: "Expense: " + req.body.expense_note,
-    add_remove_balance: req.body.expense_amount,
-    payment_type: "cash",
-  };
-}
- 
+  if (req.body.payment_type === "bank") {
+    data = {
+      ...req.body,
+      expense_note: "Expense: " + req.body.expense_note,
+      add_remove_balance: req.body.expense_amount,
+      payment_type: "bank",
+      bank_id: req.body.bank_id,
+    };
+  } else {
+    data = {
+      ...req.body,
+      expense_note: "Expense: " + req.body.expense_note,
+      add_remove_balance: req.body.expense_amount,
+      payment_type: "cash",
+    };
+  }
+
   if (data.payment_type !== "cash" && data.payment_type !== "bank") {
     throw new ApiError(
       400,
       "Invalid payment method — must be 'cash' or 'bank'"
     );
   }
- 
+
   if (data.payment_type === "bank" && !data.bank_id) {
     throw new ApiError(400, "Bank payment requires a valid bank_id");
   }
@@ -139,4 +185,5 @@ export const ExpenseController = {
   getSingleExpense,
   updateExpense,
   deleteExpense,
+  supplierPayment,
 };

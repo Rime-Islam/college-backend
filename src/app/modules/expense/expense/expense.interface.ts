@@ -14,7 +14,7 @@ export type IExpensePayload = {
 
   expense_note?: string;
   expense_category_id?: IExpenseCategory | string;
-  expense_title?: string;
+  expense_title: string;
   expense_voucher?: number;
 
   expense_supplier_id?: string;
@@ -32,6 +32,21 @@ export type IExpensePayload = {
 
   bank_id?: string;
   payment_method?: string;
+};
+
+export type IExpensePayloadSupplier = {
+  expense_amount: number;
+  expense_date: Date;
+  expense_pay_or_receive: "pay" | "receive";
+  expense_note?: string;
+  expense_category_id?: string;
+  expense_title: string;
+  expense_voucher?: number;
+
+  expense_supplier_id?: string;
+  bank_id?: string;
+  payment_method?: "cash" | "bank";
+  created_by: string;
 };
 
 export type IExpense = IExpensePayload & {

@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import {
   IExpensePayload,
+  IExpensePayloadSupplier,
   IExpenseUpdatePayload,
   TExpenseFilters,
 } from "./expense.interface";
@@ -13,7 +14,11 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import ExpenseUtils from "./expense.utils";
 
-import handleWallet, { IWalletParams } from "../../wallet/wallet.service";
+import handleWallet from "../../wallet/wallet.service";
+import { SupplierModel } from "../../supplier/supplier.model";
+import { BankBalanceModel } from "../../wallet/bankBalance/bankBalance.model";
+import { IBankBalance } from "../../wallet/bankBalance/bankBalance.interface";
+import { ISupplier } from "../../supplier/supplier.interface";
 
 const handleDamageExpense = async (
   payload: IExpensePayload,
@@ -46,26 +51,47 @@ const handleDamageExpense = async (
   );
 };
 
-const createExpense = async (payload: IExpensePayload & IWalletParams) => {
+const createExpense = async (payload: IExpensePayloadSupplier) => {
   const session = await mongoose.startSession();
-  let loss: { quantity: number; cost: number } | undefined;
 
   try {
     session.startTransaction();
 
     // Validate category
-    if (!Types.ObjectId.isValid(payload.expense_category_id as Types.ObjectId))
-      throw new ApiError(400, "expense_category_id must be a valid ObjectId");
-
     const category = await ExpenseCategory.findById(
       payload.expense_category_id
     ).session(session);
 
-    if (!category) throw new ApiError(404, "expense_category_id not found");
+    if (category?.expense_category_name) {
+      payload.expense_title = category?.expense_category_name;
+    } else payload.expense_title = "Supplier Bill Pay";
 
-    const isDamage =
-      category.expense_category_name?.trim().toLowerCase() ===
-      ExpenseUtils.DAMAGE_TITLE.trim().toLowerCase();
+    const supplier: ISupplier | null = await SupplierModel.findById(
+      payload.expense_supplier_id
+    );
+    if (!supplier) throw new ApiError(400, "Supplier Not Found");
+
+    let bank: IBankBalance | null;
+
+    if (payload.payment_method === "bank") {
+      const bank = await BankBalanceModel.findById(payload.bank_id);
+      if (!bank) throw new ApiError(400, "Bank Not Found");
+    }
+    const price =
+      payload.expense_pay_or_receive === "pay"
+        ? payload.expense_amount * -1
+        : payload.expense_amount;
+
+    supplier.account_balance = supplier.account_balance + price;
+    const expense = await Expense.create({
+      expense_amount: price,
+      created_by: payload.created_by,
+      expense_note: payload.expense_note,
+      payment_method: payload.payment_method,
+      expense_supplier_id: supplier._id,
+      ...(payload.payment_method==='bank' && {bank_id:bank._id}),
+
+    });
 
     if (isDamage) {
       loss = await handleDamageExpense(payload, session);
