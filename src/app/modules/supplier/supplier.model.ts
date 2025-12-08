@@ -28,7 +28,11 @@ const SupplierSchema = new Schema<ISupplier>(
       type: Number,
       default: 0,
     },
-
+    supplier_status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
     // branch_id: {
     //   type: Schema.Types.ObjectId,
     //   ref: "branch",

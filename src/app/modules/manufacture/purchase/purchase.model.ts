@@ -48,8 +48,8 @@ const PurchaseSchema: Schema<IPurchase> = new Schema(
       required: true,
     },
     invoice_id: {
-      type: Types.ObjectId,
-      ref: "invoice",
+      type: String,
+      required: true,
     },
     purchase_note: { type: String },
     purchase_return: [

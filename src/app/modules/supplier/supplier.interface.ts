@@ -7,6 +7,7 @@ export interface ISupplier {
   supplier_phone: string;
   supplier_address?: string;
   account_balance: number;
+  supplier_status: "active" | "inactive";
   // branch_id?: Types.ObjectId;
 }
 export interface ISupplierPayload {

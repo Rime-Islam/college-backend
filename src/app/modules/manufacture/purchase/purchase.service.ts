@@ -12,6 +12,7 @@ import {
 import { SupplierModel } from "../../supplier/supplier.model";
 import { Material } from "../material/material.model";
 import { Purchase } from "./purchase.model";
+import { generateInvoiceId } from "./purchase.utils";
 
 const createPurchase = async (data: IPurchasePayload) => {
   const session = await mongoose.startSession();
@@ -32,18 +33,15 @@ const createPurchase = async (data: IPurchasePayload) => {
       throw new ApiError(400, "One or more materials not found");
     }
 
-    // Find existing purchases to calculate average price
     const existingPurchases = await Purchase.find({
       "purchase_items.material_id": { $in: materialIds },
     }).session(session);
 
-    // Build a map of material_id to latest purchase item for average calculation
     const existingItemsMap = new Map();
     existingPurchases.forEach((purchase) => {
       purchase.purchase_items.forEach((item) => {
         const materialIdStr = item.material_id.toString();
         if (materialIds.some((id) => id.toString() === materialIdStr)) {
-          // Keep the most recent one or one with remaining quantity
           if (
             !existingItemsMap.has(materialIdStr) ||
             item.remaining_quantity > 0
@@ -55,6 +53,7 @@ const createPurchase = async (data: IPurchasePayload) => {
     });
 
     const purchaseItemsToEmbed: IPurchaseItem[] = [];
+    let totalPurchaseCost = 0;
 
     for (const item of data.purchaseItem) {
       const material = materials.find(
@@ -80,13 +79,11 @@ const createPurchase = async (data: IPurchasePayload) => {
         newAveragePrice = item.material_buying_price;
       }
 
-      // Prepare update object
       const updateData: any = {
         material_buying_price: parseFloat(newAveragePrice.toFixed(2)),
         material_quantity: newTotalQuantity,
       };
 
-      // Only update material_quantity_alert if provided in the request
       if (item.material_quantity_alert !== undefined && item.material_quantity_alert !== null) {
         updateData.material_quantity_alert = item.material_quantity_alert;
       }
@@ -97,7 +94,10 @@ const createPurchase = async (data: IPurchasePayload) => {
         { session }
       );
 
-      // Build the purchase item object to embed (without material_quantity_alert)
+      // Calculate total cost for this item
+      const itemTotalCost = item.material_buying_price * item.material_quantity;
+      totalPurchaseCost += itemTotalCost;
+
       purchaseItemsToEmbed.push({
         material_id: item.material_id,
         material_buying_price: item.material_buying_price,
@@ -106,10 +106,13 @@ const createPurchase = async (data: IPurchasePayload) => {
       });
     }
 
-    // Create the ManufacturePurchase record with embedded purchase items
+    // Generate invoice ID
+    const invoice_id = await generateInvoiceId();
+
     const [newPurchase] = await Purchase.create(
       [
         {
+          invoice_id,
           purchase_items: purchaseItemsToEmbed,
           supplier_id: data.supplier_id,
           purchase_note: data.purchase_note,
@@ -119,6 +122,13 @@ const createPurchase = async (data: IPurchasePayload) => {
     );
 
     if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
+
+    // Update supplier's account balance
+    await SupplierModel.findByIdAndUpdate(
+      data.supplier_id,
+      { $inc: { account_balance: totalPurchaseCost } },
+      { session }
+    );
 
     await session.commitTransaction();
     session.endSession();
@@ -140,7 +150,6 @@ const getAllPurchases = async (
   // const searchFields = ["material_id", "supplier_id"];
   const andCondition = [];
 
-  // Filter conditions
   if (Object.keys(filterData).length) {
     andCondition.push({
       $and: Object.entries(filterData).map(([field, value]) => ({
@@ -194,10 +203,7 @@ const getSinglePurchase = async (id: string) => {
   return purchase;
 };
 
-const updatePurchase = async (
-  id: string,
-  payload: Partial<IPurchase>
-) => {
+const updatePurchase = async (id: string, payload: Partial<IPurchase>) => {
   const updatedPurchase = await Purchase.findByIdAndUpdate(
     id,
     { $set: payload },

@@ -85,64 +85,10 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const updateProduct = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const data = req.body;
-  const userId = req?.user?.id;
-  // let productFile;
-  // let productFile_key;
 
-  // if (req.files && "attachment" in req.files) {
-  //   const productImage = req.files["attachment"][0];
-  //   const uploadResult = await FileUploadHelper.uploadToSpaces(productImage);
-
-  //   productFile = uploadResult?.Location;
-  //   productFile_key = uploadResult?.Key;
-  // }
-
-  // let parsedData: IProduct;
-  // try {
-  //   parsedData = JSON.parse(req.body.productData);
-  //   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // } catch (error) {
-  //   throw new ApiError(
-  //     httpStatus.BAD_REQUEST,
-  //     "Invalid JSON in 'productData' field"
-  //   );
-  // }
-
-  await ProductService.SellingProduct(
-    id,
-    data,
-    userId
-    // parsedData,
-    // productFile,
-    // productFile_key
-  );
-
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Product updated successfully",
-    data: "",
-  });
-});
-
-const deleteProduct = catchAsync(async (req: Request, res: Response) => {
-  await ProductService.deleteProduct(req.params.id);
-
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Product deleted successfully",
-    data: "",
-  });
-});
 
 export const ProductController = {
   createProduct,
   getAllProducts,
   getSingleProduct,
-  updateProduct,
-  deleteProduct,
 };
