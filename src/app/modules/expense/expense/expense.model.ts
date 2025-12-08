@@ -4,7 +4,7 @@ import type { IExpense } from "./expense.interface";
 const expenseSchema = new Schema<IExpense>(
   {
     // BASIC FIELDS
-    expense_title: { type: String, trim: true },
+    expense_title: { type: String, trim: true, required: true },
 
     expense_amount: { type: Number, required: true },
 

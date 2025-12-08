@@ -5,7 +5,8 @@ import { ExpenseController } from "./expense.controller";
 const router = express.Router();
 
 // Create Expense
-router.post("/", ExpenseController.createExpense);
+router.post("/supplier_payment", ExpenseController.supplierPayment);
+// router.post("/", ExpenseController.createExpense);
 
 // Get All Expenses 
 router.get("/", ExpenseController.getAllExpenses);

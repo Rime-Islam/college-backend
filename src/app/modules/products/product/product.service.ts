@@ -167,12 +167,17 @@ const getAllProductsForProduction = async () => {
               _id: "$purchase_items.material_id",
               purchases: {
                 $push: {
+                  invoice_id: "$invoice_id",
                   material_buying_price: "$purchase_items.material_buying_price",
                   material_quantity: "$purchase_items.material_quantity",
                   remaining_quantity: "$purchase_items.remaining_quantity",
+                  return_ids: "$purchase_items.return_ids",
+                  expense_ids: "$purchase_items.expense_ids",
                   createdAt: "$createdAt"
                 }
               },
+              total_purchased: { $sum: "$purchase_items.material_quantity" },
+              total_remaining: { $sum: "$purchase_items.remaining_quantity" }
             }
           }
         ],
@@ -220,8 +225,15 @@ const getAllProductsForProduction = async () => {
         _id: 1,
         product_name: 1,
         product_id: 1,
+        product_unit_name: 1,
+        product_quantity: 1,
+        product_image: 1,
+        status: 1,
+        category_id: 1,
         material_count: { $size: "$product_materials" },
         product_materials: 1,
+        createdAt: 1,
+        updatedAt: 1
       }
     },
     {
