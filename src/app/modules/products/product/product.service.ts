@@ -193,6 +193,17 @@ const getAllProductsForProduction = async () => {
             in: {
               material_id: "$$pm.material_id",
               material_quantity: "$$pm.material_quantity",
+              material_info: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$materials_info",
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] }
+                    }
+                  },
+                  0
+                ]
+              },
               purchase_info: {
                 $arrayElemAt: [
                   {
