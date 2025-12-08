@@ -1,30 +1,44 @@
 import { Types } from "mongoose";
 import { IStock, IStockPayload } from "../../stock/stock.interface";
-import {
-  IExpenseCategory,
-  IExpenseCategoryPayload,
-} from "../expenseCategory/expenseCategory.interface";
+
 import {
   IMaterial,
   IMaterialPayload,
 } from "../../manufacture/material/material.interface";
+import { IExpenseCategory } from "../expenseCategory/expenseCategory.interface";
+import { IUser } from "../../authentication/user/user.interface";
 
 export type IExpensePayload = {
-  expense_title?: string;
-  expense_date: Date;
-  expense_category: Types.ObjectId | IExpenseCategory | IExpenseCategoryPayload;
   expense_amount: number;
+  expense_date: Date;
+
   expense_note?: string;
-  damage_goods_quantity?: number;
-  expense_item_name?: string;
-  expense_item_type?: "stock" | "purchase";
-  expense_item_id?:
-    | Types.ObjectId
-    | IStock
-    | IStockPayload
-    | IMaterialPayload
-    | IMaterial;
-  created_by: Types.ObjectId;
+  expense_category_id?: IExpenseCategory | string;
+  expense_title?: string;
+  expense_voucher?: number;
+
+  expense_supplier_id?: string;
+
+  expense_product_id?: string;
+  expense_product_quantity?: number;
+
+  expense_product_production_id?: string;
+
+  expense_material_id?: string;
+  expense_material_quantity?: number;
+  expense_material_purchase_id?: string;
+
+  expense_customer_id?: string;
+
+  bank_id?: string;
+  payment_method?: string;
+};
+
+export type IExpense = IExpensePayload & {
+  _id: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+  created_by: IUser | string;
 };
 
 export type IExpenseUpdatePayload = {
@@ -41,17 +55,10 @@ export type IExpenseUpdatePayload = {
     | IMaterialPayload
     | IMaterial;
 };
-
-export type IExpense = IExpensePayload & {
-  _id: Types.ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 export type TExpenseFilters = {
   searchTerm?: string;
   expense_title?: string;
-  expense_category?: string; // or Types.ObjectId string
+  expense_category_id?: string;
   expense_date?: string | Date;
   payment_method?: string;
   expense_item_type?: string;

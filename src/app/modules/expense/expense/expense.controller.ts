@@ -6,7 +6,6 @@ import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import { ExpenseService } from "./expense.service";
 import { IExpensePayload } from "./expense.interface";
-import { Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { IWalletParams } from "../../wallet/wallet.service";
 
@@ -66,7 +65,7 @@ const getAllExpenses = catchAsync(async (req: Request, res: Response) => {
     "expense_item_type",
     "expense_title",
     "searchTerm",
-    "expense_category",
+    "expense_category_id",
     "expense_item_id",
   ]);
 
