@@ -1,11 +1,11 @@
-import mongoose, { SortOrder, Types } from "mongoose";
+import mongoose, { SortOrder,} from "mongoose";
 import httpStatus from "http-status";
 import { IProduct } from "./product.interface";
 import { Product } from "./product.model";
 import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
-import { Stock } from "../../stock/stock.model";
+
 import { IFilterOption } from "../../orders/order/order.interface";
 import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 import { Purchase } from "../../manufacture/purchase/purchase.model";
@@ -172,137 +172,10 @@ const getSingleProduct = async (id: string) => {
   };
 };
 
-const SellingProduct = async (
-  id: string,
-  parsedData: IProductPayload & {
-    manufacture?: {
-      manufacture_products?: Array<{
-        purchase?: string;
-        manufacture_quantity?: number;
-        manufacture_cost?: number;
-      }>;
-    };
-    status?: string;
-  },
-  userId: string
-) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
 
-  try {
-    const existingProduct = await Product.findById(id).session(session);
-
-    if (!existingProduct) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Product not found");
-    }
-
-    // Calculate final selling price after discounts
-    let finalSellingPrice =
-      parsedData.product_price || existingProduct.product_price || 0;
-
-    if (parsedData.discount_amount) {
-      finalSellingPrice -= parsedData.discount_amount;
-    } else if (parsedData.discount_percentage) {
-      const discountAmount =
-        (finalSellingPrice * parsedData.discount_percentage) / 100;
-      finalSellingPrice -= discountAmount;
-    }
-
-    // Calculate new product quantity
-    const stockQuantity = parsedData.product_quantity || 0;
-    const newProductQuantity =
-      (existingProduct.product_quantity || 0) + stockQuantity;
-
-    // Update product
-    const updatedProduct = await Product.findByIdAndUpdate(
-      id,
-      {
-        $set: {
-          product_price: finalSellingPrice,
-          product_quantity: newProductQuantity,
-          product_buying_price: parsedData.product_buying_price,
-          discount_percentage: parsedData.discount_percentage,
-          discount_amount: parsedData.discount_amount,
-          status: parsedData.status,
-          manufacture: parsedData.manufacture,
-        },
-      },
-      { new: true, runValidators: true, session }
-    );
-
-    if (!updatedProduct) {
-      throw new ApiError(httpStatus.NOT_FOUND, "Product update failed");
-    }
-
-    // Create stock entry
-    await Stock.create(
-      [
-        {
-          product_id: updatedProduct._id,
-          product_manufacture_cost: parsedData.product_buying_price,
-          product_price: finalSellingPrice,
-          quantity: stockQuantity,
-          remaining_quantity: stockQuantity,
-          stock_manage_status:
-            parsedData.status ?? updatedProduct.status ?? "active",
-          created_by: userId,
-        },
-      ],
-      { session }
-    );
-
-    // Create price history
-    await createPriceHistory(
-      {
-        product_id: new Types.ObjectId(id),
-        price_update_updated_by: userId as string,
-        product_updated_price: finalSellingPrice,
-        product_previous_price: existingProduct?.product_price || 0,
-        product_quantity: newProductQuantity,
-      },
-      session
-    );
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return updatedProduct;
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    console.error("Error updating product:", error);
-    throw error;
-  }
-};
-
-const deleteProduct = async (id: string) => {
-  const session = await mongoose.startSession();
-
-  try {
-    session.startTransaction();
-    const deletedProduct = await Product.findByIdAndDelete(id, { session });
-
-    if (!deletedProduct) {
-      throw new ApiError(404, "Product not found");
-    }
-    await Stock.deleteMany({ product_id: id }, { session });
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return "Product and related stock deleted successfully";
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    console.error(error);
-    throw new ApiError(400, "Error deleting product");
-  }
-};
 
 export const ProductService = {
   createProduct,
   getAllProducts,
   getSingleProduct,
-  SellingProduct,
-  deleteProduct,
 };

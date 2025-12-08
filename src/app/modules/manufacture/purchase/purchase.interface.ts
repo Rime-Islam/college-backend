@@ -12,7 +12,7 @@ export interface IPurchaseItem {
 
 export interface IPurchase {
   _id?: string;
-  invoice_id?: Types.ObjectId;
+  invoice_id: string;
   supplier_id: Types.ObjectId | ISupplier;
   purchase_note?: string;
   purchase_items: IPurchaseItem[];

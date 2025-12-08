@@ -15,5 +15,4 @@ export interface IProductProductionPayload {
   product_buying_price: number;
   product_selling_price: number;
   product_quantity: number;
-  product_quantity_alert?: number;
 }
