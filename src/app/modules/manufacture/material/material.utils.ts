@@ -8,14 +8,14 @@ export const generateMaterialId = async (): Promise<string> => {
   );
 
   if (!lastMaterial || !lastMaterial.material_id) {
-    return "M00001";
+    return "M-000001";
   }
 
-  const numericPart = lastMaterial.material_id.replace("M", "");
+  const numericPart = lastMaterial.material_id.replace("M-", "");
 
-  const nextNumber = (parseInt(numericPart, 5) + 1)
+  const nextNumber = (parseInt(numericPart, 6) + 1)
     .toString()
-    .padStart(5, "0");
+    .padStart(6, "0");
 
-  return `M${nextNumber}`;
+  return `M-${nextNumber}`;
 };
