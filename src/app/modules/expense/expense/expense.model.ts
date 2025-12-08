@@ -1,33 +1,77 @@
-import mongoose, { Model, Schema } from "mongoose";
-import { IExpensePayload } from "./expense.interface";
+import mongoose, { Schema, Model } from "mongoose";
+import type { IExpense } from "./expense.interface";
 
-const expenseSchema: Schema<IExpensePayload> = new Schema(
+const expenseSchema = new Schema<IExpense>(
   {
+    // BASIC FIELDS
     expense_title: { type: String, trim: true },
+
+    expense_amount: { type: Number, required: true },
 
     expense_date: { type: Date, required: true },
 
-    expense_category: {
+    expense_note: { type: String, trim: true },
+
+    expense_voucher: { type: Number },
+
+    // CATEGORY
+    expense_category_id: {
       type: Schema.Types.ObjectId,
       ref: "expense_category",
       required: true,
     },
-    expense_note: { type: String, trim: true },
 
-    expense_amount: { type: Number, required: true },
-
-    damage_goods_quantity: { type: Number, default: 0 },
-
-    expense_item_name: { type: String, trim: true },
-    expense_item_id: {
+    // SUPPLIER
+    expense_supplier_id: {
       type: Schema.Types.ObjectId,
-      refPath: "expense_item_type",
-    },
-    expense_item_type: {
-      type: String,
-      enum: ["stock", "purchase"],
+      ref: "supplier",
     },
 
+    // PRODUCT EXPENSE
+    expense_product_id: {
+      type: Schema.Types.ObjectId,
+      ref: "product",
+    },
+
+    expense_product_quantity: { type: Number },
+
+    // PRODUCT PRODUCTION EXPENSE
+    expense_product_production_id: {
+      type: Schema.Types.ObjectId,
+      ref: "product_production",
+    },
+
+    // MATERIAL EXPENSE
+    expense_material_id: {
+      type: Schema.Types.ObjectId,
+      ref: "material",
+    },
+
+    expense_material_quantity: { type: Number },
+
+    expense_material_purchase_id: {
+      type: Schema.Types.ObjectId,
+      ref: "manufacture_purchase",
+    },
+
+    // CUSTOMER EXPENSE
+    expense_customer_id: {
+      type: Schema.Types.ObjectId,
+      ref: "customer",
+    },
+
+    // BANK / PAYMENT METHOD
+    bank_id: {
+      type: Schema.Types.ObjectId,
+      ref: "bank_balance",
+    },
+
+    payment_method: {
+      type: String,
+      enum: ["cash", "bank", "mobile", "card"],
+    },
+
+    // CREATED BY USER
     created_by: {
       type: Schema.Types.ObjectId,
       ref: "user",
@@ -37,6 +81,6 @@ const expenseSchema: Schema<IExpensePayload> = new Schema(
   { timestamps: true }
 );
 
-export const Expense: Model<IExpensePayload> =
-  mongoose.models.Expense ||
-  mongoose.model<IExpensePayload>("expense", expenseSchema);
+// EXPORT MODEL
+export const Expense: Model<IExpense> =
+  mongoose.models.expense || mongoose.model<IExpense>("expense", expenseSchema);

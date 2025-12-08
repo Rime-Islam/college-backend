@@ -54,14 +54,14 @@ const createExpense = async (payload: IExpensePayload & IWalletParams) => {
     session.startTransaction();
 
     // Validate category
-    if (!Types.ObjectId.isValid(payload.expense_category as Types.ObjectId))
-      throw new ApiError(400, "expense_category must be a valid ObjectId");
+    if (!Types.ObjectId.isValid(payload.expense_category_id as Types.ObjectId))
+      throw new ApiError(400, "expense_category_id must be a valid ObjectId");
 
     const category = await ExpenseCategory.findById(
-      payload.expense_category
+      payload.expense_category_id
     ).session(session);
 
-    if (!category) throw new ApiError(404, "expense_category not found");
+    if (!category) throw new ApiError(404, "expense_category_id not found");
 
     const isDamage =
       category.expense_category_name?.trim().toLowerCase() ===
@@ -163,9 +163,9 @@ export const getAllExpenses = async (
     });
   }
 
-  if (filters.expense_category) {
+  if (filters.expense_category_id) {
     andConditions.push({
-      expense_category: filters.expense_category,
+      expense_category_id: filters.expense_category_id,
     });
   }
 
@@ -203,7 +203,7 @@ export const getAllExpenses = async (
       path: "expense_item_id",
       select: "-updatedAt -__v",
     })
-    .populate("expense_category", {
+    .populate("expense_category_id", {
       updatedAt: 0,
       __v: 0,
       _id: 0,
@@ -225,7 +225,7 @@ export const getAllExpenses = async (
 };
 
 const getSingleExpense = async (id: string) => {
-  const result = await Expense.findById(id).populate("expense_category");
+  const result = await Expense.findById(id).populate("expense_category_id");
 
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, "Expense not found!");
