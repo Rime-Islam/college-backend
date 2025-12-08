@@ -5,10 +5,8 @@ import { Product } from "./product.model";
 import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
-
 import { IFilterOption } from "../../orders/order/order.interface";
 import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
-import { Purchase } from "../../manufacture/purchase/purchase.model";
 import { generateBarcode, generateProductId } from "./product.utils";
 
 const createProduct = async (
@@ -23,7 +21,7 @@ const createProduct = async (
   try {
     session.startTransaction();
 
-    const productId = generateProductId(parsedData.product_name);
+    const productId = await generateProductId();
 
     const barcode = generateBarcode(
       parsedData.product_name,
@@ -139,43 +137,106 @@ const getAllProducts = async (
   };
 };
 
-const getSingleProduct = async (id: string) => {
-  const product = await Product.findById(id).populate({
-    path: "manufacture.manufacture_products",
-    select: "",
-  });
-
-  if (!product) throw new ApiError(404, "Product not found");
-
-  const manuProducts = product.manufacture?.manufacture_products || [];
-
-  const purchaseIds = manuProducts.map((p) => p.purchase);
-
-  const purchaseDetails = await Purchase.find({
-    _id: { $in: purchaseIds },
-  })
-    .populate("material_id", "material_name unit price")
-    .populate("supplier_id", "supplier_name phone email");
-
-  // merge back into array
-  const result = manuProducts.map((m) => ({
-    manufacture_cost: m.manufacture_cost,
-    manufacture_quantity: m.manufacture_quantity,
-    purchase: purchaseDetails.find((p) =>
-      m?.purchase ? p._id.toString() === m?.purchase.toString() : null
-    ),
-  }));
+const getAllProductsForProduction = async () => {
+  const data = await Product.aggregate([
+    {
+      $lookup: {
+        from: "materials",
+        localField: "product_materials.material_id",
+        foreignField: "_id",
+        as: "materials_info"
+      }
+    },
+    {
+      $lookup: {
+        from: "purchases",
+        let: { materialIds: "$product_materials.material_id" },
+        pipeline: [
+          {
+            $unwind: "$purchase_items"
+          },
+          {
+            $match: {
+              $expr: {
+                $in: ["$purchase_items.material_id", "$$materialIds"]
+              }
+            }
+          },
+          {
+            $group: {
+              _id: "$purchase_items.material_id",
+              purchases: {
+                $push: {
+                  invoice_id: "$invoice_id",
+                  material_buying_price: "$purchase_items.material_buying_price",
+                  material_quantity: "$purchase_items.material_quantity",
+                  remaining_quantity: "$purchase_items.remaining_quantity",
+                  return_ids: "$purchase_items.return_ids",
+                  expense_ids: "$purchase_items.expense_ids",
+                  createdAt: "$createdAt"
+                }
+              },
+              total_purchased: { $sum: "$purchase_items.material_quantity" },
+              total_remaining: { $sum: "$purchase_items.remaining_quantity" }
+            }
+          }
+        ],
+        as: "purchase_data"
+      }
+    },
+    {
+      $addFields: {
+        product_materials: {
+          $map: {
+            input: "$product_materials",
+            as: "pm",
+            in: {
+              material_id: "$$pm.material_id",
+              material_quantity: "$$pm.material_quantity",
+              purchase_info: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$purchase_data",
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] }
+                    }
+                  },
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        product_name: 1,
+        product_id: 1,
+        product_unit_name: 1,
+        product_quantity: 1,
+        product_image: 1,
+        status: 1,
+        category_id: 1,
+        material_count: { $size: "$product_materials" },
+        product_materials: 1,
+        createdAt: 1,
+        updatedAt: 1
+      }
+    },
+    {
+      $sort: { createdAt: -1 }
+    }
+  ]);
 
   return {
-    ...product.toObject(),
-    manufacture_products: result,
+    data,
   };
 };
-
-
 
 export const ProductService = {
   createProduct,
   getAllProducts,
-  getSingleProduct,
+  getAllProductsForProduction,
 };

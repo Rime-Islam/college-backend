@@ -74,21 +74,19 @@ const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
-  const result = await ProductService.getSingleProduct(req.params.id);
-
+const getAllProductsForProduction = catchAsync(async (req: Request, res: Response) => {
+  const result = await ProductService.getAllProductsForProduction();
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
-    message: "Product fetched successfully",
-    data: result,
+    message: "Products fetched successfully",
+    data: result.data,
   });
 });
-
 
 
 export const ProductController = {
   createProduct,
   getAllProducts,
-  getSingleProduct,
+  getAllProductsForProduction,
 };
