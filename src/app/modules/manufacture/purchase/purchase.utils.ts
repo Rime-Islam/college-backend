@@ -10,16 +10,16 @@ export const generateInvoiceId = async (): Promise<string> => {
 
 
   if (!lastInvoice || !lastInvoice.invoice_id) {
-    return "IV0001";
+    return "IV-000001";
   }
 
 
-  const numericPart = lastInvoice.invoice_id.replace("IV", "");
+  const numericPart = lastInvoice.invoice_id.replace("IV-", "");
 
 
-  const nextNumber = (parseInt(numericPart, 10) + 1)
+  const nextNumber = (parseInt(numericPart, 6) + 1)
     .toString()
-    .padStart(4, "0");
+    .padStart(6, "0");
 
-  return `IV${nextNumber}`;
+  return `IV-${nextNumber}`;
 };

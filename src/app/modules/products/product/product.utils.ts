@@ -1,12 +1,23 @@
-export const generateProductId = (product_name: string): string => {
-  const namePart = product_name.substring(0, 2).toUpperCase();
+import { Product } from "./product.model";
 
-  const now = new Date();
-  const day = now.getDate().toString().padStart(2, "0");
-  const month = (now.getMonth() + 1).toString().padStart(2, "0");
-  const datePart = `${day}${month}`; 
+export const generateProductId = async (): Promise<string> => {
 
-  return `${namePart}${datePart}`;
+  const lastProduct = await Product.findOne(
+    {},
+    {},
+    { sort: { product_id: -1 } }
+  );
+
+  if (!lastProduct || !lastProduct.product_id) {
+    return "P-000001";
+  }
+
+  const numericPart = lastProduct.product_id.replace("P-", "");
+  const nextNumber = (parseInt(numericPart, 6) + 1)
+    .toString()
+    .padStart(6, "0");
+
+  return `P-${nextNumber}`;
 };
 
 export const generateBarcode = (
