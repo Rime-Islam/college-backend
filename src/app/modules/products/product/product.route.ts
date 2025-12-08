@@ -13,12 +13,5 @@ router.post(
 );
 router.get("/", ProductController.getAllProducts);
 router.get("/:id", ProductController.getSingleProduct);
-router.patch(
-  "/:id",
-  verifyToken("material_create"),
-  // FileUploadHelper.ImageUpload.fields([{ name: "attachment", maxCount: 1 }]),
-  ProductController.updateProduct
-);
-// router.delete("/:id", ProductController.deleteProduct);
 
 export const ProductRoutes = router;
