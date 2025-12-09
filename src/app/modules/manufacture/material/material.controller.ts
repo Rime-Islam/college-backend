@@ -92,6 +92,20 @@ const getSingleMaterialInfo = catchAsync(
   }
 );
 
+const getActiveMaterials = async (req: Request, res: Response) => {
+    const { search } = req.query;
+
+    const result = await MaterialService.getActiveMaterialsAggregate(search);
+
+      sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Material Info fetched successfully",
+      data: result,
+    });
+};
+
+
 export const MaterialController = {
   createMaterial,
   getAllMaterials,
@@ -99,4 +113,5 @@ export const MaterialController = {
   updateMaterial,
   deleteMaterial,
   getSingleMaterialInfo,
+  getActiveMaterials,
 };

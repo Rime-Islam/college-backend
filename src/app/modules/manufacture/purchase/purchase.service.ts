@@ -1,4 +1,4 @@
-import mongoose, { SortOrder } from "mongoose";
+import mongoose, { SortOrder, Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
@@ -252,8 +252,64 @@ const getPurchaseForSupplier = async (supplierId: string) => {
   return purchases;
 };
 
+const getAvailableMaterialPurchases = async (materialId: string) => {
+  try {
+    const availablePurchases = await Purchase.aggregate([
+      { $unwind: '$purchase_items' },
+      {
+        $match: {
+          'purchase_items.material_id': new Types.ObjectId(materialId),
+          'purchase_items.remaining_quantity': { $ne: 0 }
+        }
+      },
+      {
+        $lookup: {
+          from: 'suppliers',
+          localField: 'supplier_id',
+          foreignField: '_id',
+          as: 'supplier_info'
+        }
+      },
+      { $unwind: { path: '$supplier_info', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          purchase_id: '$_id',
+          invoice_id: 1,
+          purchase_date: '$createdAt',
+          purchase_note: 1,
+          supplier: {
+            supplier_id: '$supplier_id',
+            supplier_name: '$supplier_info.name',
+            supplier_contact: '$supplier_info.contact',
+            supplier_email: '$supplier_info.email',
+            supplier_address: '$supplier_info.address'
+          },
+          purchase_item: {
+            material_buying_price: '$purchase_items.material_buying_price',
+            material_quantity: '$purchase_items.material_quantity',
+            remaining_quantity: '$purchase_items.remaining_quantity',
+            expense_ids: '$purchase_items.expense_ids',
+            return_ids: '$purchase_items.return_ids'
+          }
+        }
+      },
+      { $sort: { purchase_date: -1 } }
+    ]);
+
+    return {
+      success: true,
+      data: availablePurchases,
+      count: availablePurchases.length
+    };
+  } catch (error) {
+    console.error('Error fetching available material purchases:', error);
+    throw error;
+  }
+};
+
 export const manufacturePurchaseService = {
   createPurchase,
   getAllPurchases,
   getPurchaseForSupplier,
+  getAvailableMaterialPurchases,
 };

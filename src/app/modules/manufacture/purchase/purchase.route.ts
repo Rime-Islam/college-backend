@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post("/", verifyToken("user_create"), manufacturePurchaseController.createPurchase);
 router.get("/", manufacturePurchaseController.getAllPurchases);
+router.get("/materials/:materialId", manufacturePurchaseController.getMaterialsPurchaseInfo);
 router.get("/:supplierId", manufacturePurchaseController.getPurchaseForSupplier);
-
 
 export const manufacturePurchaseRoutes = router;

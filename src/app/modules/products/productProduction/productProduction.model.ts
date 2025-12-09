@@ -1,6 +1,40 @@
 import { model, Schema, Types } from "mongoose";
 import { IProductProduction } from "./productProduction.interface";
 
+export const ExpenseIdsSchema = new Schema(
+  {
+    expense_id: [
+      {
+        type: Types.ObjectId,
+        ref: "Expense",
+        required: true,
+      },
+    ],
+    expense_quantity: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+export const ReturnIdsSchema = new Schema(
+  {
+    return_id: [
+      {
+        type: Types.ObjectId,
+        ref: "Return",
+        required: true,
+      },
+    ],
+    return_quantity: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
 const ProductProductionSchema = new Schema<IProductProduction>(
   {
     product_id: {
@@ -28,18 +62,12 @@ const ProductProductionSchema = new Schema<IProductProduction>(
       required: true,
       min: 0,
     },
-    expense_ids: [
-      {
-        type: Types.ObjectId,
-        ref: "expense",
-      },
-    ],
-    return_ids: [
-      {
-        type: Types.ObjectId,
-        ref: "return_product",
-      },
-    ],
+    expense_ids: {
+      type: ExpenseIdsSchema,
+    },
+    return_ids: {
+      type: ReturnIdsSchema,
+    },
   },
   {
     timestamps: true,
