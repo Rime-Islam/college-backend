@@ -133,6 +133,7 @@ const createPurchase = async (data: IPurchasePayload) => {
     throw err;
   }
 };
+
 const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
@@ -273,23 +274,15 @@ const getAvailableMaterialPurchases = async (materialId: string) => {
       { $unwind: { path: '$supplier_info', preserveNullAndEmptyArrays: true } },
       {
         $project: {
-          purchase_id: '$_id',
           invoice_id: 1,
-          purchase_date: '$createdAt',
-          purchase_note: 1,
           supplier: {
             supplier_id: '$supplier_id',
-            supplier_name: '$supplier_info.name',
-            supplier_contact: '$supplier_info.contact',
-            supplier_email: '$supplier_info.email',
-            supplier_address: '$supplier_info.address'
+            supplier_name: '$supplier_info.supplier_name',
           },
           purchase_item: {
             material_buying_price: '$purchase_items.material_buying_price',
             material_quantity: '$purchase_items.material_quantity',
             remaining_quantity: '$purchase_items.remaining_quantity',
-            expense_ids: '$purchase_items.expense_ids',
-            return_ids: '$purchase_items.return_ids'
           }
         }
       },
