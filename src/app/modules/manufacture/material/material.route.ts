@@ -5,6 +5,7 @@ const router = express.Router();
 
 router.post("/", MaterialController.createMaterial);
 router.get("/", MaterialController.getAllMaterials);
+router.get("/active", MaterialController.getActiveMaterials);
 router.get("/info/:id", MaterialController.getSingleMaterialInfo);
 router.get("/:id", MaterialController.getSingleMaterial);
 router.patch("/:id", MaterialController.updateMaterial);

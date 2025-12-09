@@ -224,6 +224,55 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
     throw error;
   }
 };
+
+const getActiveMaterialsAggregate = async (searchQuery?: string) => {
+  try {
+    const pipeline: any[] = [
+      {
+        $match: {
+          material_status: 'active',
+          material_quantity: { $ne: 0 }
+        }
+      }
+    ];
+
+    if (searchQuery) {
+      pipeline.push({
+        $match: {
+          $or: [
+            { material_id: { $regex: searchQuery, $options: 'i' } },
+            { material_name: { $regex: searchQuery, $options: 'i' } }
+          ]
+        }
+      });
+    }
+
+    pipeline.push({
+      $project: {
+        _id: 1,
+        material_id: 1,
+        material_name: 1
+      }
+    });
+
+    pipeline.push({
+      $sort: { material_name: 1 }
+    });
+
+    const materials = await Material.aggregate(pipeline);
+
+    return {
+      success: true,
+      data: materials,
+      count: materials.length
+    };
+  } catch (error) {
+    console.error('Error fetching active materials:', error);
+    throw error;
+  }
+};
+
+
 export const MaterialService = {
   createMaterial,
   getAllMaterials,
@@ -231,4 +280,5 @@ export const MaterialService = {
   updateMaterial,
   deleteMaterial,
   getMaterialPurchasesByMaterialId,
+  getActiveMaterialsAggregate,
 };

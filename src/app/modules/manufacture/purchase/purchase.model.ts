@@ -1,5 +1,9 @@
 import mongoose, { Schema, Model, Types } from "mongoose";
 import { IPurchase } from "./purchase.interface";
+import {
+  ExpenseIdsSchema,
+  ReturnIdsSchema,
+} from "../../products/productProduction/productProduction.model";
 
 const PurchaseItemSchema = new Schema(
   {
@@ -20,18 +24,12 @@ const PurchaseItemSchema = new Schema(
       type: Number,
       required: true,
     },
-    return_ids: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "purchase_return",
-      },
-    ],
-    expense_ids: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "purchase_expense",
-      },
-    ],
+    expense_ids: {
+      type: ExpenseIdsSchema,
+    },
+    return_ids: {
+      type: ReturnIdsSchema,
+    },
   },
   { _id: false }
 );
