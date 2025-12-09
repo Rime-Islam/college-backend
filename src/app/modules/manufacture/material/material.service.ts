@@ -261,11 +261,7 @@ const getActiveMaterialsAggregate = async (searchQuery?: string) => {
 
     const materials = await Material.aggregate(pipeline);
 
-    return {
-      success: true,
-      data: materials,
-      count: materials.length
-    };
+    return materials;
   } catch (error) {
     console.error('Error fetching active materials:', error);
     throw error;
