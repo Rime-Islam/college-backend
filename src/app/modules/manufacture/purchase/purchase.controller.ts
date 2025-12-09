@@ -47,10 +47,10 @@ const getAllPurchases = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Get Single Purchase
-const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
-  const result = await manufacturePurchaseService.getSinglePurchase(
-    req.params.id
+const getPurchaseForSupplier = catchAsync(async (req: Request, res: Response) => {
+
+  const result = await manufacturePurchaseService.getPurchaseForSupplier(
+    req.params.supplierId
   );
 
   sendResponse(res, {
@@ -61,34 +61,8 @@ const getSinglePurchase = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Update Purchase
-const updatePurchase = catchAsync(async (req: Request, res: Response) => {
-  await manufacturePurchaseService.updatePurchase(req.params.id, req.body);
-
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Purchase updated successfully",
-    data: "",
-  });
-});
-
-// Delete Purchase
-const deletePurchase = catchAsync(async (req: Request, res: Response) => {
-  await manufacturePurchaseService.deletePurchase(req.params.id);
-
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Purchase deleted successfully",
-    data: "",
-  });
-});
-
 export const manufacturePurchaseController = {
   createPurchase,
   getAllPurchases,
-  getSinglePurchase,
-  updatePurchase,
-  deletePurchase,
+  getPurchaseForSupplier,
 };

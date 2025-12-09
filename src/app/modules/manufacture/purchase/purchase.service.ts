@@ -4,11 +4,7 @@ import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../orders/order/order.interface";
 import httpStatus from "http-status";
-import {
-  IPurchase,
-  IPurchaseItem,
-  IPurchasePayload,
-} from "./purchase.interface";
+import { IPurchaseItem, IPurchasePayload } from "./purchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 import { Material } from "../material/material.model";
 import { Purchase } from "./purchase.model";
@@ -19,11 +15,6 @@ const createPurchase = async (data: IPurchasePayload) => {
   session.startTransaction();
 
   try {
-    const supplier = await SupplierModel.findById(data.supplier_id).session(
-      session
-    );
-    if (!supplier) throw new ApiError(404, "Supplier not found");
-
     const materialIds = data.purchaseItem.map((item) => item.material_id);
     const materials = await Material.find({
       _id: { $in: materialIds },
@@ -84,7 +75,10 @@ const createPurchase = async (data: IPurchasePayload) => {
         material_quantity: newTotalQuantity,
       };
 
-      if (item.material_quantity_alert !== undefined && item.material_quantity_alert !== null) {
+      if (
+        item.material_quantity_alert !== undefined &&
+        item.material_quantity_alert !== null
+      ) {
         updateData.material_quantity_alert = item.material_quantity_alert;
       }
 
@@ -94,7 +88,6 @@ const createPurchase = async (data: IPurchasePayload) => {
         { session }
       );
 
-      // Calculate total cost for this item
       const itemTotalCost = item.material_buying_price * item.material_quantity;
       totalPurchaseCost += itemTotalCost;
 
@@ -106,7 +99,6 @@ const createPurchase = async (data: IPurchasePayload) => {
       });
     }
 
-    // Generate invoice ID
     const invoice_id = await generateInvoiceId();
 
     const [newPurchase] = await Purchase.create(
@@ -123,12 +115,13 @@ const createPurchase = async (data: IPurchasePayload) => {
 
     if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
 
-    // Update supplier's account balance
-    await SupplierModel.findByIdAndUpdate(
+    const updatedSupplier = await SupplierModel.findByIdAndUpdate(
       data.supplier_id,
-      { $inc: { account_balance: totalPurchaseCost } },
-      { session }
+      { $inc: { account_balance: -totalPurchaseCost } },
+      { session, new: true }
     );
+
+    if (!updatedSupplier) throw new ApiError(404, "Supplier not found");
 
     await session.commitTransaction();
     session.endSession();
@@ -140,7 +133,6 @@ const createPurchase = async (data: IPurchasePayload) => {
     throw err;
   }
 };
-
 const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
@@ -194,44 +186,74 @@ const getAllPurchases = async (
   };
 };
 
-const getSinglePurchase = async (id: string) => {
-  const purchase = await Purchase.findById(id);
-
-  if (!purchase) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
-  }
-  return purchase;
-};
-
-const updatePurchase = async (id: string, payload: Partial<IPurchase>) => {
-  const updatedPurchase = await Purchase.findByIdAndUpdate(
-    id,
-    { $set: payload },
+const getPurchaseForSupplier = async (supplierId: string) => {
+  const purchases = await Purchase.aggregate([
     {
-      new: true,
-      runValidators: true,
+      $match: { supplier_id: new mongoose.Types.ObjectId(supplierId) }
+    },
+    { $sort: { createdAt: -1 } },
+    {
+      $unwind: {
+        path: "$purchase_items",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+
+    {
+      $lookup: {
+        from: "materials",
+        localField: "purchase_items.material_id",
+        foreignField: "_id",
+        as: "materialInfo",
+          pipeline: [
+          {
+            $project: {
+              material_name: 1,
+              material_id: 1,
+              material_unit_name: 1,
+              material_buying_price: 1,
+              material_quantity: 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      $unwind: {
+        path: "$materialInfo",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $group: {
+        _id: "$_id",
+        createdAt: { $first: "$createdAt" },
+        purchase_items: {
+          $push: {
+            material_id: "$materialInfo",
+            material_buying_price: "$purchase_items.material_buying_price",
+            material_quantity: "$purchase_items.material_quantity",
+            remaining_quantity: "$purchase_items.remaining_quantity",
+            return_ids: "$purchase_items.return_ids",
+            expense_ids: "$purchase_items.expense_ids"
+          }
+        }
+      }
     }
-  );
+  ]);
 
-  if (!updatedPurchase) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
+  if (!purchases || purchases.length === 0) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "No purchases found for this supplier"
+    );
   }
 
-  return;
-};
-
-const deletePurchase = async (id: string) => {
-  const deletedPurchase = await Purchase.findByIdAndDelete(id);
-  if (!deletedPurchase) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Purchase not found");
-  }
-  return;
+  return purchases;
 };
 
 export const manufacturePurchaseService = {
   createPurchase,
   getAllPurchases,
-  getSinglePurchase,
-  updatePurchase,
-  deletePurchase,
+  getPurchaseForSupplier,
 };
