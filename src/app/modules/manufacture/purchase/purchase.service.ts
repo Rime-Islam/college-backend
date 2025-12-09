@@ -140,8 +140,16 @@ const getAllPurchases = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
   console.log(searchTerm);
-  // const searchFields = ["material_id", "supplier_id"];
+  const searchFields = ["invoice_id"];
   const andCondition = [];
+
+    if (searchTerm) {
+    andCondition.push({
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
 
   if (Object.keys(filterData).length) {
     andCondition.push({

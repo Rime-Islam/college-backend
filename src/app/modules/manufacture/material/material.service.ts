@@ -39,7 +39,8 @@ const getAllMaterials = async (
   const { searchTerm, ...filterData } = filters;
 
   const searchFields = [
-    "material_name  ",
+    "material_id",
+    "material_name",
     "material_unit_name",
     "material_status",
   ];
@@ -251,7 +252,8 @@ const getActiveMaterialsAggregate = async (searchQuery?: string) => {
       $project: {
         _id: 1,
         material_id: 1,
-        material_name: 1
+        material_name: 1,
+        material_unit_name: 1
       }
     });
 

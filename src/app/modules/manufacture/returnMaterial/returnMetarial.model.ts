@@ -1,0 +1,65 @@
+import { Schema, model, Types } from "mongoose";
+
+const ReturnMaterialItemsSchema = new Schema(
+  {
+    material_id: {
+      type: Types.ObjectId,
+      ref: "Material",
+      required: true,
+    },
+
+    return_quantity: {
+      type: Number,
+      required: true,
+    },
+
+    return_price: {
+      type: Number,
+      required: true,
+    },
+
+    return_purchase_id: {
+      type: Types.ObjectId,
+      ref: "Purchase",
+      required: true,
+    },
+  }, 
+);
+
+export const ReturnMaterialsItems = model(
+  "return_materials_items",
+  ReturnMaterialItemsSchema
+);
+
+const ReturnMaterialsSchema = new Schema(
+  {
+    supplier_id: {
+      type: Types.ObjectId,
+      ref: "Supplier",
+      required: true,
+    },
+
+    return_note: {
+      type: String,
+      default: "",
+    },
+
+    return_status: {
+      type: String,
+      enum: ["pending", "completed"],
+      default: "pending",
+    },
+
+    return_materials: {
+      type: Types.ObjectId,
+      ref: "return_materials_items",
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+export const ReturnMaterials = model(
+  "return_materials",
+  ReturnMaterialsSchema
+);

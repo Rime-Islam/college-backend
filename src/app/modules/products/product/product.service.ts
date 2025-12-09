@@ -80,7 +80,7 @@ const getAllProducts = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["product_name", "product_unit_name", "status"];
+  const searchFields = ["product_id","product_name", "product_unit_name", "status"];
   const andCondition = [];
 
   if (searchTerm) {
