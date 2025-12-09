@@ -15,11 +15,6 @@ const createPurchase = async (data: IPurchasePayload) => {
   session.startTransaction();
 
   try {
-    const supplier = await SupplierModel.findById(data.supplier_id).session(
-      session
-    );
-    if (!supplier) throw new ApiError(404, "Supplier not found");
-
     const materialIds = data.purchaseItem.map((item) => item.material_id);
     const materials = await Material.find({
       _id: { $in: materialIds },
@@ -93,7 +88,6 @@ const createPurchase = async (data: IPurchasePayload) => {
         { session }
       );
 
-      // Calculate total cost for this item
       const itemTotalCost = item.material_buying_price * item.material_quantity;
       totalPurchaseCost += itemTotalCost;
 
@@ -105,7 +99,6 @@ const createPurchase = async (data: IPurchasePayload) => {
       });
     }
 
-    // Generate invoice ID
     const invoice_id = await generateInvoiceId();
 
     const [newPurchase] = await Purchase.create(
@@ -122,12 +115,13 @@ const createPurchase = async (data: IPurchasePayload) => {
 
     if (!newPurchase) throw new ApiError(400, "Failed to create Purchase");
 
-    // Update supplier's account balance
-    await SupplierModel.findByIdAndUpdate(
+    const updatedSupplier = await SupplierModel.findByIdAndUpdate(
       data.supplier_id,
-      { $inc: { account_balance: totalPurchaseCost } },
-      { session }
+      { $inc: { account_balance: -totalPurchaseCost } },
+      { session, new: true }
     );
+
+    if (!updatedSupplier) throw new ApiError(404, "Supplier not found");
 
     await session.commitTransaction();
     session.endSession();
@@ -139,7 +133,6 @@ const createPurchase = async (data: IPurchasePayload) => {
     throw err;
   }
 };
-
 const getAllPurchases = async (
   filters: IFilterOption,
   paginationOptions: IPaginationOptions
