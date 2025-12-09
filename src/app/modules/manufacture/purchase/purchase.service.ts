@@ -296,11 +296,7 @@ const getAvailableMaterialPurchases = async (materialId: string) => {
       { $sort: { purchase_date: -1 } }
     ]);
 
-    return {
-      success: true,
-      data: availablePurchases,
-      count: availablePurchases.length
-    };
+    return availablePurchases;
   } catch (error) {
     console.error('Error fetching available material purchases:', error);
     throw error;
