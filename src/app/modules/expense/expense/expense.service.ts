@@ -14,142 +14,137 @@ import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import ExpenseUtils from "./expense.utils";
 
-import handleWallet from "../../wallet/wallet.service";
 import { SupplierModel } from "../../supplier/supplier.model";
 import { BankBalanceModel } from "../../wallet/bankBalance/bankBalance.model";
-import { IBankBalance } from "../../wallet/bankBalance/bankBalance.interface";
-import { ISupplier } from "../../supplier/supplier.interface";
+import handleWallet from "../../wallet/wallet.service";
+import { publishLedger } from "../../ledger/ledger.service";
 
-const handleDamageExpense = async (
-  payload: IExpensePayload,
-  session: ClientSession
-) => {
-  if (!payload.expense_item_type)
-    throw new ApiError(400, "expense_item_type is required for damage goods");
+// ok
 
-  if (!payload.expense_item_id)
-    throw new ApiError(400, "expense_item_id is required for damage goods");
-
-  if (!Types.ObjectId.isValid(payload.expense_item_id as Types.ObjectId))
-    throw new ApiError(400, "expense_item_id must be a valid ObjectId");
-
-  const damageQty = ExpenseUtils.validateDamageQty(
-    payload.damage_goods_quantity
-  );
-
-  if (payload.expense_item_type === "stock") {
-    return ExpenseUtils.handleStockDamage(payload, damageQty, session);
-  }
-
-  if (payload.expense_item_type === "purchase") {
-    return ExpenseUtils.handleMaterialDamage(payload, damageQty, session);
-  }
-
-  throw new ApiError(
-    400,
-    "expense_item_type must be either 'stock' or 'purchase'"
-  );
-};
-
-const createExpense = async (payload: IExpensePayloadSupplier) => {
+export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
   const session = await mongoose.startSession();
-
   try {
     session.startTransaction();
 
-    // Validate category
-    const category = await ExpenseCategory.findById(
-      payload.expense_category_id
-    ).session(session);
+    const {
+      expense_amount,
+      expense_supplier_id,
+      expense_date,
+      bank_id,
+      payment_method = "cash",
+      expense_category_id,
+      expense_note,
+      created_by = "692846662edfd869eb6985da",
+    } = payload;
 
-    if (category?.expense_category_name) {
-      payload.expense_title = category?.expense_category_name;
-    } else payload.expense_title = "Supplier Bill Pay";
+    if (!expense_supplier_id)
+      throw new ApiError(400, "Supplier ID is required");
 
-    const supplier: ISupplier | null = await SupplierModel.findById(
-      payload.expense_supplier_id
-    );
-    if (!supplier) throw new ApiError(400, "Supplier Not Found");
+    const supplier = await SupplierModel.findById(expense_supplier_id).session(session);
+    if (!supplier) throw new ApiError(404, "Supplier not found");
 
-    let bank: IBankBalance | null;
+    if (!Number(expense_amount) || Number(expense_amount) <= 0)
+      throw new ApiError(400, "Expense amount must be positive");
 
-    if (payload.payment_method === "bank") {
-      const bank = await BankBalanceModel.findById(payload.bank_id);
-      if (!bank) throw new ApiError(400, "Bank Not Found");
+    // Setup Title
+    let finalTitle = payload.expense_title?.trim() || "Supplier Payment";
+
+    if (expense_category_id) {
+      const category = await ExpenseCategory.findById(expense_category_id).session(session);
+      if (!category) throw new ApiError(404, "Expense Category not found");
+
+      finalTitle = category.expense_category_name;
     }
-    const price =
-      payload.expense_pay_or_receive === "pay"
-        ? payload.expense_amount * -1
-        : payload.expense_amount;
 
-    supplier.account_balance = supplier.account_balance + price;
-    const expense = await Expense.create({
-      expense_amount: price,
-      created_by: payload.created_by,
-      expense_note: payload.expense_note,
-      payment_method: payload.payment_method,
-      expense_supplier_id: supplier._id,
-      ...(payload.payment_method==='bank' && {bank_id:bank._id}),
+    const finalDate = expense_date ? new Date(expense_date) : new Date();
 
-    });
+    // BANK VALIDATION
+    if (payment_method === "bank") {
+      if (!bank_id) throw new ApiError(400, "bank_id required for bank payment");
 
-    if (isDamage) {
-      loss = await handleDamageExpense(payload, session);
-    } else {
-      payload = {
-        ...payload,
-        damage_goods_quantity: undefined,
-        expense_item_id: undefined,
-        expense_item_type: undefined,
-      };
+      const bank = await BankBalanceModel.findById(bank_id).session(session);
+      if (!bank) throw new ApiError(404, "Bank not found");
+
+      if (bank.bank_balance < Number(expense_amount))
+        throw new ApiError(400, "Insufficient bank balance");
     }
-    console.log(loss);
-    // Save expense
-    const [created] = await Expense.create(
-      [{ ...payload, expense_amount: loss?.cost || payload.expense_amount }],
+
+    // ---------------------- SUPPLIER BALANCE FIX ----------------------
+    const supplierPrevious = Number(supplier.account_balance || 0);
+    const supplierNew = supplierPrevious + Number(expense_amount);
+
+    if (supplierNew < 0)
+      throw new ApiError(400, "Supplier balance cannot be negative");
+
+    supplier.account_balance = supplierNew;
+    await supplier.save({ session });
+
+    // ---------------------- EXPENSE CREATE ----------------------
+    const [expense] = await Expense.create(
+      [
+        {
+          expense_amount:Number(expense_amount),
+          expense_date: finalDate,
+          expense_note,
+          expense_category_id,
+          expense_title: finalTitle,
+          expense_supplier_id,
+          payment_method,
+          bank_id: payment_method === "bank" ? bank_id : undefined,
+          created_by,
+          expense_voucher: payload.expense_voucher,
+        },
+      ],
       { session }
     );
 
-    const lossAmount = isDamage ? loss?.cost : created.expense_amount;
-
-    if (isDamage && (!lossAmount || lossAmount < 1)) {
-      throw new ApiError(
-        400,
-        "Stock or purchase expense_amount must be a valid number"
-      );
-    }
-    if (!lossAmount)
-      throw new ApiError(
-        httpStatus.INTERNAL_SERVER_ERROR,
-        "Expense Amount Not "
-      );
-
+    // ---------------------- WALLET UPDATE ----------------------
     await handleWallet(
+      payment_method === "bank"
+        ? {
+            payment_type: "bank",
+            bank_id: bank_id!,
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "deduct",
+            updated_by: created_by,
+          }
+        : {
+            payment_type: "cash",
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "deduct",
+            updated_by: created_by,
+          },
+      session
+    );
+
+    // ---------------------- LEDGER ENTRY ----------------------
+    await publishLedger(
       {
-        payment_type: payload.payment_type,
-        balance_type: "deduct",
-        bank_id: (payload as any)?.bank_id,
-        add_remove_balance: lossAmount,
-        balance_note:
-          payload?.balance_note || created.expense_note || "From Expense",
-        updated_by: payload.created_by,
+        ledger_title: finalTitle,
+        ledger_debit: Number(expense_amount),
+        created_by,
       },
       session
     );
 
     await session.commitTransaction();
-    return created;
+
+    return {
+      success: true,
+      message: "Supplier payment processed",
+      data: expense,
+      supplier_balance: supplierNew,
+    };
   } catch (err) {
-    // Prevent double abort
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-      session.endSession();
-    }
+    if (session.inTransaction()) await session.abortTransaction();
     throw err;
   } finally {
     session.endSession();
   }
 };
+
 
 export const getAllExpenses = async (
   filters: TExpenseFilters,
@@ -158,13 +153,16 @@ export const getAllExpenses = async (
   const { page, limit, skip, sort_by, sort_order } =
     paginationHelper.calculatePagination(paginationOptions);
 
-  const andConditions = [];
+  const andConditions: any[] = [];
 
   const searchableFields: string[] = [
-    "expense_product_name",
-    "payment_method",
-    "expense_item_type",
     "expense_title",
+    "expense_note",
+    "payment_method",
+    "expense_category_id",
+    "expense_supplier_id",
+    "expense_customer_id",
+    "bank_id",
   ];
 
   if (filters.searchTerm) {
@@ -195,9 +193,15 @@ export const getAllExpenses = async (
     });
   }
 
-  if (filters.expense_date) {
+  if (filters.expense_supplier_id) {
     andConditions.push({
-      expense_date: filters.expense_date,
+      expense_supplier_id: filters.expense_supplier_id,
+    });
+  }
+
+  if (filters.expense_customer_id) {
+    andConditions.push({
+      expense_customer_id: filters.expense_customer_id,
     });
   }
 
@@ -207,9 +211,15 @@ export const getAllExpenses = async (
     });
   }
 
-  if (filters.expense_item_type) {
+  if (filters.bank_id) {
     andConditions.push({
-      expense_item_type: filters.expense_item_type,
+      bank_id: filters.bank_id,
+    });
+  }
+
+  if (filters.expense_date) {
+    andConditions.push({
+      expense_date: filters.expense_date,
     });
   }
 
@@ -218,26 +228,26 @@ export const getAllExpenses = async (
 
   const sortConditions: { [key: string]: SortOrder } = {};
 
-  if (sort_by && sort_order) {
-    sortConditions[sort_by] = sort_order;
-  } else {
-    sortConditions["createdAt"] = -1;
-  }
+  if (sort_by && sort_order) sortConditions[sort_by] = sort_order;
+  else sortConditions["createdAt"] = -1;
 
   const data = await Expense.find(whereCondition, { __v: 0, updatedAt: 0 })
-    .populate({
-      path: "expense_item_id",
-      select: "-updatedAt -__v",
-    })
-    .populate("expense_category_id", {
-      updatedAt: 0,
-      __v: 0,
-      _id: 0,
-      createdAt: 0,
-    })
+
+    .populate("expense_category_id", "-__v -createdAt -updatedAt")
+    .populate("expense_supplier_id", "supplier_name phone balance")
+    .populate("expense_customer_id", "customer_name phone email")
+    .populate("expense_product_id", "product_name product_sku")
+    .populate("expense_product_production_id", "production_code")
+
+    .populate("expense_material_id", "material_name material_unit")
+    .populate("expense_material_purchase_id", "invoice_no quantity rate")
+
+    .populate("bank_id", "bank_name account_number")
+    .populate("created_by", "user_name email")
     .sort(sortConditions)
     .skip(skip)
     .limit(limit);
+
   const total = await Expense.countDocuments(whereCondition);
 
   return {
@@ -288,9 +298,42 @@ const deleteExpense = async (id: string) => {
 
   return deleted;
 };
+// not ok
+
+const handleDamageExpense = async (
+  payload: IExpensePayload,
+  session: ClientSession
+) => {
+  if (!payload.expense_item_type)
+    throw new ApiError(400, "expense_item_type is required for damage goods");
+
+  if (!payload.expense_item_id)
+    throw new ApiError(400, "expense_item_id is required for damage goods");
+
+  if (!Types.ObjectId.isValid(payload.expense_item_id as Types.ObjectId))
+    throw new ApiError(400, "expense_item_id must be a valid ObjectId");
+
+  const damageQty = ExpenseUtils.validateDamageQty(
+    payload.damage_goods_quantity
+  );
+
+  if (payload.expense_item_type === "stock") {
+    return ExpenseUtils.handleStockDamage(payload, damageQty, session);
+  }
+
+  if (payload.expense_item_type === "purchase") {
+    return ExpenseUtils.handleMaterialDamage(payload, damageQty, session);
+  }
+
+  throw new ApiError(
+    400,
+    "expense_item_type must be either 'stock' or 'purchase'"
+  );
+};
 
 export const ExpenseService = {
-  createExpense,
+  handleDamageExpense,
+  supplierPayment,
   getAllExpenses,
   getSingleExpense,
   updateExpense,

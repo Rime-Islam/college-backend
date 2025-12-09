@@ -6,7 +6,6 @@ import ApiError from "../../../../errors/ApiError";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IFilterOption } from "../../orders/order/order.interface";
-import { createPriceHistory } from "../productPriceHistory/productPriceHistory.service";
 import { generateBarcode, generateProductId } from "./product.utils";
 
 const createProduct = async (

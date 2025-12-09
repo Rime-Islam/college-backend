@@ -16,37 +16,33 @@ export const publishLedger = async (
     ledger_title: string;
     ledger_debit?: number | string;
     ledger_credit?: number | string;
+    created_by?: string;
   },
   session?: ClientSession
 ) => {
-  // --------- Normalize Payload ---------
   const ledgerData = {
     ledger_title: payload.ledger_title,
     ledger_debit: Number(payload.ledger_debit) || 0,
     ledger_credit: Number(payload.ledger_credit) || 0,
     ledger_balance: 0,
-    created_by: "692846662edfd869eb6985da", // note: created_by from authorized user
+    created_by: payload.created_by || "692846662edfd869eb6985da", // note: created_by from authorized user
   };
 
-  // --------- Validations ---------
   if (!ledgerData.ledger_title?.trim())
     throw new ApiError(httpStatus.BAD_REQUEST, "Ledger Title is required");
 
   if (ledgerData?.ledger_debit < 0 || ledgerData?.ledger_credit < 0)
     throw new ApiError(httpStatus.BAD_REQUEST, "Amount cannot be negative");
 
-  // --------- Get last ledger globally (correct) ---------
   const lastLedger = await Ledger.findOne()
     .sort({ createdAt: -1 })
     .session(session ?? null);
 
   const previousBalance = lastLedger?.ledger_balance ?? 0;
 
-  // --------- Compute New Ledger Balance ---------
   ledgerData.ledger_balance =
     previousBalance + ledgerData?.ledger_credit - ledgerData?.ledger_debit;
 
-  // --------- Create Ledger Row ---------
   const [ledger] = await Ledger.create([ledgerData], {
     session: session ?? null,
   });

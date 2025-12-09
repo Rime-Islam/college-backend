@@ -1,5 +1,17 @@
 import mongoose, { Schema, Model } from "mongoose";
 import type { IExpense } from "./expense.interface";
+import { IImage } from "../../products/product/product.interface";
+const ImageSchema = new Schema<IImage>(
+  {
+    location: {
+      type: String,
+    },
+    key: {
+      type: String,
+    },
+  },
+  { _id: false }
+);
 
 const expenseSchema = new Schema<IExpense>(
   {
@@ -12,13 +24,12 @@ const expenseSchema = new Schema<IExpense>(
 
     expense_note: { type: String, trim: true },
 
-    expense_voucher: { type: Number },
+    expense_voucher: ImageSchema,
 
     // CATEGORY
     expense_category_id: {
       type: Schema.Types.ObjectId,
       ref: "expense_category",
-      required: true,
     },
 
     // SUPPLIER
@@ -68,7 +79,7 @@ const expenseSchema = new Schema<IExpense>(
 
     payment_method: {
       type: String,
-      enum: ["cash", "bank", "mobile", "card"],
+      enum: ["cash", "bank"],
     },
 
     // CREATED BY USER

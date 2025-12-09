@@ -7,15 +7,17 @@ import {
 } from "../../manufacture/material/material.interface";
 import { IExpenseCategory } from "../expenseCategory/expenseCategory.interface";
 import { IUser } from "../../authentication/user/user.interface";
+import { IImage } from "../../products/product/product.interface";
 
 export type IExpensePayload = {
+ 
   expense_amount: number;
   expense_date: Date;
 
   expense_note?: string;
   expense_category_id?: IExpenseCategory | string;
   expense_title: string;
-  expense_voucher?: number;
+  expense_voucher?: IImage;
 
   expense_supplier_id?: string;
 
@@ -37,11 +39,10 @@ export type IExpensePayload = {
 export type IExpensePayloadSupplier = {
   expense_amount: number;
   expense_date: Date;
-  expense_pay_or_receive: "pay" | "receive";
   expense_note?: string;
   expense_category_id?: string;
   expense_title: string;
-  expense_voucher?: number;
+  expense_voucher?: IImage;
 
   expense_supplier_id?: string;
   bank_id?: string;
@@ -71,10 +72,29 @@ export type IExpenseUpdatePayload = {
     | IMaterial;
 };
 export type TExpenseFilters = {
+ 
   searchTerm?: string;
+ 
   expense_title?: string;
+ 
   expense_category_id?: string;
+ 
   expense_date?: string | Date;
-  payment_method?: string;
-  expense_item_type?: string;
+ 
+  payment_method?: "cash" | "bank";
+ 
+  expense_supplier_id?: string;
+
+  // CUSTOMER filter
+  expense_customer_id?: string;
+ 
+  bank_id?: string;
+ 
+  expense_product_id?: string;
+  expense_product_production_id?: string;
+ 
+  expense_material_id?: string;
+  expense_material_purchase_id?: string;
+   
+  expense_amount?: number;
 };

@@ -9,6 +9,12 @@ const expenseCategorySchema: Schema<IExpenseCategoryPayload> = new Schema(
       trim: true,
       unique: true,
     },
+    expense_category_status: {
+      type: String,
+      default: "active",
+      required: true,
+      enum: ["active", "inactive"],
+    },
   },
   { timestamps: true }
 );

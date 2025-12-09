@@ -1,7 +1,9 @@
+ 
 import { ObjectId } from "mongoose";
  
 
 export interface ISupplier {
+ 
   _id: ObjectId;
   supplier_name: string;
   supplier_phone: string;

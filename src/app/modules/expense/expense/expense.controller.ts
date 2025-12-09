@@ -8,10 +8,30 @@ import { ExpenseService } from "./expense.service";
 import { IExpensePayload, IExpensePayloadSupplier } from "./expense.interface";
 import ApiError from "../../../../errors/ApiError";
 import { IWalletParams } from "../../wallet/wallet.service";
+import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 
 // Create Expense form supplier
 const supplierPayment = catchAsync(async (req: Request, res: Response) => {
-  const data: IExpensePayloadSupplier = req.body;
+  let voucherFile;
+  let voucherFile_key;
+
+  if (req.files && "expense_voucher" in req.files) {
+    const expense_voucher = req.files["expense_voucher"][0];
+    const uploadResult = await FileUploadHelper.uploadToSpaces(expense_voucher);
+
+    voucherFile = uploadResult?.Location;
+    voucherFile_key = uploadResult?.Key;
+  }
+
+  const data: IExpensePayloadSupplier = JSON.parse(req.body.data);
+  if (voucherFile && voucherFile_key) {
+    data.expense_voucher = {
+      key: voucherFile_key,
+      location: voucherFile,
+    };
+  }
+
+  data.created_by = "692846662edfd869eb6985da";
 
   if (data.payment_method !== "bank" && data.payment_method !== "cash") {
     throw new ApiError(
@@ -22,14 +42,6 @@ const supplierPayment = catchAsync(async (req: Request, res: Response) => {
 
   if (data.payment_method === "bank" && !data.bank_id) {
     throw new ApiError(400, "Bank payment requires a valid bank_id");
-  }
-  const valid = ["pay", "receive"];
-
-  if (!valid.includes(data.expense_pay_or_receive)) {
-    throw new ApiError(
-      400,
-      "expense_pay_or_receive must be either 'pay' or 'receive'"
-    );
   }
 
   if (data.payment_method === "cash" && data?.bank_id) {
@@ -43,9 +55,8 @@ const supplierPayment = catchAsync(async (req: Request, res: Response) => {
   if (!data.expense_supplier_id) {
     throw new ApiError(400, "Supplier Id must be required ");
   }
- 
 
-  const result = await ExpenseService.createExpense(data);
+  const result = await ExpenseService.supplierPayment(data);
 
   sendResponse(res, {
     status_code: httpStatus.CREATED,
