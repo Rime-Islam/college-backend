@@ -40,7 +40,9 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     if (!expense_supplier_id)
       throw new ApiError(400, "Supplier ID is required");
 
-    const supplier = await SupplierModel.findById(expense_supplier_id).session(session);
+    const supplier = await SupplierModel.findById(expense_supplier_id).session(
+      session
+    );
     if (!supplier) throw new ApiError(404, "Supplier not found");
 
     if (!Number(expense_amount) || Number(expense_amount) <= 0)
@@ -50,7 +52,9 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     let finalTitle = payload.expense_title?.trim() || "Supplier Payment";
 
     if (expense_category_id) {
-      const category = await ExpenseCategory.findById(expense_category_id).session(session);
+      const category = await ExpenseCategory.findById(
+        expense_category_id
+      ).session(session);
       if (!category) throw new ApiError(404, "Expense Category not found");
 
       finalTitle = category.expense_category_name;
@@ -60,7 +64,8 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
 
     // BANK VALIDATION
     if (payment_method === "bank") {
-      if (!bank_id) throw new ApiError(400, "bank_id required for bank payment");
+      if (!bank_id)
+        throw new ApiError(400, "bank_id required for bank payment");
 
       const bank = await BankBalanceModel.findById(bank_id).session(session);
       if (!bank) throw new ApiError(404, "Bank not found");
@@ -72,10 +77,6 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     // ---------------------- SUPPLIER BALANCE FIX ----------------------
     const supplierPrevious = Number(supplier.account_balance || 0);
     const supplierNew = supplierPrevious + Number(expense_amount);
-
-    if (supplierNew < 0)
-      throw new ApiError(400, "Supplier balance cannot be negative");
-
     supplier.account_balance = supplierNew;
     await supplier.save({ session });
 
@@ -83,7 +84,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     const [expense] = await Expense.create(
       [
         {
-          expense_amount:Number(expense_amount),
+          expense_amount: Number(expense_amount),
           expense_date: finalDate,
           expense_note,
           expense_category_id,
@@ -144,7 +145,6 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     session.endSession();
   }
 };
-
 
 export const getAllExpenses = async (
   filters: TExpenseFilters,
@@ -260,6 +260,176 @@ export const getAllExpenses = async (
   };
 };
 
+export const getAllSupplierPaymentExpenses = async (
+  id: string,
+  filters: TExpenseFilters,
+  paginationOptions: IPaginationOptions
+) => {
+  const { page, limit, skip, sort_by, sort_order } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const andConditions: any[] = [];
+
+  if (filters.searchTerm) {
+    const searchTerm = filters.searchTerm;
+
+    andConditions.push({
+      $or: [
+        { expense_title: { $regex: searchTerm, $options: "i" } },
+        { expense_note: { $regex: searchTerm, $options: "i" } },
+        { payment_method: { $regex: searchTerm, $options: "i" } },
+      ],
+    });
+  }
+
+  if (
+    (filters.payment_method && filters?.payment_method === "cash") ||
+    filters?.payment_method === "bank"
+  ) {
+    andConditions.push({ payment_method: filters.payment_method });
+  }
+
+  if (filters.expense_category_id) {
+    andConditions.push({ expense_category_id: filters.expense_category_id });
+  }
+
+  if (filters.bank_id) {
+    andConditions.push({ bank_id: filters.bank_id });
+  }
+
+  if (filters.dateRange && filters.dateRange !== "all") {
+    let start: Date | null = null;
+    let end: Date | null = null;
+
+    const now = new Date();
+
+    if (filters.dateRange === "today") {
+      start = new Date(now.setHours(0, 0, 0, 0));
+      end = new Date(now.setHours(23, 59, 59, 999));
+    }
+
+    if (filters.dateRange === "week") {
+      const day = now.getDay();
+      start = new Date(now);
+      start.setDate(now.getDate() - day);
+      start.setHours(0, 0, 0, 0);
+
+      end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23, 59, 59, 999);
+    }
+
+    if (filters.dateRange === "month") {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+      end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    }
+
+    if (start && end) {
+      andConditions.push({
+        expense_date: { $gte: start, $lte: end },
+      });
+    }
+  }
+  const whereCondition =
+    andConditions.length > 0 ? { $and: andConditions } : {};
+
+  const sortConditions: Record<string, SortOrder> = {};
+  sortConditions[sort_by || "createdAt"] = sort_order || -1;
+
+  const data = await Expense.find(
+    { expense_supplier_id: id, ...whereCondition },
+    {
+      expense_title: 1,
+      expense_amount: 1,
+      expense_date: 1,
+      payment_method: 1,
+      expense_note: 1,
+      expense_voucher: 1,
+      bank_id: 1,
+      created_by: 1,
+    }
+  )
+    .populate("bank_id", "bank_name account_number")
+    .populate("expense_supplier_id", "supplier_name phone balance")
+    .populate("created_by", "user_name email")
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit);
+
+  const total = await Expense.countDocuments({
+    expense_supplier_id: id,
+    ...whereCondition,
+  });
+
+  const totalsAgg = await Expense.aggregate([
+    {
+      $match: {
+        expense_supplier_id: new Types.ObjectId(id),
+        ...whereCondition,
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        totalAmount: { $sum: "$expense_amount" },
+        cash: {
+          $sum: {
+            $cond: [{ $eq: ["$payment_method", "cash"] }, "$expense_amount", 0],
+          },
+        },
+        bank: {
+          $sum: {
+            $cond: [{ $eq: ["$payment_method", "bank"] }, "$expense_amount", 0],
+          },
+        },
+      },
+    },
+  ]);
+
+  const totalAmount = totalsAgg?.[0]?.totalAmount || 0;
+  const totalCash = totalsAgg?.[0]?.cash || 0;
+  const totalBank = totalsAgg?.[0]?.bank || 0;
+
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  const endOfMonth = new Date();
+  endOfMonth.setMonth(endOfMonth.getMonth() + 1);
+  endOfMonth.setDate(0);
+  endOfMonth.setHours(23, 59, 59);
+
+  const monthAgg = await Expense.aggregate([
+    {
+      $match: {
+        expense_supplier_id: new Types.ObjectId(id),
+        expense_date: { $gte: startOfMonth, $lte: endOfMonth },
+      },
+    },
+    {
+      $group: { _id: null, totalThisMonth: { $sum: "$expense_amount" } },
+    },
+  ]);
+
+  const totalThisMonth = monthAgg?.[0]?.totalThisMonth || 0;
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalAmount,
+      totalThisMonth,
+      totalPayment: {
+        cash: totalCash,
+        bank: totalBank,
+      },
+    },
+    data,
+  };
+};
+
 const getSingleExpense = async (id: string) => {
   const result = await Expense.findById(id).populate("expense_category_id");
 
@@ -338,4 +508,5 @@ export const ExpenseService = {
   getSingleExpense,
   updateExpense,
   deleteExpense,
+  getAllSupplierPaymentExpenses,
 };

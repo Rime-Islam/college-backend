@@ -10,6 +10,9 @@ import { IUser } from "../../authentication/user/user.interface";
 import { IImage } from "../../products/product/product.interface";
 
 export type IExpensePayload = {
+  expense_item_type: any;
+  expense_item_id: any;
+  damage_goods_quantity(damage_goods_quantity: any): unknown;
  
   expense_amount: number;
   expense_date: Date;
@@ -72,6 +75,7 @@ export type IExpenseUpdatePayload = {
     | IMaterial;
 };
 export type TExpenseFilters = {
+  dateRange: string;
  
   searchTerm?: string;
  

@@ -15,6 +15,9 @@ router.post(
 // Get All Expenses
 router.get("/", ExpenseController.getAllExpenses);
 
+// Get All Expenses by Supplier id
+router.get("/supplier_payment/:supplier_id", ExpenseController.getAllSupplierPaymentExpenses);
+
 // Get Single Expense
 router.get("/:id", ExpenseController.getSingleExpense);
 

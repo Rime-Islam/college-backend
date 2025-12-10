@@ -141,6 +141,37 @@ const getAllExpenses = catchAsync(async (req: Request, res: Response) => {
     data: result.data,
   });
 });
+// Get All Expenses
+const getAllSupplierPaymentExpenses = catchAsync(
+  async (req: Request, res: Response) => {
+    const supplier_id = req.params.supplier_id;
+    if (!supplier_id) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Supplier id required");
+    }
+    const filters = pick(req.query, [
+      "payment_method",
+      "searchTerm",
+      "expense_category_id",
+      "dateRange",
+    ]);
+
+    const paginationOptions = pick(req.query, paginationFields);
+
+    const result = await ExpenseService.getAllSupplierPaymentExpenses(
+      supplier_id,
+      filters,
+      paginationOptions
+    );
+
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Expenses fetched successfully",
+      meta: result.meta,
+      data: result.data,
+    });
+  }
+);
 
 // Get Single Expense
 const getSingleExpense = catchAsync(async (req: Request, res: Response) => {
@@ -197,4 +228,5 @@ export const ExpenseController = {
   updateExpense,
   deleteExpense,
   supplierPayment,
+  getAllSupplierPaymentExpenses,
 };

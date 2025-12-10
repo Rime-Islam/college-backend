@@ -52,4 +52,4 @@ SupplierSchema.pre("validate", function (next) {
 
 export const SupplierModel =
   mongoose.models.Supplier ||
-  mongoose.model<ISupplier>("Supplier", SupplierSchema);
+  mongoose.model<ISupplier>("supplier", SupplierSchema);
