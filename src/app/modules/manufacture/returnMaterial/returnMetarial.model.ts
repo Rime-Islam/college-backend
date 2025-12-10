@@ -48,11 +48,11 @@ const ReturnMaterialsSchema = new Schema(
       default: "pending",
     },
 
-    return_materials: {
+    return_materials: [{
       type: Types.ObjectId,
       ref: "return_materials_items",
       required: true,
-    },
+    }],
   },
   { timestamps: true }
 );

@@ -42,7 +42,7 @@ const PurchaseSchema: Schema<IPurchase> = new Schema(
     },
     supplier_id: {
       type: Types.ObjectId,
-      ref: "supplier",
+      ref: "Supplier",
       required: true,
     },
     invoice_id: {
