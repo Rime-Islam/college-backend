@@ -73,6 +73,6 @@ site_setting_update: { type: Boolean, default: false },
   }
 );
 
-const RoleModel = model<IRoleInterface>("role", roleSchema);
+const RoleModel = model<IRoleInterface>("Role", roleSchema);
 
 export default RoleModel;

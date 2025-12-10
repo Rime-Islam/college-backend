@@ -17,7 +17,7 @@ const MaterialItemSchema = new Schema<IMaterialItems>(
   {
     material_id: {
       type: Schema.Types.ObjectId,
-      ref: "material",
+      ref: "Material",
       required: true,
     },
     material_quantity: {
@@ -74,7 +74,7 @@ const ProductSchema = new Schema<IProduct>(
     },
     category_id: {
       type: Schema.Types.ObjectId,
-      ref: "category",
+      ref: "Category",
       required: true,
     },
     product_barcode: {
@@ -84,4 +84,4 @@ const ProductSchema = new Schema<IProduct>(
   { timestamps: true }
 );
 
-export const Product = model<IProduct>("product", ProductSchema);
+export const Product = model<IProduct>("Product", ProductSchema);

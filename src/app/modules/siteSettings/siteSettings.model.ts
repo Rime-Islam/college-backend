@@ -44,4 +44,4 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
 
 export const SiteSettings =
   mongoose.models.SiteSettings ||
-  model<ISiteSettings>("site_setting", SiteSettingsSchema);
+  model<ISiteSettings>("Site_setting", SiteSettingsSchema);

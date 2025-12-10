@@ -19,4 +19,4 @@ const CategorySchema = new Schema<ICategory>(
   }
 );
 
-export const CategoryModel = model<ICategory>("category", CategorySchema);
+export const CategoryModel = model<ICategory>("Category", CategorySchema);

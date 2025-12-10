@@ -5,10 +5,13 @@ import { paginationHelper } from "../../../../helpers/paginationHelper";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { IFilterOption } from "../../orders/order/order.interface";
 import httpStatus from "http-status";
-import { IPurchaseItem, IPurchasePayload } from "./purchase.interface";
+import {
+  IPurchaseItem,
+  IPurchasePayload,
+} from "./manufacturePurchase.interface";
 import { SupplierModel } from "../../supplier/supplier.model";
 import { Material } from "../material/material.model";
-import { Purchase } from "./purchase.model";
+import { Purchase } from "./manufacturePurchase.model";
 import { generateInvoiceId } from "./purchase.utils";
 
 const createPurchase = async (data: IPurchasePayload) => {
@@ -176,7 +179,7 @@ const getAllPurchases = async (
       populate: {
         path: "material_id",
         select: "-__v",
-        model: "material",
+        model: "Material",
       },
     })
     .populate({
@@ -197,6 +200,7 @@ const getAllPurchases = async (
 };
 
 const getPurchaseForSupplier = async (supplierId: string) => {
+  console.log(supplierId)
   const purchases = await Purchase.aggregate([
     {
       $match: { supplier_id: new mongoose.Types.ObjectId(supplierId) },

@@ -21,6 +21,6 @@ const expenseCategorySchema: Schema<IExpenseCategoryPayload> = new Schema(
 export const ExpenseCategory: Model<IExpenseCategoryPayload> =
   mongoose.models.ExpenseCategory ||
   mongoose.model<IExpenseCategoryPayload>(
-    "expense_category",
+    "Expense_category",
     expenseCategorySchema
   );

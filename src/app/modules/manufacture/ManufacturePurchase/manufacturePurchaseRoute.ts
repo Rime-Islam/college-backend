@@ -1,5 +1,5 @@
 import express from "express";
-import { manufacturePurchaseController } from "./purchase.controller";
+import { manufacturePurchaseController } from "./manufacturePurchase.controller";
 import { verifyToken } from "../../../../helpers/verify.token";
 
 const router = express.Router();

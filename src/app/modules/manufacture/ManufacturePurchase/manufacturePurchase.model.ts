@@ -1,5 +1,5 @@
 import mongoose, { Schema, Model, Types } from "mongoose";
-import { IPurchase } from "./purchase.interface";
+import { IPurchase } from "./manufacturePurchase.interface";
 import {
   ExpenseIdsSchema,
   ReturnIdsSchema,
@@ -9,7 +9,7 @@ const PurchaseItemSchema = new Schema(
   {
     material_id: {
       type: Schema.Types.ObjectId,
-      ref: "material",
+      ref: "Material",
       required: true,
     },
     material_buying_price: {
@@ -53,13 +53,13 @@ const PurchaseSchema: Schema<IPurchase> = new Schema(
     purchase_return: [
       {
         type: Types.ObjectId,
-        ref: "purchase_return",
+        ref: "Purchase_return",
       },
     ],
     purchase_expense: [
       {
         type: Types.ObjectId,
-        ref: "expense",
+        ref: "Expense",
       },
     ],
   },
@@ -68,4 +68,4 @@ const PurchaseSchema: Schema<IPurchase> = new Schema(
 
 export const Purchase: Model<IPurchase> =
   mongoose.models.Purchase ||
-  mongoose.model<IPurchase>("purchase", PurchaseSchema);
+  mongoose.model<IPurchase>("Purchase", PurchaseSchema);

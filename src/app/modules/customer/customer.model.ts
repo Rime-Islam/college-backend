@@ -58,4 +58,4 @@ customerSchema.pre("save", async function (next) {
   return next();
 });
 
-export const CustomerModel = model<ICustomer>("customer", customerSchema);
+export const CustomerModel = model<ICustomer>("Customer", customerSchema);

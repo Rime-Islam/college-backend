@@ -2,8 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IPurchaseItem } from "../purchase/purchase.interface";
-import { Purchase } from "../purchase/purchase.model";
+import { IPurchaseItem } from "../ManufacturePurchase/manufacturePurchase.interface";
+import { Purchase } from "../ManufacturePurchase/manufacturePurchase.model";
 import {
   IReturnMaterialItems,
   IReturnMaterials,

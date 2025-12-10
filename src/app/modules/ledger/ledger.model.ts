@@ -11,7 +11,7 @@ const ledgerSchema = new Schema<ILedger>(
 
     ledger_balance: { type: Number, default: 0, required: true },
 
-    created_by: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    created_by: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },
   { timestamps: true }
 );
@@ -42,4 +42,4 @@ const ledgerSchema = new Schema<ILedger>(
 }); */
 
 export const Ledger: Model<ILedger> =
-  mongoose.models.Ledger || mongoose.model<ILedger>("ledger", ledgerSchema);
+  mongoose.models.Ledger || mongoose.model<ILedger>("Ledger", ledgerSchema);

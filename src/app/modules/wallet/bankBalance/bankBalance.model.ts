@@ -32,4 +32,4 @@ const BankBalanceSchema: Schema<IBankBalance> = new Schema(
 
 export const BankBalanceModel: Model<IBankBalance> =
   mongoose.models.BankBalance ||
-  mongoose.model<IBankBalance>("bank_balance", BankBalanceSchema);
+  mongoose.model<IBankBalance>("Bank_balance", BankBalanceSchema);

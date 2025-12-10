@@ -29,19 +29,19 @@ const expenseSchema = new Schema<IExpense>(
     // CATEGORY
     expense_category_id: {
       type: Schema.Types.ObjectId,
-      ref: "expense_category",
+      ref: "Expense_category",
     },
 
     // SUPPLIER
     expense_supplier_id: {
       type: Schema.Types.ObjectId,
-      ref: "supplier",
+      ref: "Supplier",
     },
 
     // PRODUCT EXPENSE
     expense_product_id: {
       type: Schema.Types.ObjectId,
-      ref: "product",
+      ref: "Product",
     },
 
     expense_product_quantity: { type: Number },
@@ -49,32 +49,32 @@ const expenseSchema = new Schema<IExpense>(
     // PRODUCT PRODUCTION EXPENSE
     expense_product_production_id: {
       type: Schema.Types.ObjectId,
-      ref: "product_production",
+      ref: "Product_production",
     },
 
     // MATERIAL EXPENSE
     expense_material_id: {
       type: Schema.Types.ObjectId,
-      ref: "material",
+      ref: "Material",
     },
 
     expense_material_quantity: { type: Number },
 
     expense_material_purchase_id: {
       type: Schema.Types.ObjectId,
-      ref: "manufacture_purchase",
+      ref: "Purchase",
     },
 
     // CUSTOMER EXPENSE
     expense_customer_id: {
       type: Schema.Types.ObjectId,
-      ref: "customer",
+      ref: "Customer",
     },
 
     // BANK / PAYMENT METHOD
     bank_id: {
       type: Schema.Types.ObjectId,
-      ref: "bank_balance",
+      ref: "Bank_balance",
     },
 
     payment_method: {
@@ -85,7 +85,7 @@ const expenseSchema = new Schema<IExpense>(
     // CREATED BY USER
     created_by: {
       type: Schema.Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: true,
     },
   },
@@ -94,4 +94,4 @@ const expenseSchema = new Schema<IExpense>(
 
 // EXPORT MODEL
 export const Expense: Model<IExpense> =
-  mongoose.models.expense || mongoose.model<IExpense>("expense", expenseSchema);
+  mongoose.models.expense || mongoose.model<IExpense>("Expense", expenseSchema);

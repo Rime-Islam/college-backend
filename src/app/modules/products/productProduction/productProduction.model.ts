@@ -39,7 +39,7 @@ const ProductProductionSchema = new Schema<IProductProduction>(
   {
     product_id: {
       type: Schema.Types.ObjectId,
-      ref: "product",
+      ref: "Product",
       required: true,
     },
     product_buying_price: {
@@ -75,6 +75,6 @@ const ProductProductionSchema = new Schema<IProductProduction>(
 );
 
 export const ProductProduction = model<IProductProduction>(
-  "product_production",
+  "Product_production",
   ProductProductionSchema
 );

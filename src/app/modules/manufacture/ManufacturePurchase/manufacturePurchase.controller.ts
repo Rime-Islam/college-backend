@@ -1,13 +1,13 @@
 import catchAsync from "../../../../shared/catchAsync";
 import sendResponse from "../../../../shared/sendResponse";
 import httpStatus from "http-status";
-import { manufacturePurchaseService } from "./purchase.service";
+import { manufacturePurchaseService } from "./manufacturePurchase.service";
 import { Request, Response } from "express";
 import { paginationFields } from "../../../../constants/paginationConst";
 import pick from "../../../../shared/pick";
 import ApiError from "../../../../errors/ApiError";
 import { HttpStatusCode } from "axios";
-import { IPurchasePayload } from "./purchase.interface";
+import { IPurchasePayload } from "./manufacturePurchase.interface";
 
 const createPurchase = catchAsync(async (req: Request, res: Response) => {
   if (!req.user?.id) {
