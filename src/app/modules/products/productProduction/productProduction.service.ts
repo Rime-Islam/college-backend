@@ -1,16 +1,15 @@
 import { SortOrder, startSession, Types } from "mongoose";
 import httpStatus from "http-status";
-import { IProductProductionPayload } from './productProduction.interface';
+import { IProductProductionPayload } from "./productProduction.interface";
 import { IFilterOption } from "../../orders/order/order.interface";
 import { IPaginationOptions } from "../../../../interfaces/paginationType";
 import { Product } from "../product/product.model";
 import { IMaterial } from "../../manufacture/material/material.interface";
 import { Material } from "../../manufacture/material/material.model";
-import { Purchase } from "../../manufacture/purchase/purchase.model";
+import { Purchase } from "../../manufacture/ManufacturePurchase/manufacturePurchase.model";
 import { ProductProduction } from "./productProduction.model";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
-
 
 const createProductionProduct = async (
   payload: IProductProductionPayload[]
@@ -39,10 +38,15 @@ const createProductionProduct = async (
         );
       }
 
-      if (!product.product_materials || product.product_materials.length === 0) {
+      if (
+        !product.product_materials ||
+        product.product_materials.length === 0
+      ) {
         throw new ApiError(
           httpStatus.BAD_REQUEST,
-          `Product ${product.product_name || product_id} has no materials defined for production`
+          `Product ${
+            product.product_name || product_id
+          } has no materials defined for production`
         );
       }
 
@@ -54,9 +58,9 @@ const createProductionProduct = async (
 
       // Calculate material requirements
       for (const materialItem of product.product_materials) {
-        const material = await Material.findById(materialItem.material_id).session(
-          session
-        );
+        const material = await Material.findById(
+          materialItem.material_id
+        ).session(session);
 
         if (!material) {
           throw new ApiError(
@@ -86,7 +90,7 @@ const createProductionProduct = async (
       // Validate purchase availability
       for (const deduction of materialDeductions) {
         const purchases = await Purchase.find({
-          'purchase_items.material_id': deduction.material_id,
+          "purchase_items.material_id": deduction.material_id,
         })
           .sort({ createdAt: 1 })
           .session(session);
@@ -130,7 +134,7 @@ const createProductionProduct = async (
         let remainingToDeduct = deduction.totalRequired;
 
         const purchases = await Purchase.find({
-          'purchase_items.material_id': deduction.material_id,
+          "purchase_items.material_id": deduction.material_id,
         })
           .sort({ createdAt: 1 })
           .session(session);
@@ -198,7 +202,8 @@ const createProductionProduct = async (
         const currentPrice = product.product_price || 0;
 
         if (currentPrice > 0) {
-          updateFields.product_price = (currentPrice + product_selling_price) / 2;
+          updateFields.product_price =
+            (currentPrice + product_selling_price) / 2;
         } else {
           updateFields.product_price = product_selling_price;
         }
@@ -246,7 +251,7 @@ const createProductionProduct = async (
 
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
-      error.message || 'Failed to create product production'
+      error.message || "Failed to create product production"
     );
   } finally {
     session.endSession();
@@ -263,7 +268,6 @@ const getAllProductProduction = async (
 
   if (searchTerm) {
     // Optional
-
   }
 
   if (Object.keys(filterData).length) {
@@ -288,22 +292,22 @@ const getAllProductProduction = async (
     .populate([
       {
         path: "product_id",
-        model: "product",
+        model: "Product",
         populate: [
           {
             path: "category_id",
-            model: "category",
+            model: "Category",
           },
         ],
       },
-    //   {
-    //     path: "expense_ids",
-    //     model: "expense", 
-    //   },
-    //   {
-    //     path: "return_ids",
-    //     model: "return", 
-    //   },
+      //   {
+      //     path: "expense_ids",
+      //     model: "Expense",
+      //   },
+      //   {
+      //     path: "return_ids",
+      //     model: "Return",
+      //   },
     ])
     .sort({
       ...sortConditions,
@@ -321,8 +325,7 @@ const getAllProductProduction = async (
   };
 };
 
-
 export const ProductProductionService = {
-createProductionProduct,
-getAllProductProduction,
+  createProductionProduct,
+  getAllProductProduction,
 };

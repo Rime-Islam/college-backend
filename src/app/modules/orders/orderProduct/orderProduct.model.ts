@@ -5,7 +5,7 @@ const OrderProductsSchema = new Schema<IOrderProducts>(
   {
     product_id: {
       type: Schema.Types.ObjectId,
-      ref: "product",
+      ref: "Product",
       required: true,
     },
 
@@ -29,7 +29,7 @@ const OrderProductsSchema = new Schema<IOrderProducts>(
 
     product_production_id: {
       type: Schema.Types.ObjectId,
-      ref: "product_production",
+      ref: "Product_production",
       required: true,
     },
 
@@ -51,6 +51,6 @@ const OrderProductsSchema = new Schema<IOrderProducts>(
 );
 
 export const OrderProducts = model<IOrderProducts>(
-  "order_products",
+  "Order_products",
   OrderProductsSchema
 );

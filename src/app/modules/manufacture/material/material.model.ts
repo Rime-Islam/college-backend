@@ -45,4 +45,4 @@ const MaterialSchema = new Schema<IMaterial>(
 
 export const Material: Model<IMaterial> =
   mongoose.models.Material ||
-  mongoose.model<IMaterial>("material", MaterialSchema);
+  mongoose.model<IMaterial>("Material", MaterialSchema);

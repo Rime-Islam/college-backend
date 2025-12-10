@@ -14,4 +14,4 @@ const CashBalanceSchema: Schema<ICashBalance> = new Schema(
 
 export const CashBalanceModel: Model<ICashBalance> =
   mongoose.models.CashBalance ||
-  mongoose.model<ICashBalance>("cash_balance", CashBalanceSchema);
+  mongoose.model<ICashBalance>("Cash_balance", CashBalanceSchema);

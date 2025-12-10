@@ -10,7 +10,7 @@ const ReturnProductSchema = new Schema<IReturnProduct>(
   {
     product_id: {
       type: Schema.Types.ObjectId,
-      ref: "product",
+      ref: "Product",
       required: true,
     },
     return_quantity: {
@@ -30,6 +30,6 @@ const ReturnProductSchema = new Schema<IReturnProduct>(
 );
 
 export const ReturnProduct = model<IReturnProduct>(
-  "return_product",
+  "Return_product",
   ReturnProductSchema
 );

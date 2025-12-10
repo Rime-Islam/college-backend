@@ -17,7 +17,7 @@ const BranchSchema: Schema<IBranch> = new Schema(
     branch_staffs: [
       {
         type: Schema.Types.ObjectId,
-        ref: "user",
+        ref: "ser",
       },
     ],
   },

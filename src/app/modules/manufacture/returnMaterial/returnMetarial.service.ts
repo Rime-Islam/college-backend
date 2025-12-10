@@ -2,8 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
-import { IPurchaseItem } from "../purchase/purchase.interface";
-import { Purchase } from "../purchase/purchase.model";
+import { IPurchaseItem } from "../ManufacturePurchase/manufacturePurchase.interface";
+import { Purchase } from "../ManufacturePurchase/manufacturePurchase.model";
 import {
   IReturnMaterialItems,
   IReturnMaterials,
@@ -17,6 +17,7 @@ import { Material } from "../material/material.model";
 import { SupplierModel } from "../../supplier/supplier.model";
 
 const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
+  // Step 1: Validation - check all items first
   for (const item of data.return_materials) {
     const purchase = await Purchase.findById(item.return_purchase_id);
 
@@ -47,79 +48,56 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
     }
   }
 
-  const groupedReturns = new Map<string, IReturnMaterialItems[]>();
-
-  data.return_materials.forEach((item) => {
-    const key = `${data.supplier_id.toString()}_${item.material_id.toString()}_${item.return_purchase_id.toString()}`;
-
-    if (!groupedReturns.has(key)) {
-      groupedReturns.set(key, []);
-    }
-
-    groupedReturns.get(key)!.push({
+  // Step 2: Create all return material items first
+  const createdReturnItems = await ReturnMaterialsItems.insertMany(
+    data.return_materials.map((item) => ({
       material_id: item.material_id,
       return_quantity: item.return_quantity,
       return_price: item.return_price,
       return_purchase_id: item.return_purchase_id,
-    });
-  });
+    }))
+  );
 
-  const createdReturns: IReturnMaterials[] = [];
+  // Step 3: Get all the IDs of created items
+  const returnItemIds = createdReturnItems.map((item) => item._id);
 
-  for (const [key, returnItems] of groupedReturns) {
-    const createdReturnItems = await ReturnMaterialsItems.insertMany(returnItems);
-    const returnItemIds = createdReturnItems.map((item) => item._id);
+  // Step 4: Create ONE return material document with all item references
+  const returnMaterialDoc = {
+    supplier_id: data.supplier_id,
+    return_note: data.return_note || "",
+    return_status: "pending" as const,
+    return_materials: returnItemIds, // Array of IDs
+  };
 
-    const returnMaterialDoc = {
-      supplier_id: data.supplier_id,
-      return_note: data.return_note,
-      return_status: "pending",
-      return_materials: returnItemIds, 
-    };
+  const savedReturn = await ReturnMaterials.create(returnMaterialDoc);
 
-    const savedReturn = await ReturnMaterials.create(returnMaterialDoc);
-    createdReturns.push(savedReturn);
-  }
-
+  // Step 5: Update purchase documents
   const purchaseUpdates = new Map<
     string,
     Map<string, { quantity: number; returnIds: any[] }>
   >();
+  // Group return items by purchase
+  for (const returnItem of createdReturnItems) {
+    const purchaseId = returnItem.return_purchase_id.toString();
+    const materialId = returnItem.material_id.toString();
 
-  for (const returnDoc of createdReturns) {
-    const populatedReturn = await ReturnMaterials.findById(
-      returnDoc._id
-    ).populate("return_materials");
-
-    if (!populatedReturn || !populatedReturn.return_materials) {
-      continue;
+    if (!purchaseUpdates.has(purchaseId)) {
+      purchaseUpdates.set(purchaseId, new Map());
     }
 
-    const returnItems = Array.isArray(populatedReturn.return_materials)
-      ? populatedReturn.return_materials
-      : [populatedReturn.return_materials];
+    const materialMap = purchaseUpdates.get(purchaseId)!;
+    const current = materialMap.get(materialId) || {
+      quantity: 0,
+      returnIds: [],
+    };
 
-    for (const returnItem of returnItems as any[]) {
-      const purchaseId = returnItem.return_purchase_id.toString();
-      const materialId = returnItem.material_id.toString();
-
-      if (!purchaseUpdates.has(purchaseId)) {
-        purchaseUpdates.set(purchaseId, new Map());
-      }
-
-      const materialMap = purchaseUpdates.get(purchaseId)!;
-      const current = materialMap.get(materialId) || {
-        quantity: 0,
-        returnIds: [],
-      };
-
-      materialMap.set(materialId, {
-        quantity: current.quantity + returnItem.return_quantity,
-        returnIds: [...current.returnIds, returnDoc._id],
-      });
-    }
+    materialMap.set(materialId, {
+      quantity: current.quantity + returnItem.return_quantity,
+      returnIds: [...current.returnIds, savedReturn._id],
+    });
   }
 
+  // Update each affected purchase
   for (const [purchaseId, materialQuantities] of purchaseUpdates) {
     const purchase = await Purchase.findById(purchaseId);
 
@@ -130,6 +108,7 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
       );
     }
 
+    // Update purchase items
     purchase.purchase_items.forEach((item: IPurchaseItem) => {
       const materialId = item.material_id.toString();
 
@@ -146,25 +125,38 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
 
         item.return_ids.return_id.push(...returnIds);
         item.return_ids.return_quantity += returnQty;
-
-        // item.remaining_quantity -= returnQty;
+        item.remaining_quantity -= returnQty; // Decrease remaining quantity
       }
     });
 
+    // Add to purchase_return array
     if (!purchase.purchase_return) {
       purchase.purchase_return = [];
     }
 
-    const returnIdsForPurchase = Array.from(
-      materialQuantities.values()
-    ).flatMap((item) => item.returnIds);
-    
-    // purchase.purchase_return.push(...returnIdsForPurchase);
+    // Add the return material ID (not individual item IDs)
+    if (!purchase.purchase_return.includes(savedReturn._id)) {
+      purchase.purchase_return.push(savedReturn._id);
+    }
 
     await purchase.save();
   }
 
-  return createdReturns;
+  // Step 6: Return the populated document
+  const populatedReturn = await ReturnMaterials.findById(savedReturn._id)
+    .populate({
+      path: "supplier_id",
+      select: "supplier_name supplier_phone",
+    })
+    .populate({
+      path: "return_materials",
+      populate: {
+        path: "material_id",
+        select: "material_name material_id",
+      },
+    });
+
+  return populatedReturn;
 };
 
 const getAllReturnMaterials = async (

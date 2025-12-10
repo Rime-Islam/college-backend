@@ -7,11 +7,11 @@ const productPriceHistorySchema = new Schema<IProductPriceHistory>(
     product_updated_price: { type: Number, required: true },
     product_quantity: { type: Number, required: true },
 
-    product_id: { type: Schema.Types.ObjectId, ref: "product", required: true },
+    product_id: { type: Schema.Types.ObjectId, ref: "Product", required: true },
 
     price_update_updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: true,
     },
   },
@@ -22,6 +22,6 @@ const productPriceHistorySchema = new Schema<IProductPriceHistory>(
 );
 
 export const ProductPriceHistoryModel = model<IProductPriceHistory>(
-  "product_price_history",
+  "Product_price_history",
   productPriceHistorySchema
 );

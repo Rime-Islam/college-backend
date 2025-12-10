@@ -4,7 +4,7 @@ import { ClientSession } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { Stock } from "../../stock/stock.model";
 import { IExpensePayload } from "./expense.interface";
-import { ManufacturePurchase } from "../../manufacture/purchase/purchase.model";
+import { ManufacturePurchase } from "../../manufacture/ManufacturePurchase/manufacturePurchase.model";
 import { IMaterial } from "../../manufacture/material/material.interface";
 import { IProduct } from "../../products/product/product.interface";
 

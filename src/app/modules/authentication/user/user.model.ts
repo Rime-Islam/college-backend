@@ -26,7 +26,7 @@ const UserSchema: Schema<IUserDocument> = new Schema(
     },
     user_role: {
       type: Schema.Types.ObjectId,
-      ref: "role",
+      ref: "Role",
       required: true,
     },
   },
@@ -43,4 +43,4 @@ UserSchema.pre("save", async function (next) {
 });
 
 export const UserModel: Model<IUserDocument> =
-  mongoose.models.User || mongoose.model<IUserDocument>("user", UserSchema);
+  mongoose.models.User || mongoose.model<IUserDocument>("User", UserSchema);

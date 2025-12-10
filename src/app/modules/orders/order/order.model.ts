@@ -103,4 +103,4 @@ const OrderSchema: Schema<IOrderDocument> = new Schema(
 );
 
 export const OrderModel: Model<IOrderDocument> =
-  mongoose.models.Order || mongoose.model<IOrderDocument>("order", OrderSchema);
+  mongoose.models.Order || mongoose.model<IOrderDocument>("Order", OrderSchema);

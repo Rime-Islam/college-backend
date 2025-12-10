@@ -113,11 +113,11 @@ const getAllProducts = async (
     .populate([
       {
         path: "product_materials.material_id",
-        model: "material",
+        model: "Material",
       },
       {
         path: "category_id",
-        model: "category",
+        model: "Category",
       },
     ])
     .sort({

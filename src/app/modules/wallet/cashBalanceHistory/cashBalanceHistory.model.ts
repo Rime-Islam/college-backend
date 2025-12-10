@@ -10,7 +10,7 @@ const cashBalanceHistorySchema = new Schema<ICashBalanceHistory>(
 
     updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: true,
     },
   },
@@ -21,6 +21,6 @@ const cashBalanceHistorySchema = new Schema<ICashBalanceHistory>(
 );
 
 export const CashBalanceHistoryModel = model<ICashBalanceHistory>(
-  "cash_balance_history",
+  "Cash_balance_history",
   cashBalanceHistorySchema
 );

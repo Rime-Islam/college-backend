@@ -8,8 +8,8 @@ import httpStatus from "http-status";
 import { ISupplier } from "../../supplier/supplier.interface";
 import { Material } from "./material.model";
 import { generateMaterialId } from "./material.utils";
-import { IPurchase } from "../purchase/purchase.interface";
-import { Purchase } from "../purchase/purchase.model";
+import { IPurchase } from "../ManufacturePurchase/manufacturePurchase.interface";
+import { Purchase } from "../ManufacturePurchase/manufacturePurchase.model";
 
 const createMaterial = async (data: IMaterialPayload) => {
   const exist = await Material.findOne({
@@ -138,7 +138,9 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
     }
 
     const material = await Material.findById(materialId)
-      .select("material_name material_status material_buying_price material_id material_unit_name")
+      .select(
+        "material_name material_status material_buying_price material_id material_unit_name"
+      )
       .lean<IMaterial>();
 
     if (!material) {
@@ -231,20 +233,20 @@ const getActiveMaterialsAggregate = async (searchQuery?: string) => {
     const pipeline: any[] = [
       {
         $match: {
-          material_status: 'active',
-          material_quantity: { $ne: 0 }
-        }
-      }
+          material_status: "active",
+          material_quantity: { $ne: 0 },
+        },
+      },
     ];
 
     if (searchQuery) {
       pipeline.push({
         $match: {
           $or: [
-            { material_id: { $regex: searchQuery, $options: 'i' } },
-            { material_name: { $regex: searchQuery, $options: 'i' } }
-          ]
-        }
+            { material_id: { $regex: searchQuery, $options: "i" } },
+            { material_name: { $regex: searchQuery, $options: "i" } },
+          ],
+        },
       });
     }
 
@@ -253,23 +255,22 @@ const getActiveMaterialsAggregate = async (searchQuery?: string) => {
         _id: 1,
         material_id: 1,
         material_name: 1,
-        material_unit_name: 1
-      }
+        material_unit_name: 1,
+      },
     });
 
     pipeline.push({
-      $sort: { material_name: 1 }
+      $sort: { material_name: 1 },
     });
 
     const materials = await Material.aggregate(pipeline);
 
     return materials;
   } catch (error) {
-    console.error('Error fetching active materials:', error);
+    console.error("Error fetching active materials:", error);
     throw error;
   }
 };
-
 
 export const MaterialService = {
   createMaterial,

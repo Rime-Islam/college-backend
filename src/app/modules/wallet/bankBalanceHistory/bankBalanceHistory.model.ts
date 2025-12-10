@@ -5,7 +5,7 @@ const BankBalanceHistorySchema = new Schema<IBankBalanceHistory>(
   {
     bank_id: {
       type: Schema.Types.ObjectId,
-      ref: "bank_balance",
+      ref: "Bank_balance",
       required: true,
     },
 
@@ -18,7 +18,7 @@ const BankBalanceHistorySchema = new Schema<IBankBalanceHistory>(
 
     updated_by: {
       type: Schema.Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: true,
     },
   },
@@ -26,4 +26,4 @@ const BankBalanceHistorySchema = new Schema<IBankBalanceHistory>(
 );
 
 export const BankBalanceHistoryModel =
-  model<IBankBalanceHistory>("bank_balance_history", BankBalanceHistorySchema);
+  model<IBankBalanceHistory>("Bank_balance_history", BankBalanceHistorySchema);
