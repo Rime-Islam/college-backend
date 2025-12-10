@@ -10,6 +10,7 @@ router.get("/:id", SupplierController.getSupplierById);
 router.post("/", SupplierController.createSupplier);
 
 router.patch("/:id", SupplierController.updateSupplier);
+router.patch("/status/:id", SupplierController.changeStatusSupplier);
 
 router.delete("/:id", SupplierController.deleteSupplier);
 

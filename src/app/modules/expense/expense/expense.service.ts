@@ -44,6 +44,8 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       session
     );
     if (!supplier) throw new ApiError(404, "Supplier not found");
+    if (supplier.supplier_status !== "active")
+      throw new ApiError(404, "Supplier is not active ");
 
     if (!Number(expense_amount) || Number(expense_amount) <= 0)
       throw new ApiError(400, "Expense amount must be positive");

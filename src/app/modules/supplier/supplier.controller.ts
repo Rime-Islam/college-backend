@@ -71,6 +71,21 @@ const updateSupplier = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Update Supplier
+const changeStatusSupplier = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const result = await SupplierService.changeStatusSupplier(id, status);
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Supplier status updated successfully",
+    data: result,
+  });
+});
+
 // Delete Supplier
 const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -90,4 +105,5 @@ export const SupplierController = {
   getSupplierById,
   updateSupplier,
   deleteSupplier,
+  changeStatusSupplier,
 };

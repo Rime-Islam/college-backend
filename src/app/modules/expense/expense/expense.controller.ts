@@ -12,6 +12,7 @@ import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 
 // Create Expense form supplier
 const supplierPayment = catchAsync(async (req: Request, res: Response) => {
+ 
   let voucherFile;
   let voucherFile_key;
 
@@ -42,6 +43,9 @@ const supplierPayment = catchAsync(async (req: Request, res: Response) => {
 
   if (data.payment_method === "bank" && !data.bank_id) {
     throw new ApiError(400, "Bank payment requires a valid bank_id");
+  }
+  if (data.payment_method === "bank" && (!data.expense_note||!data.expense_voucher)) {
+    throw new ApiError(400, "Expense Note or Expense Voucher Required");
   }
 
   if (data.payment_method === "cash" && data?.bank_id) {

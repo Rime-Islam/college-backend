@@ -40,7 +40,7 @@ const getSuppliers = async (
 
   if (sort_by && sort_order) {
     sortConditions[sort_by] = sort_order;
-  } 
+  }
 
   const data = await SupplierModel.find(whereCondition, {
     __v: 0,
@@ -87,6 +87,25 @@ const updateSupplier = async (id: string, updateData: ISupplierPayload) => {
   }
   return updatedSupplier;
 };
+const changeStatusSupplier = async (
+  id: string,
+  status: "active" | "inactive"
+) => {
+  const updatedSupplier = await SupplierModel.findByIdAndUpdate(
+    id,
+    { supplier_status: status },
+    {
+      new: true, 
+      runValidators: true, 
+    }
+  );
+
+  if (!updatedSupplier) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
+  }
+
+  return updatedSupplier;
+};
 
 const deleteSupplier = async (id: string) => {
   const deletedSupplier = await SupplierModel.findByIdAndDelete(id);
@@ -110,4 +129,5 @@ export const SupplierService = {
   getSupplierById,
   updateSupplier,
   deleteSupplier,
+  changeStatusSupplier,
 };
