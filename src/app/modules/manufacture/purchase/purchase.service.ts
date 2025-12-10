@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import mongoose, { SortOrder, Types } from "mongoose";
 import ApiError from "../../../../errors/ApiError";
 import { paginationHelper } from "../../../../helpers/paginationHelper";
@@ -143,7 +144,7 @@ const getAllPurchases = async (
   const searchFields = ["invoice_id"];
   const andCondition = [];
 
-    if (searchTerm) {
+  if (searchTerm) {
     andCondition.push({
       $or: searchFields.map((field) => ({
         [field]: { $regex: searchTerm, $options: "i" },
@@ -198,14 +199,14 @@ const getAllPurchases = async (
 const getPurchaseForSupplier = async (supplierId: string) => {
   const purchases = await Purchase.aggregate([
     {
-      $match: { supplier_id: new mongoose.Types.ObjectId(supplierId) }
+      $match: { supplier_id: new mongoose.Types.ObjectId(supplierId) },
     },
     { $sort: { createdAt: -1 } },
     {
       $unwind: {
         path: "$purchase_items",
-        preserveNullAndEmptyArrays: true
-      }
+        preserveNullAndEmptyArrays: true,
+      },
     },
 
     {
@@ -214,24 +215,24 @@ const getPurchaseForSupplier = async (supplierId: string) => {
         localField: "purchase_items.material_id",
         foreignField: "_id",
         as: "materialInfo",
-          pipeline: [
+        pipeline: [
           {
             $project: {
               material_name: 1,
               material_id: 1,
               material_unit_name: 1,
               material_buying_price: 1,
-              material_quantity: 1
-            }
-          }
-        ]
-      }
+              material_quantity: 1,
+            },
+          },
+        ],
+      },
     },
     {
       $unwind: {
         path: "$materialInfo",
-        preserveNullAndEmptyArrays: true
-      }
+        preserveNullAndEmptyArrays: true,
+      },
     },
     {
       $group: {
@@ -244,11 +245,11 @@ const getPurchaseForSupplier = async (supplierId: string) => {
             material_quantity: "$purchase_items.material_quantity",
             remaining_quantity: "$purchase_items.remaining_quantity",
             return_ids: "$purchase_items.return_ids",
-            expense_ids: "$purchase_items.expense_ids"
-          }
-        }
-      }
-    }
+            expense_ids: "$purchase_items.expense_ids",
+          },
+        },
+      },
+    },
   ]);
 
   if (!purchases || purchases.length === 0) {
@@ -264,42 +265,130 @@ const getPurchaseForSupplier = async (supplierId: string) => {
 const getAvailableMaterialPurchases = async (materialId: string) => {
   try {
     const availablePurchases = await Purchase.aggregate([
-      { $unwind: '$purchase_items' },
+      { $unwind: "$purchase_items" },
       {
         $match: {
-          'purchase_items.material_id': new Types.ObjectId(materialId),
-          'purchase_items.remaining_quantity': { $ne: 0 }
-        }
+          "purchase_items.material_id": new Types.ObjectId(materialId),
+          "purchase_items.remaining_quantity": { $ne: 0 },
+        },
       },
       {
         $lookup: {
-          from: 'suppliers',
-          localField: 'supplier_id',
-          foreignField: '_id',
-          as: 'supplier_info'
-        }
+          from: "suppliers",
+          localField: "supplier_id",
+          foreignField: "_id",
+          as: "supplier_info",
+        },
       },
-      { $unwind: { path: '$supplier_info', preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$supplier_info", preserveNullAndEmptyArrays: true } },
       {
         $project: {
           invoice_id: 1,
           supplier: {
-            supplier_id: '$supplier_id',
-            supplier_name: '$supplier_info.supplier_name',
+            supplier_id: "$supplier_id",
+            supplier_name: "$supplier_info.supplier_name",
           },
           purchase_item: {
-            material_buying_price: '$purchase_items.material_buying_price',
-            material_quantity: '$purchase_items.material_quantity',
-            remaining_quantity: '$purchase_items.remaining_quantity',
-          }
-        }
+            material_buying_price: "$purchase_items.material_buying_price",
+            material_quantity: "$purchase_items.material_quantity",
+            remaining_quantity: "$purchase_items.remaining_quantity",
+          },
+        },
       },
-      { $sort: { purchase_date: -1 } }
+      { $sort: { purchase_date: -1 } },
     ]);
 
     return availablePurchases;
   } catch (error) {
-    console.error('Error fetching available material purchases:', error);
+    console.error("Error fetching available material purchases:", error);
+    throw error;
+  }
+};
+
+const getAvailableMaterialPurchasesForSupplier = async (supplierId: string) => {
+  try {
+    const purchases = await Purchase.aggregate([
+      // Match purchases by supplier_id
+      {
+        $match: {
+          supplier_id: new Types.ObjectId(supplierId),
+        },
+      },
+      // Unwind purchase_items to filter
+      { $unwind: "$purchase_items" },
+      // Filter only items with remaining_quantity > 0
+      {
+        $match: {
+          "purchase_items.remaining_quantity": { $gt: 0 },
+        },
+      },
+      // Lookup material details
+      {
+        $lookup: {
+          from: "materials",
+          localField: "purchase_items.material_id",
+          foreignField: "_id",
+          as: "material_info",
+        },
+      },
+      { $unwind: { path: "$material_info", preserveNullAndEmptyArrays: true } },
+      // Group back by purchase to reconstruct the document
+      {
+        $group: {
+          _id: "$_id",
+          invoice_id: { $first: "$invoice_id" },
+          supplier_id: { $first: "$supplier_id" },
+          purchase_note: { $first: "$purchase_note" },
+          createdAt: { $first: "$createdAt" },
+          updatedAt: { $first: "$updatedAt" },
+          purchase_items: {
+            $push: {
+              material_id: {
+                _id: "$material_info._id",
+                material_name: "$material_info.material_name",
+                material_id: "$material_info.material_id",
+                material_unit_name: "$material_info.material_unit_name",
+              },
+              material_buying_price: "$purchase_items.material_buying_price",
+              material_quantity: "$purchase_items.material_quantity",
+              remaining_quantity: "$purchase_items.remaining_quantity",
+            },
+          },
+        },
+      },
+      // Lookup supplier details
+      {
+        $lookup: {
+          from: "suppliers",
+          localField: "supplier_id",
+          foreignField: "_id",
+          as: "supplier_info",
+        },
+      },
+      { $unwind: { path: "$supplier_info", preserveNullAndEmptyArrays: true } },
+      // Final projection
+      {
+        $project: {
+          _id: 1,
+          invoice_id: 1,
+          purchase_note: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          supplier: {
+            supplier_id: "$supplier_id",
+            supplier_name: "$supplier_info.supplier_name",
+            supplier_phone: "$supplier_info.supplier_phone",
+          },
+          purchase_items: 1,
+        },
+      },
+      // Sort by most recent first
+      { $sort: { createdAt: -1 } },
+    ]);
+
+    return purchases;
+  } catch (error) {
+    console.error("Error fetching purchases by supplier:", error);
     throw error;
   }
 };
@@ -309,4 +398,5 @@ export const manufacturePurchaseService = {
   getAllPurchases,
   getPurchaseForSupplier,
   getAvailableMaterialPurchases,
+  getAvailableMaterialPurchasesForSupplier,
 };
