@@ -10,10 +10,6 @@ import { IUser } from "../../authentication/user/user.interface";
 import { IImage } from "../../products/product/product.interface";
 
 export type IExpensePayload = {
-  expense_item_type: any;
-  expense_item_id: any;
-  damage_goods_quantity(damage_goods_quantity: any): unknown;
- 
   expense_amount: number;
   expense_date: Date;
 
@@ -53,6 +49,18 @@ export type IExpensePayloadSupplier = {
   created_by: string;
 };
 
+export type IExpensePayloadGeneral = {
+  expense_amount: number;
+  expense_date: Date;
+  expense_note?: string;
+  expense_category_id?: string;
+  expense_title: string;
+  expense_voucher?: IImage;
+  bank_id?: string;
+  payment_method?: "cash" | "bank";
+  created_by: string;
+};
+
 export type IExpense = IExpensePayload & {
   _id: Types.ObjectId;
   createdAt: Date;
@@ -76,29 +84,29 @@ export type IExpenseUpdatePayload = {
 };
 export type TExpenseFilters = {
   dateRange: string;
- 
+
   searchTerm?: string;
- 
+
   expense_title?: string;
- 
+
   expense_category_id?: string;
- 
+
   expense_date?: string | Date;
- 
+
   payment_method?: "cash" | "bank";
- 
+
   expense_supplier_id?: string;
 
   // CUSTOMER filter
   expense_customer_id?: string;
- 
+
   bank_id?: string;
- 
+
   expense_product_id?: string;
   expense_product_production_id?: string;
- 
+
   expense_material_id?: string;
   expense_material_purchase_id?: string;
-   
+
   expense_amount?: number;
 };

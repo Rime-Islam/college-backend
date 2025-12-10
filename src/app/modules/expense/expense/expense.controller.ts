@@ -5,14 +5,17 @@ import sendResponse from "../../../../shared/sendResponse";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import { ExpenseService } from "./expense.service";
-import { IExpensePayload, IExpensePayloadSupplier } from "./expense.interface";
+import {
+  IExpensePayload,
+  IExpensePayloadGeneral,
+  IExpensePayloadSupplier,
+} from "./expense.interface";
 import ApiError from "../../../../errors/ApiError";
 import { IWalletParams } from "../../wallet/wallet.service";
 import { FileUploadHelper } from "../../../../helpers/fileUploadHelpers";
 
 // Create Expense form supplier
 const supplierPayment = catchAsync(async (req: Request, res: Response) => {
- 
   let voucherFile;
   let voucherFile_key;
 
@@ -44,7 +47,10 @@ const supplierPayment = catchAsync(async (req: Request, res: Response) => {
   if (data.payment_method === "bank" && !data.bank_id) {
     throw new ApiError(400, "Bank payment requires a valid bank_id");
   }
-  if (data.payment_method === "bank" && (!data.expense_note||!data.expense_voucher)) {
+  if (
+    data.payment_method === "bank" &&
+    (!data.expense_note && !data.expense_voucher)
+  ) {
     throw new ApiError(400, "Expense Note or Expense Voucher Required");
   }
 
@@ -63,6 +69,79 @@ const supplierPayment = catchAsync(async (req: Request, res: Response) => {
   const result = await ExpenseService.supplierPayment(data);
 
   sendResponse(res, {
+    status_code: httpStatus.CREATED,
+    success: true,
+    message: "Expense created successfully",
+    data: result,
+  });
+});
+
+// Create Expense form supplier
+const generalExpense = catchAsync(async (req: Request, res: Response) => {
+  let voucherFile;
+  let voucherFile_key;
+
+  if (req.files && "expense_voucher" in req.files) {
+    const file = req.files["expense_voucher"][0];
+    const uploadResult = await FileUploadHelper.uploadToSpaces(file);
+
+    voucherFile = uploadResult?.Location;
+    voucherFile_key = uploadResult?.Key;
+  }
+
+  if (!req.body.data) {
+    throw new ApiError(400, "Missing 'data' field in request body");
+  }
+
+  let parsed: IExpensePayloadGeneral;
+
+  try {
+    parsed = JSON.parse(req.body.data);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (err) {
+    throw new ApiError(400, "Invalid JSON in 'data'");
+  }
+
+  const data = { ...parsed };
+
+  // attach file info if uploaded
+  if (voucherFile && voucherFile_key) {
+    data.expense_voucher = {
+      key: voucherFile_key,
+      location: voucherFile,
+    };
+  }
+  console.log(data);
+  // Add created_by
+  data.created_by = "692846662edfd869eb6985da";
+
+
+
+  if (!data.payment_method || !["cash", "bank"].includes(data.payment_method)) {
+    throw new ApiError(400, "Payment method must be 'cash' or 'bank'");
+  }
+
+  if (data.payment_method === "bank" && !data.bank_id) {
+    throw new ApiError(400, "Bank payment requires bank_id");
+  }
+
+  if (
+    data.payment_method === "bank" &&
+    (!data.expense_note?.trim() && !data.expense_voucher)
+  ) {
+    throw new ApiError(400, "Bank payment requires Note OR Voucher");
+  }
+
+  if (data.payment_method === "cash" && data.bank_id) {
+    throw new ApiError(400, "Cash payment must NOT include bank_id");
+  }
+
+  if (!data.expense_amount || data.expense_amount <= 0) {
+    throw new ApiError(400, "Expense amount must be positive");
+  } 
+  const result = await ExpenseService.generalExpense(data);
+
+  return sendResponse(res, {
     status_code: httpStatus.CREATED,
     success: true,
     message: "Expense created successfully",
@@ -233,4 +312,5 @@ export const ExpenseController = {
   deleteExpense,
   supplierPayment,
   getAllSupplierPaymentExpenses,
+  generalExpense,
 };

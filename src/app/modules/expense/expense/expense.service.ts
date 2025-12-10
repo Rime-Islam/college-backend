@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import {
   IExpensePayload,
+  IExpensePayloadGeneral,
   IExpensePayloadSupplier,
   IExpenseUpdatePayload,
   TExpenseFilters,
@@ -23,6 +24,8 @@ import { publishLedger } from "../../ledger/ledger.service";
 
 export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
   const session = await mongoose.startSession();
+  if (!payload.expense_category_id)
+    throw new ApiError(400, "Expense category required");
   try {
     session.startTransaction();
 
@@ -50,17 +53,12 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     if (!Number(expense_amount) || Number(expense_amount) <= 0)
       throw new ApiError(400, "Expense amount must be positive");
 
-    // Setup Title
-    let finalTitle = payload.expense_title?.trim() || "Supplier Payment";
+    const category = await ExpenseCategory.findById(
+      expense_category_id
+    ).session(session);
+    if (!category) throw new ApiError(404, "Expense Category not found");
 
-    if (expense_category_id) {
-      const category = await ExpenseCategory.findById(
-        expense_category_id
-      ).session(session);
-      if (!category) throw new ApiError(404, "Expense Category not found");
-
-      finalTitle = category.expense_category_name;
-    }
+    const finalTitle = category.expense_category_name;
 
     const finalDate = expense_date ? new Date(expense_date) : new Date();
 
@@ -75,14 +73,12 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       if (bank.bank_balance < Number(expense_amount))
         throw new ApiError(400, "Insufficient bank balance");
     }
-
-    // ---------------------- SUPPLIER BALANCE FIX ----------------------
+ 
     const supplierPrevious = Number(supplier.account_balance || 0);
     const supplierNew = supplierPrevious + Number(expense_amount);
     supplier.account_balance = supplierNew;
     await supplier.save({ session });
-
-    // ---------------------- EXPENSE CREATE ----------------------
+ 
     const [expense] = await Expense.create(
       [
         {
@@ -100,8 +96,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       ],
       { session }
     );
-
-    // ---------------------- WALLET UPDATE ----------------------
+ 
     await handleWallet(
       payment_method === "bank"
         ? {
@@ -121,8 +116,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
           },
       session
     );
-
-    // ---------------------- LEDGER ENTRY ----------------------
+ 
     await publishLedger(
       {
         ledger_title: finalTitle,
@@ -139,6 +133,107 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       message: "Supplier payment processed",
       data: expense,
       supplier_balance: supplierNew,
+    };
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    session.endSession();
+  }
+};
+export const generalExpense = async (payload: IExpensePayloadGeneral) => {
+  if (!payload.expense_category_id)
+    throw new ApiError(400, "Expense category required");
+
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+
+    const {
+      expense_amount,
+      expense_date,
+      bank_id,
+      payment_method,
+      expense_category_id,
+      expense_note,
+      created_by = "692846662edfd869eb6985da",
+    } = payload;
+
+    if (!Number(expense_amount) || Number(expense_amount) <= 0)
+      throw new ApiError(400, "Expense amount must be positive");
+
+    const category = await ExpenseCategory.findById(
+      expense_category_id
+    ).session(session);
+    if (!category) throw new ApiError(404, "Expense Category not found");
+
+    const finalTitle = category.expense_category_name;
+
+    const finalDate = expense_date ? new Date(expense_date) : new Date();
+
+    // BANK VALIDATION
+    if (payment_method === "bank") {
+      if (!bank_id)
+        throw new ApiError(400, "bank_id required for bank payment");
+
+      const bank = await BankBalanceModel.findById(bank_id).session(session);
+      if (!bank) throw new ApiError(404, "Bank not found");
+
+      if (bank.bank_balance < Number(expense_amount))
+        throw new ApiError(400, "Insufficient bank balance");
+    }  
+    const [expense] = await Expense.create(
+      [
+        {
+          expense_amount: Number(expense_amount),
+          expense_date: finalDate,
+          expense_note,
+          expense_category_id,
+          expense_title: finalTitle,
+          payment_method,
+          bank_id: payment_method === "bank" ? bank_id : undefined,
+          created_by,
+          expense_voucher: payload.expense_voucher,
+        },
+      ],
+      { session }
+    );
+ 
+    await handleWallet(
+      payment_method === "bank"
+        ? {
+            payment_type: "bank",
+            bank_id: bank_id!,
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "deduct",
+            updated_by: created_by,
+          }
+        : {
+            payment_type: "cash",
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "deduct",
+            updated_by: created_by,
+          },
+      session
+    );
+ 
+    await publishLedger(
+      {
+        ledger_title: finalTitle,
+        ledger_debit: Number(expense_amount),
+        created_by,
+      },
+      session
+    );
+
+    await session.commitTransaction();
+
+    return {
+      success: true,
+      message: "Supplier payment processed",
+      data: expense
     };
   } catch (err) {
     if (session.inTransaction()) await session.abortTransaction();
@@ -511,4 +606,5 @@ export const ExpenseService = {
   updateExpense,
   deleteExpense,
   getAllSupplierPaymentExpenses,
+  generalExpense,
 };

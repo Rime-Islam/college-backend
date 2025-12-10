@@ -7,8 +7,18 @@ const router = express.Router();
 // Create Expense
 router.post(
   "/supplier_payment",
-  FileUploadHelper.ImageUpload.fields([{ name: "expense_voucher", maxCount: 1 }]),
+  FileUploadHelper.ImageUpload.fields([
+    { name: "expense_voucher", maxCount: 1 },
+  ]),
   ExpenseController.supplierPayment
+);
+// Create general Expense
+router.post(
+  "/general",
+  FileUploadHelper.ImageUpload.fields([
+    { name: "expense_voucher", maxCount: 1 },
+  ]),
+  ExpenseController.generalExpense
 );
 // router.post("/", ExpenseController.createExpense);
 
@@ -16,7 +26,10 @@ router.post(
 router.get("/", ExpenseController.getAllExpenses);
 
 // Get All Expenses by Supplier id
-router.get("/supplier_payment/:supplier_id", ExpenseController.getAllSupplierPaymentExpenses);
+router.get(
+  "/supplier_payment/:supplier_id",
+  ExpenseController.getAllSupplierPaymentExpenses
+);
 
 // Get Single Expense
 router.get("/:id", ExpenseController.getSingleExpense);
