@@ -18,6 +18,7 @@ export interface IReturnMaterialItems {
 export interface IReturnMaterialsPayload {
   supplier_id: Types.ObjectId;
   return_note?: string;
+  return_status: "pending" | "completed";
   return_materials: [
     {
       material_id: Types.ObjectId;
