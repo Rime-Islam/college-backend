@@ -64,11 +64,27 @@ const getPurchaseForSupplier = catchAsync(
 
 const getMaterialsPurchaseInfo = async (req: Request, res: Response) => {
   const { materialId } = req.params;
-  const result = await manufacturePurchaseService.getAvailableMaterialPurchases(materialId);
+  const result = await manufacturePurchaseService.getAvailableMaterialPurchases(
+    materialId
+  );
   sendResponse(res, {
     status_code: httpStatus.OK,
     success: true,
     message: "Materials Purchase fetched successfully",
+    data: result,
+  });
+};
+
+const getMaterialsPurchaseForSupplier = async (req: Request, res: Response) => {
+  const { supplierId } = req.params;
+  const result =
+    await manufacturePurchaseService.getAvailableMaterialPurchasesForSupplier(
+      supplierId
+    );
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Materials Purchase fetched for supplier successfully",
     data: result,
   });
 };
@@ -78,4 +94,5 @@ export const manufacturePurchaseController = {
   getAllPurchases,
   getPurchaseForSupplier,
   getMaterialsPurchaseInfo,
+  getMaterialsPurchaseForSupplier,
 };
