@@ -1,30 +1,28 @@
 import { Schema, model, Types } from "mongoose";
 
-const ReturnMaterialItemsSchema = new Schema(
-  {
-    material_id: {
-      type: Types.ObjectId,
-      ref: "Material",
-      required: true,
-    },
+const ReturnMaterialItemsSchema = new Schema({
+  material_id: {
+    type: Types.ObjectId,
+    ref: "material",
+    required: true,
+  },
 
-    return_quantity: {
-      type: Number,
-      required: true,
-    },
+  return_quantity: {
+    type: Number,
+    required: true,
+  },
 
-    return_price: {
-      type: Number,
-      required: true,
-    },
+  return_price: {
+    type: Number,
+    required: true,
+  },
 
-    return_purchase_id: {
-      type: Types.ObjectId,
-      ref: "Purchase",
-      required: true,
-    },
-  }, 
-);
+  return_purchase_id: {
+    type: Types.ObjectId,
+    ref: "purchase",
+    required: true,
+  },
+});
 
 export const ReturnMaterialsItems = model(
   "return_materials_items",
@@ -59,7 +57,4 @@ const ReturnMaterialsSchema = new Schema(
   { timestamps: true }
 );
 
-export const ReturnMaterials = model(
-  "return_materials",
-  ReturnMaterialsSchema
-);
+export const ReturnMaterials = model("return_materials", ReturnMaterialsSchema);

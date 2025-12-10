@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 
 export interface IReturnMaterials {
+  _id?: Types.ObjectId;
   supplier_id: Types.ObjectId;
   return_note?: string;
   return_status: "pending" | "completed";
@@ -25,4 +26,17 @@ export interface IReturnMaterialsPayload {
       return_price: number;
     }
   ];
+}
+
+export interface IReturnMaterialsFilterOptions {
+  searchTerm?: string;
+  supplier_id?: Types.ObjectId;
+  return_status?: "pending" | "completed";
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface IReturnMaterialsUpdatePayload {
+  return_note?: string;
+  return_status?: "pending" | "completed";
 }
