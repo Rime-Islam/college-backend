@@ -12,7 +12,9 @@ import {
   IReturnMaterialsUpdatePayload,
 } from "./returnMaterial.interface";
 import { ReturnMaterials, ReturnMaterialsItems } from "./returnMetarial.model";
-import { SortOrder } from "mongoose";
+import mongoose, { SortOrder } from "mongoose";
+import { Material } from "../material/material.model";
+import { SupplierModel } from "../../supplier/supplier.model";
 
 const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
   for (const item of data.return_materials) {
@@ -48,7 +50,7 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
   const groupedReturns = new Map<string, IReturnMaterialItems[]>();
 
   data.return_materials.forEach((item) => {
-    const key = `${item.material_id.toString()}_${item.return_purchase_id.toString()}`;
+    const key = `${data.supplier_id.toString()}_${item.material_id.toString()}_${item.return_purchase_id.toString()}`;
 
     if (!groupedReturns.has(key)) {
       groupedReturns.set(key, []);
@@ -65,23 +67,18 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
   const createdReturns: IReturnMaterials[] = [];
 
   for (const [key, returnItems] of groupedReturns) {
-    const createdReturnItems = await ReturnMaterialsItems.insertMany(
-      returnItems
-    );
-
+    const createdReturnItems = await ReturnMaterialsItems.insertMany(returnItems);
     const returnItemIds = createdReturnItems.map((item) => item._id);
 
-    for (const returnItemId of returnItemIds) {
-      const returnMaterialDoc = {
-        supplier_id: data.supplier_id,
-        return_note: data.return_note,
-        return_status: "pending",
-        return_materials: returnItemId,
-      };
+    const returnMaterialDoc = {
+      supplier_id: data.supplier_id,
+      return_note: data.return_note,
+      return_status: "pending",
+      return_materials: returnItemIds, 
+    };
 
-      const savedReturn = await ReturnMaterials.create(returnMaterialDoc);
-      createdReturns.push(savedReturn);
-    }
+    const savedReturn = await ReturnMaterials.create(returnMaterialDoc);
+    createdReturns.push(savedReturn);
   }
 
   const purchaseUpdates = new Map<
@@ -98,24 +95,29 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
       continue;
     }
 
-    const returnItem = populatedReturn.return_materials as any;
-    const purchaseId = returnItem.return_purchase_id.toString();
-    const materialId = returnItem.material_id.toString();
+    const returnItems = Array.isArray(populatedReturn.return_materials)
+      ? populatedReturn.return_materials
+      : [populatedReturn.return_materials];
 
-    if (!purchaseUpdates.has(purchaseId)) {
-      purchaseUpdates.set(purchaseId, new Map());
+    for (const returnItem of returnItems as any[]) {
+      const purchaseId = returnItem.return_purchase_id.toString();
+      const materialId = returnItem.material_id.toString();
+
+      if (!purchaseUpdates.has(purchaseId)) {
+        purchaseUpdates.set(purchaseId, new Map());
+      }
+
+      const materialMap = purchaseUpdates.get(purchaseId)!;
+      const current = materialMap.get(materialId) || {
+        quantity: 0,
+        returnIds: [],
+      };
+
+      materialMap.set(materialId, {
+        quantity: current.quantity + returnItem.return_quantity,
+        returnIds: [...current.returnIds, returnDoc._id],
+      });
     }
-
-    const materialMap = purchaseUpdates.get(purchaseId)!;
-    const current = materialMap.get(materialId) || {
-      quantity: 0,
-      returnIds: [],
-    };
-
-    materialMap.set(materialId, {
-      quantity: current.quantity + returnItem.return_quantity,
-      returnIds: [...current.returnIds, returnDoc._id],
-    });
   }
 
   for (const [purchaseId, materialQuantities] of purchaseUpdates) {
@@ -144,7 +146,8 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
 
         item.return_ids.return_id.push(...returnIds);
         item.return_ids.return_quantity += returnQty;
-        item.remaining_quantity -= returnQty;
+
+        // item.remaining_quantity -= returnQty;
       }
     });
 
@@ -155,7 +158,8 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
     const returnIdsForPurchase = Array.from(
       materialQuantities.values()
     ).flatMap((item) => item.returnIds);
-    purchase.purchase_return.push(...returnIdsForPurchase);
+    
+    // purchase.purchase_return.push(...returnIdsForPurchase);
 
     await purchase.save();
   }
@@ -274,7 +278,11 @@ const updateReturnMaterial = async (
   id: string,
   payload: IReturnMaterialsUpdatePayload
 ) => {
-  const returnMaterial = await ReturnMaterials.findById(id);
+  // Populate return_materials to get the actual items
+  const returnMaterial = await ReturnMaterials.findById(id).populate(
+    "return_materials"
+  );
+  console.log(payload);
 
   if (!returnMaterial) {
     throw new ApiError(httpStatus.NOT_FOUND, "Return material not found");
@@ -287,32 +295,103 @@ const updateReturnMaterial = async (
     );
   }
 
-  const result = await ReturnMaterials.findByIdAndUpdate(
-    id,
-    {
-      $set: payload,
-    },
-    { new: true, runValidators: true }
-  )
-    .populate({
-      path: "supplier_id",
-      select: "supplier_name supplier_phone supplier_address",
-    })
-    .populate({
-      path: "return_materials",
-      populate: [
-        {
-          path: "material_id",
-          select: "material_name material_code",
-        },
-        {
-          path: "return_purchase_id",
-          select: "purchase_invoice_number purchase_date",
-        },
-      ],
-    });
+  // Start a session for transaction
+  const session = await mongoose.startSession();
+  session.startTransaction();
 
-  return result;
+  try {
+    // If status is being changed to completed
+    if (payload.return_status === "completed") {
+      // Get the populated return_materials items
+      const returnMaterialsDoc = await ReturnMaterialsItems.findById(
+        returnMaterial.return_materials
+      );
+
+      if (!returnMaterialsDoc) {
+        throw new ApiError(
+          httpStatus.NOT_FOUND,
+          "Return materials items not found"
+        );
+      }
+
+      // Calculate total return amount
+      const totalReturnAmount =
+        returnMaterialsDoc.return_quantity * returnMaterialsDoc.return_price;
+
+      // Update Purchase: decrease remaining_quantity and return_ids.return_quantity
+      await Purchase.findOneAndUpdate(
+        {
+          _id: returnMaterialsDoc.return_purchase_id,
+          "purchase_items.material_id": returnMaterialsDoc.material_id,
+        },
+        {
+          $inc: {
+            "purchase_items.$.remaining_quantity":
+              -returnMaterialsDoc.return_quantity,
+            "purchase_items.$.return_ids.return_quantity":
+              -returnMaterialsDoc.return_quantity,
+          },
+        },
+        { session }
+      );
+
+      // Update Material: decrease material_quantity
+      await Material.findByIdAndUpdate(
+        returnMaterialsDoc.material_id,
+        {
+          $inc: {
+            material_quantity: -returnMaterialsDoc.return_quantity,
+          },
+        },
+        { session }
+      );
+
+      // Update Supplier: increase account_balance
+      await SupplierModel.findByIdAndUpdate(
+        returnMaterial.supplier_id,
+        {
+          $inc: {
+            account_balance: totalReturnAmount,
+          },
+        },
+        { session }
+      );
+    }
+
+    // Update the return material
+    const result = await ReturnMaterials.findByIdAndUpdate(
+      id,
+      {
+        $set: payload,
+      },
+      { new: true, runValidators: true, session }
+    )
+      .populate({
+        path: "supplier_id",
+        select: "supplier_name supplier_phone supplier_address",
+      })
+      .populate({
+        path: "return_materials",
+        populate: [
+          {
+            path: "material_id",
+            select: "material_name material_code",
+          },
+          {
+            path: "return_purchase_id",
+            select: "purchase_invoice_number purchase_date",
+          },
+        ],
+      });
+
+    await session.commitTransaction();
+    return result;
+  } catch (error) {
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
 };
 
 const deleteReturnMaterial = async (id: string) => {
