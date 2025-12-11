@@ -20,13 +20,11 @@ export const ExpenseIdsSchema = new Schema(
 
 export const ReturnIdsSchema = new Schema(
   {
-    return_id: [
-      {
-        type: Types.ObjectId,
-        ref: "Return",
-        required: true,
-      },
-    ],
+    return_id: {
+      type: Types.ObjectId,
+      ref: "Return",
+      required: true,
+    },
     return_quantity: {
       type: Number,
       required: true,

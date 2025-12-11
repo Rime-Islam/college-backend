@@ -24,8 +24,8 @@ import { publishLedger } from "../../ledger/ledger.service";
 
 export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
   const session = await mongoose.startSession();
-  if (!payload.expense_category_id)
-    throw new ApiError(400, "Expense category required");
+  // if (!payload.expense_category_id)
+  //   throw new ApiError(400, "Expense category required");
   try {
     session.startTransaction();
 
@@ -35,7 +35,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       expense_date,
       bank_id,
       payment_method = "cash",
-      expense_category_id,
+      // expense_category_id,
       expense_note,
       created_by = "692846662edfd869eb6985da",
     } = payload;
@@ -53,12 +53,13 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     if (!Number(expense_amount) || Number(expense_amount) <= 0)
       throw new ApiError(400, "Expense amount must be positive");
 
-    const category = await ExpenseCategory.findById(
-      expense_category_id
-    ).session(session);
-    if (!category) throw new ApiError(404, "Expense Category not found");
+    // const category = await ExpenseCategory.findById(
+    //   expense_category_id
+    // ).session(session);
+    // if (!category) throw new ApiError(404, "Expense Category not found");
 
-    const finalTitle = category.expense_category_name;
+    // const finalTitle = category.expense_category_name;
+    const finalTitle = "Supplier Expenses";
 
     const finalDate = expense_date ? new Date(expense_date) : new Date();
 
@@ -85,7 +86,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
           expense_amount: Number(expense_amount),
           expense_date: finalDate,
           expense_note,
-          expense_category_id,
+          // expense_category_id,
           expense_title: finalTitle,
           expense_supplier_id,
           payment_method,
@@ -141,6 +142,13 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
     session.endSession();
   }
 };
+
+
+
+
+
+
+
 export const generalExpense = async (payload: IExpensePayloadGeneral) => {
   if (!payload.expense_category_id)
     throw new ApiError(400, "Expense category required");

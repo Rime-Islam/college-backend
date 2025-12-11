@@ -6,7 +6,7 @@ export interface IExpenseIds {
 }
 
 export interface IReturnIds {
-  return_id: Types.ObjectId[];
+  return_id: Types.ObjectId;
   return_quantity: number;
 }
 

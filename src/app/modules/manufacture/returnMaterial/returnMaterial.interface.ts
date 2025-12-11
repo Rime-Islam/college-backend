@@ -1,5 +1,11 @@
 import { Types } from "mongoose";
 
+
+export interface ReturnIds {
+return_id: Types.ObjectId;
+return_quantity: number;
+}
+
 export interface IReturnMaterials {
   _id?: Types.ObjectId;
   supplier_id: Types.ObjectId;
@@ -14,6 +20,7 @@ export interface IReturnMaterialItems {
   return_price: number;
   return_purchase_id: Types.ObjectId;
 }
+
 
 export interface IReturnMaterialsPayload {
   supplier_id: Types.ObjectId;
