@@ -123,6 +123,28 @@ const createSupplier = async (supplierInput: ISupplierPayload) => {
   return newSupplier;
 };
 
+const getAllActiveSuppliers = async (query: any) => {
+  const { search } = query;
+
+  const filter: any = { supplier_status: "active" };
+
+  if (search) {
+    filter.$or = [
+      { supplier_name: { $regex: search, $options: "i" } },
+      { supplier_phone: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  const suppliers = await SupplierModel.find(filter)
+    .select("_id supplier_name")
+    .sort({ supplier_name: 1 });
+
+  return {
+    data: suppliers,
+  };
+};
+
+
 export const SupplierService = {
   getSuppliers,
   createSupplier,
@@ -130,4 +152,5 @@ export const SupplierService = {
   updateSupplier,
   deleteSupplier,
   changeStatusSupplier,
+  getAllActiveSuppliers,
 };

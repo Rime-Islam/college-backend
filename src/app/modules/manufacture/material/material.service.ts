@@ -74,6 +74,9 @@ const getAllMaterials = async (
   }
 
   const data = await Material.find(whereCondition)
+    .select(
+      "_id material_name material_status material_buying_price material_quantity material_quantity_alert material_id material_unit_name"
+    )
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit);
@@ -137,24 +140,88 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
       throw new Error("Invalid material ID");
     }
 
-    const material = await Material.findById(materialId)
-      .select(
-        "material_name material_status material_buying_price material_id material_unit_name"
-      )
-      .lean<IMaterial>();
+    const materialObjectId = new Types.ObjectId(materialId);
+
+    // Fetch material and purchases in parallel
+    const [material, purchaseResults] = await Promise.all([
+      Material.findById(materialObjectId)
+        .select(
+          "material_name material_status material_buying_price material_id material_unit_name"
+        )
+        .lean(),
+
+      Purchase.aggregate([
+        {
+          // Match purchases containing this material
+          $match: {
+            "purchase_items.material_id": materialObjectId,
+          },
+        },
+        {
+          // Filter purchase_items to only include matching material
+          $addFields: {
+            filtered_items: {
+              $filter: {
+                input: "$purchase_items",
+                as: "item",
+                cond: { $eq: ["$$item.material_id", materialObjectId] },
+              },
+            },
+          },
+        },
+        {
+          // Lookup supplier information
+          $lookup: {
+            from: "suppliers", // Make sure this matches your collection name
+            localField: "supplier_id",
+            foreignField: "_id",
+            as: "supplier_info",
+          },
+        },
+        {
+          // Unwind supplier (should be single document)
+          $unwind: {
+            path: "$supplier_info",
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
+          // Project only needed fields
+          $project: {
+            _id: 1,
+            supplier: {
+              _id: "$supplier_info._id",
+              supplier_name: "$supplier_info.supplier_name",
+              supplier_phone: "$supplier_info.supplier_phone",
+              supplier_address: "$supplier_info.supplier_address",
+            },
+            items: {
+              $map: {
+                input: "$filtered_items",
+                as: "item",
+                in: {
+                  material_buying_price: "$$item.material_buying_price",
+                  material_quantity: "$$item.material_quantity",
+                  remaining_quantity: "$$item.remaining_quantity",
+                },
+              },
+            },
+            createdAt: 1,
+            updatedAt: 1,
+          },
+        },
+        {
+          // Sort by creation date (newest first)
+          $sort: { createdAt: -1 },
+        },
+      ]),
+    ]);
 
     if (!material) {
       throw new Error("Material not found");
     }
 
-    const purchases = await Purchase.find({
-      "purchase_items.material_id": new Types.ObjectId(materialId),
-    })
-      .populate("supplier_id", "supplier_name supplier_phone supplier_address")
-      .sort({ createdAt: -1 })
-      .lean<IPurchase[]>();
-
-    if (purchases.length === 0) {
+    if (purchaseResults.length === 0) {
       return {
         material: {
           _id: material._id,
@@ -172,40 +239,32 @@ const getMaterialPurchasesByMaterialId = async (materialId: string) => {
       };
     }
 
-    const purchaseInfo = purchases.map((purchase) => {
-      const materialItems = purchase.purchase_items.filter(
-        (item) => item.material_id.toString() === materialId
-      );
-
-      return {
-        purchase_id: purchase._id!.toString(),
-        supplier: {
-          _id: (purchase.supplier_id as ISupplier)._id.toString(),
-          supplier_name: (purchase.supplier_id as ISupplier).supplier_name,
-          supplier_phone: (purchase.supplier_id as ISupplier).supplier_phone,
-          supplier_address: (purchase.supplier_id as ISupplier)
-            .supplier_address,
-        },
-        items: materialItems.map((item) => ({
-          material_buying_price: item.material_buying_price,
-          material_quantity: item.material_quantity,
-          remaining_quantity: item.remaining_quantity,
-        })),
-        createdAt: purchase.createdAt,
-        updatedAt: purchase.updatedAt,
-      };
-    });
-
-    const totalQuantity = purchaseInfo.reduce(
+    // Calculate totals
+    const totalQuantity = purchaseResults.reduce(
       (sum, p) =>
         sum + p.items.reduce((s, item) => s + item.material_quantity, 0),
       0
     );
-    const totalRemainingQuantity = purchaseInfo.reduce(
+
+    const totalRemainingQuantity = purchaseResults.reduce(
       (sum, p) =>
         sum + p.items.reduce((s, item) => s + item.remaining_quantity, 0),
       0
     );
+
+    // Format purchases
+    const purchaseInfo = purchaseResults.map((purchase) => ({
+      purchase_id: purchase._id.toString(),
+      supplier: {
+        _id: purchase.supplier._id?.toString(),
+        supplier_name: purchase.supplier.supplier_name,
+        supplier_phone: purchase.supplier.supplier_phone,
+        supplier_address: purchase.supplier.supplier_address,
+      },
+      items: purchase.items,
+      createdAt: purchase.createdAt,
+      updatedAt: purchase.updatedAt,
+    }));
 
     return {
       material: {

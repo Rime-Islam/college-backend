@@ -1,13 +1,15 @@
 import { Types } from "mongoose";
 import { ISupplier } from "../../supplier/supplier.interface";
+import { ReturnIds } from "../returnMaterial/returnMaterial.interface";
+import { IExpenseIds } from "../../products/productProduction/productProduction.interface";
 
 export interface IPurchaseItem {
   material_id: Types.ObjectId;
   material_buying_price: number;
   material_quantity: number;
   remaining_quantity: number;
-  expense_ids?: Types.ObjectId[];
-  return_ids?: Types.ObjectId[];
+  expense_ids?: IExpenseIds[];
+  return_ids?: ReturnIds[];
 }
 
 export interface IPurchase {

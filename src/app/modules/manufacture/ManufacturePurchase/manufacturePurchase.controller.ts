@@ -89,10 +89,25 @@ const getMaterialsPurchaseForSupplier = async (req: Request, res: Response) => {
   });
 };
 
+const getMaterialsPurchaseById = async (req: Request, res: Response) => {
+  const { purchaseId } = req.params;
+  const result =
+    await manufacturePurchaseService.getPurchaseById(
+      purchaseId
+    );
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Materials Purchase fetched successfully",
+    data: result,
+  });
+};
+
 export const manufacturePurchaseController = {
   createPurchase,
   getAllPurchases,
   getPurchaseForSupplier,
   getMaterialsPurchaseInfo,
   getMaterialsPurchaseForSupplier,
+  getMaterialsPurchaseById,
 };

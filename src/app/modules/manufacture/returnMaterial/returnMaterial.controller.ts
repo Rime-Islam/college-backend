@@ -74,9 +74,9 @@ const updateReturnMaterial = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const deleteReturnMaterial = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const result = await ReturnMaterialService.deleteReturnMaterial(id);
+const ReturnMaterialBySupplierId = catchAsync(async (req: Request, res: Response) => {
+  const { supplierId } = req.params;
+  const result = await ReturnMaterialService.getReturnMaterialsBySupplierId(supplierId);
 
   sendResponse(res, {
     status_code: httpStatus.OK,
@@ -91,5 +91,5 @@ export const ReturnMaterialsController = {
   getAllReturnMaterials,
   getSingleReturnMaterial,
   updateReturnMaterial,
-  deleteReturnMaterial,
+  ReturnMaterialBySupplierId,
 };

@@ -245,8 +245,28 @@ const getAllProductsForProduction = async () => {
   };
 };
 
+const getAllActiveProducts = async (query: any) => {
+  const { search } = query;
+
+  const filter: any = { status: "active" };
+
+  if (search) {
+    filter.$or = [
+      { product_name: { $regex: search, $options: "i" } },
+      { product_id: { $regex: search, $options: "i" } }
+    ];
+  }
+
+  const products = await Product.find(filter)
+    .select("_id product_id product_name product_unit_name")
+    .sort({ product_name: 1 });
+
+  return products;
+};
+
 export const ProductService = {
   createProduct,
   getAllProducts,
   getAllProductsForProduction,
+  getAllActiveProducts,
 };

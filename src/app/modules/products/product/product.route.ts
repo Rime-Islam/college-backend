@@ -12,6 +12,8 @@ router.post(
   ProductController.createProduct
 );
 router.get("/", ProductController.getAllProducts);
+router.get("/active", ProductController.getAllActiveProducts);
+
 router.get("/production", ProductController.getAllProductsForProduction);
 
 export const ProductRoutes = router;

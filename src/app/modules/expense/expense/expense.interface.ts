@@ -35,6 +35,20 @@ export type IExpensePayload = {
   payment_method?: string;
 };
 
+export type IDamageGoods = {
+  expense_amount: number;
+  expense_date: Date;
+  expense_note?: string;
+  expense_category_id?: Types.ObjectId;
+  expense_title: string;
+  expense_product_id?: Types.ObjectId;
+  expense_product_quantity?: number;
+  expense_product_production_id?: Types.ObjectId;
+  bank_id?: string;
+  payment_method?: "cash" | "bank";
+  created_by: string;
+};
+
 export type IExpensePayloadSupplier = {
   expense_amount: number;
   expense_date: Date;

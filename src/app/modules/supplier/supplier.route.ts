@@ -5,6 +5,8 @@ const router = express.Router();
 
 router.get("/", SupplierController.getSuppliers);
 
+router.get("/active", SupplierController.getAllActiveSuppliers);
+
 router.get("/:id", SupplierController.getSupplierById);
 
 router.post("/", SupplierController.createSupplier);

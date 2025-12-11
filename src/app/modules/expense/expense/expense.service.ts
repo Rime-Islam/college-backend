@@ -143,12 +143,6 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
   }
 };
 
-
-
-
-
-
-
 export const generalExpense = async (payload: IExpensePayloadGeneral) => {
   if (!payload.expense_category_id)
     throw new ApiError(400, "Expense category required");

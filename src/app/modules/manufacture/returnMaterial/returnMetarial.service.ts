@@ -1,4 +1,3 @@
-
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import { IPurchaseItem } from "../ManufacturePurchase/manufacturePurchase.interface";
@@ -8,13 +7,15 @@ import {
   IReturnMaterialsFilterOptions,
   IReturnMaterialsUpdatePayload,
 } from "./returnMaterial.interface";
-import { ReturnMaterials, ReturnMaterialsItems } from "./returnMetarial.model";
-import mongoose, { SortOrder } from "mongoose";
+import {
+  ReturnMaterials,
+  ReturnMaterialsItems,
+} from "./returnMetarial.model";
+import mongoose, { SortOrder, Types } from "mongoose";
 import { Material } from "../material/material.model";
 import { SupplierModel } from "../../supplier/supplier.model";
 
 const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
-
   for (const item of data.return_materials) {
     const purchase = await Purchase.findById(item.return_purchase_id);
 
@@ -56,41 +57,33 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
 
   const returnItemIds = createdReturnItems.map((item) => item._id);
 
-  const returnMaterialDoc = {
+  const savedReturn = await ReturnMaterials.create({
     supplier_id: data.supplier_id,
     return_note: data.return_note || "",
     return_status: data.return_status || "pending",
     return_materials: returnItemIds,
-  };
-
-  const savedReturn = await ReturnMaterials.create(returnMaterialDoc);
+  });
 
   const purchaseUpdates = new Map<
     string,
-    Map<string, { quantity: number; returnIds: any[] }>
+    Map<string, number>
   >();
 
-  for (const returnItem of createdReturnItems) {
-    const purchaseId = returnItem.return_purchase_id.toString();
-    const materialId = returnItem.material_id.toString();
+  for (const item of createdReturnItems) {
+    const pId = item.return_purchase_id.toString();
+    const mId = item.material_id.toString();
 
-    if (!purchaseUpdates.has(purchaseId)) {
-      purchaseUpdates.set(purchaseId, new Map());
+    if (!purchaseUpdates.has(pId)) {
+      purchaseUpdates.set(pId, new Map());
     }
 
-    const materialMap = purchaseUpdates.get(purchaseId)!;
-    const current = materialMap.get(materialId) || {
-      quantity: 0,
-      returnIds: [],
-    };
+    const materialMap = purchaseUpdates.get(pId)!;
+    const currentQty = materialMap.get(mId) || 0;
 
-    materialMap.set(materialId, {
-      quantity: current.quantity + returnItem.return_quantity,
-      returnIds: [...current.returnIds, savedReturn._id],
-    });
+    materialMap.set(mId, currentQty + item.return_quantity);
   }
 
-  for (const [purchaseId, materialQuantities] of purchaseUpdates) {
+  for (const [purchaseId, materials] of purchaseUpdates) {
     const purchase = await Purchase.findById(purchaseId);
 
     if (!purchase) {
@@ -100,35 +93,25 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
       );
     }
 
-    purchase.purchase_items.forEach((item: IPurchaseItem) => {
-      const materialId = item.material_id.toString();
+    for (const [materialId, qty] of materials) {
+      const purchaseItem = purchase.purchase_items.find(
+        (item: IPurchaseItem) => item.material_id.toString() === materialId
+      );
 
-      if (materialQuantities.has(materialId)) {
-        const { quantity: returnQty, returnIds } =
-          materialQuantities.get(materialId)!;
-
-        if (!item.return_ids) {
-          item.return_ids = {
-            return_id: [],
-            return_quantity: 0,
-          };
+      if (purchaseItem) {
+        if (!purchaseItem.return_ids) {
+          purchaseItem.return_ids = [];
         }
 
-        item.return_ids.return_id.push(...returnIds);
-        item.return_ids.return_quantity += returnQty;
-        
+        purchaseItem.return_ids.push({
+          return_id: savedReturn._id,
+          return_quantity: qty,
+        });
+
         if (data.return_status === "completed") {
-          item.remaining_quantity -= returnQty;
+          purchaseItem.remaining_quantity -= qty;
         }
       }
-    });
-
-    if (!purchase.purchase_return) {
-      purchase.purchase_return = [];
-    }
-
-    if (!purchase.purchase_return.includes(savedReturn._id)) {
-      purchase.purchase_return.push(savedReturn._id);
     }
 
     await purchase.save();
@@ -137,39 +120,23 @@ const createReturnMaterial = async (data: IReturnMaterialsPayload) => {
   if (data.return_status === "completed") {
     let totalReturnAmount = 0;
 
-    for (const returnItem of createdReturnItems) {
-      const materialId = returnItem.material_id;
-      const returnQty = returnItem.return_quantity;
-      const returnPrice = returnItem.return_price;
+    for (const item of createdReturnItems) {
+      const returnQty = item.return_quantity;
+      const returnPrice = item.return_price;
 
-      await Material.findByIdAndUpdate(
-        materialId,
-        { $inc: { material_quantity: -returnQty } }
-      );
+      await Material.findByIdAndUpdate(item.material_id, {
+        $inc: { material_quantity: -returnQty },
+      });
 
       totalReturnAmount += returnQty * returnPrice;
     }
 
-    await SupplierModel.findByIdAndUpdate(
-      data.supplier_id,
-      { $inc: { account_balance: totalReturnAmount } }
-    );
+    await SupplierModel.findByIdAndUpdate(data.supplier_id, {
+      $inc: { account_balance: totalReturnAmount },
+    });
   }
 
-  // const populatedReturn = await ReturnMaterials.findById(savedReturn._id)
-  //   .populate({
-  //     path: "supplier_id",
-  //     select: "supplier_name supplier_phone",
-  //   })
-  //   .populate({
-  //     path: "return_materials",
-  //     populate: {
-  //       path: "material_id",
-  //       select: "material_name material_id",
-  //     },
-  //   });
-
-  return ;
+  return savedReturn;
 };
 
 const getAllReturnMaterials = async (
@@ -237,7 +204,9 @@ const getAllReturnMaterials = async (
         },
       ],
     })
-    .select("supplier_id return_note return_status return_materials createdAt updatedAt")
+    .select(
+      "supplier_id return_note return_status return_materials createdAt updatedAt"
+    )
     .sort({ [sortBy]: sortOrder })
     .skip(skip)
     .limit(limit)
@@ -255,6 +224,7 @@ const getAllReturnMaterials = async (
     data: result,
   };
 };
+
 const getSingleReturnMaterial = async (id: string) => {
   const result = await ReturnMaterials.findById(id)
     .populate({
@@ -394,62 +364,207 @@ const updateReturnMaterial = async (
   }
 };
 
-const deleteReturnMaterial = async (id: string) => {
-  const returnMaterial = await ReturnMaterials.findById(id).populate(
-    "return_materials"
-  );
-
-  if (!returnMaterial) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Return material not found");
-  }
-
-  // Only allow deleting if status is pending
-  if (returnMaterial.return_status === "completed") {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Cannot delete completed return material"
-    );
-  }
-
-  const returnItem = returnMaterial.return_materials as any;
-
-  // Reverse the purchase updates
-  const purchase = await Purchase.findById(returnItem.return_purchase_id);
-
-  if (purchase) {
-    const purchaseItem = purchase.purchase_items.find(
-      (pi: IPurchaseItem) =>
-        pi.material_id.toString() === returnItem.material_id.toString()
-    );
-
-    if (purchaseItem) {
-      // Restore the remaining quantity
-      purchaseItem.remaining_quantity += returnItem.return_quantity;
-
-      // Remove return_id and update return_quantity
-      if (purchaseItem.return_ids) {
-        purchaseItem.return_ids.return_id =
-          purchaseItem.return_ids.return_id.filter(
-            (rid) => rid.toString() !== id
-          );
-        purchaseItem.return_ids.return_quantity -= returnItem.return_quantity;
-      }
+const getReturnMaterialsBySupplierId = async (supplierId: string) => {
+  try {
+    if (!Types.ObjectId.isValid(supplierId)) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Invalid supplier ID");
     }
 
-    if (purchase.purchase_return) {
-      purchase.purchase_return = purchase.purchase_return.filter(
-        (rid) => rid.toString() !== id
-      );
+    const supplierObjectId = new Types.ObjectId(supplierId);
+
+    // Fetch supplier and returns in parallel
+    const [supplier, returns] = await Promise.all([
+      SupplierModel.findById(supplierObjectId)
+        .select("supplier_name supplier_phone supplier_address account_balance")
+        .lean(),
+
+      ReturnMaterials.aggregate([
+        {
+          // Match returns for this supplier
+          $match: {
+            supplier_id: supplierObjectId,
+          },
+        },
+        {
+          // Lookup return material items
+          $lookup: {
+            from: "return_materials_items",
+            localField: "return_materials",
+            foreignField: "_id",
+            as: "return_items_data",
+          },
+        },
+        {
+          // Unwind to process each item
+          $unwind: {
+            path: "$return_items_data",
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
+          // Lookup material details
+          $lookup: {
+            from: "materials",
+            localField: "return_items_data.material_id",
+            foreignField: "_id",
+            as: "material_info",
+          },
+        },
+        {
+          // Unwind material info
+          $unwind: {
+            path: "$material_info",
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
+          // Lookup purchase details
+          $lookup: {
+            from: "purchases",
+            localField: "return_items_data.return_purchase_id",
+            foreignField: "_id",
+            as: "purchase_info",
+          },
+        },
+        {
+          // Unwind purchase info
+          $unwind: {
+            path: "$purchase_info",
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
+          // Group back by return document
+          $group: {
+            _id: "$_id",
+            supplier_id: { $first: "$supplier_id" },
+            return_note: { $first: "$return_note" },
+            return_status: { $first: "$return_status" },
+            createdAt: { $first: "$createdAt" },
+            updatedAt: { $first: "$updatedAt" },
+            items: {
+              $push: {
+                _id: "$return_items_data._id",
+                material: {
+                  _id: "$material_info._id",
+                  material_name: "$material_info.material_name",
+                  material_id: "$material_info.material_id",
+                  material_unit_name: "$material_info.material_unit_name",
+                },
+                return_quantity: "$return_items_data.return_quantity",
+                return_price: "$return_items_data.return_price",
+                total_amount: {
+                  $multiply: [
+                    "$return_items_data.return_quantity",
+                    "$return_items_data.return_price",
+                  ],
+                },
+                purchase: {
+                  _id: "$purchase_info._id",
+                  invoice_id: "$purchase_info.invoice_id",
+                },
+              },
+            },
+          },
+        },
+        {
+          // Calculate total return amount for each return
+          $addFields: {
+            total_return_amount: {
+              $sum: "$items.total_amount",
+            },
+          },
+        },
+        {
+          // Sort by creation date (newest first)
+          $sort: { createdAt: -1 },
+        },
+      ]),
+    ]);
+
+    if (!supplier) {
+      throw new ApiError(httpStatus.NOT_FOUND, "Supplier not found");
     }
 
-    await purchase.save();
+    if (returns.length === 0) {
+      return {
+        supplier: {
+          _id: supplier._id,
+          supplier_name: supplier.supplier_name,
+          supplier_phone: supplier.supplier_phone,
+          supplier_address: supplier.supplier_address,
+          account_balance: supplier.account_balance,
+        },
+        summary: {
+          total_returns: 0,
+          total_return_amount: 0,
+          pending_returns: 0,
+          completed_returns: 0,
+        },
+        returns: [],
+      };
+    }
+
+    // Calculate summary statistics
+    const totalReturnAmount = returns.reduce(
+      (sum, ret) => sum + (ret.total_return_amount || 0),
+      0
+    );
+
+    const pendingReturns = returns.filter(
+      (ret) => ret.return_status === "pending"
+    ).length;
+
+    const completedReturns = returns.filter(
+      (ret) => ret.return_status === "completed"
+    ).length;
+
+    // Format response
+    const formattedReturns = returns.map((ret) => ({
+      _id: ret._id.toString(),
+      return_note: ret.return_note,
+      return_status: ret.return_status,
+      total_return_amount: ret.total_return_amount,
+      items: ret.items.map((item: any) => ({
+        _id: item._id?.toString(),
+        material: {
+          _id: item.material._id?.toString(),
+          material_name: item.material.material_name,
+          material_id: item.material.material_id,
+          material_unit_name: item.material.material_unit_name,
+        },
+        return_quantity: item.return_quantity,
+        return_price: item.return_price,
+        total_amount: item.total_amount,
+        purchase: {
+          _id: item.purchase._id?.toString(),
+          invoice_id: item.purchase.invoice_id,
+        },
+      })),
+      createdAt: ret.createdAt,
+      updatedAt: ret.updatedAt,
+    }));
+
+    return {
+      supplier: {
+        _id: supplier._id,
+        supplier_name: supplier.supplier_name,
+        supplier_phone: supplier.supplier_phone,
+        supplier_address: supplier.supplier_address,
+        account_balance: supplier.account_balance,
+      },
+      summary: {
+        total_returns: returns.length,
+        total_return_amount: totalReturnAmount,
+        pending_returns: pendingReturns,
+        completed_returns: completedReturns,
+      },
+      returns: formattedReturns,
+    };
+  } catch (error) {
+    console.error("Error fetching return materials by supplier:", error);
+    throw error;
   }
-
-  await ReturnMaterialsItems.findByIdAndDelete(returnMaterial.return_materials);
-
-  await ReturnMaterials.findByIdAndDelete(id);
-
-  return returnMaterial;
 };
 
 export const ReturnMaterialService = {
@@ -457,5 +572,5 @@ export const ReturnMaterialService = {
   getAllReturnMaterials,
   getSingleReturnMaterial,
   updateReturnMaterial,
-  deleteReturnMaterial,
+  getReturnMaterialsBySupplierId,
 };

@@ -99,6 +99,19 @@ const deleteSupplier = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllActiveSuppliers = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await SupplierService.getAllActiveSuppliers(req.query);
+
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Suppliers fetched successfully",
+      data: result.data,
+    });
+  }
+);
+
 export const SupplierController = {
   createSupplier,
   getSuppliers,
@@ -106,4 +119,5 @@ export const SupplierController = {
   updateSupplier,
   deleteSupplier,
   changeStatusSupplier,
+  getAllActiveSuppliers,
 };

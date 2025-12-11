@@ -9,8 +9,8 @@ router.get("/", ReturnMaterialsController.getAllReturnMaterials);
 
 router.get("/:id", ReturnMaterialsController.getSingleReturnMaterial);
 
-router.patch("/:id", ReturnMaterialsController.updateReturnMaterial);
+router.get("/supplier/:supplierId", ReturnMaterialsController.ReturnMaterialBySupplierId);
 
-router.delete("/:id", ReturnMaterialsController.deleteReturnMaterial);
+router.patch("/:id", ReturnMaterialsController.updateReturnMaterial);
 
 export const ReturnMaterialsRoutes = router;

@@ -143,7 +143,6 @@ const getAllPurchases = async (
   paginationOptions: IPaginationOptions
 ) => {
   const { searchTerm, ...filterData } = filters;
-  console.log(searchTerm);
   const searchFields = ["invoice_id"];
   const andCondition = [];
 
@@ -174,17 +173,13 @@ const getAllPurchases = async (
   }
 
   const data = await Purchase.find(whereCondition)
+    .select("remaining_quantity material_quantity material_buying_price supplier_id createdAt")
     .populate({
       path: "purchase_items",
-      populate: {
-        path: "material_id",
-        select: "-__v",
-        model: "Material",
-      },
     })
     .populate({
       path: "supplier_id",
-      select: "-__v -account_balance -createdAt -updatedAt",
+      select: "supplier_name supplier_phone supplier_address",
     })
     .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
@@ -200,7 +195,7 @@ const getAllPurchases = async (
 };
 
 const getPurchaseForSupplier = async (supplierId: string) => {
-  console.log(supplierId)
+  console.log(supplierId);
   const purchases = await Purchase.aggregate([
     {
       $match: { supplier_id: new mongoose.Types.ObjectId(supplierId) },
@@ -397,10 +392,79 @@ const getAvailableMaterialPurchasesForSupplier = async (supplierId: string) => {
   }
 };
 
+const getPurchaseById = async (id: string) => {
+  const purchase = await Purchase.aggregate([
+    {
+      $match: { _id: new mongoose.Types.ObjectId(id) },
+    },
+    {
+      $lookup: {
+        from: "suppliers",
+        localField: "supplier_id",
+        foreignField: "_id",
+        as: "supplier",
+      },
+    },
+    { $unwind: "$supplier" },
+    {
+      $lookup: {
+        from: "materials",
+        localField: "purchase_items.material_id",
+        foreignField: "_id",
+        as: "materials",
+      },
+    },
+    {
+      $addFields: {
+        purchase_items: {
+          $map: {
+            input: "$purchase_items",
+            as: "item",
+            in: {
+              $mergeObjects: [
+                "$$item",
+                {
+                  material_info: {
+                    $arrayElemAt: [
+                      {
+                        $filter: {
+                          input: "$materials",
+                          cond: { $eq: ["$$this._id", "$$item.material_id"] },
+                        },
+                      },
+                      0,
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+
+    {
+      $project: {
+        materials: 0,
+        supplier: {
+          __v: 0,
+          createdAt: 0,
+          updatedAt: 0,
+          account_balance: 0,
+        },
+      },
+    },
+  ]);
+
+  return purchase[0] || null;
+};
+
+
 export const manufacturePurchaseService = {
   createPurchase,
   getAllPurchases,
   getPurchaseForSupplier,
   getAvailableMaterialPurchases,
   getAvailableMaterialPurchasesForSupplier,
+  getPurchaseById,
 };
