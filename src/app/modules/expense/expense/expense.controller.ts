@@ -304,6 +304,39 @@ const deleteExpense = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const createDamageGoods = catchAsync(async (req: Request, res: Response) => {
+  const data = req.body;
+  data.created_by = "693a4a34aee5238735f4d235";
+
+  if (data.payment_method !== "bank" && data.payment_method !== "cash") {
+    throw new ApiError(
+      400,
+      "Invalid payment method — must be 'cash' or 'bank'"
+    );
+  }
+
+  if (!data.expense_amount || data.expense_amount <= 0) {
+    throw new ApiError(400, "Expense amount must be positive");
+  }
+
+  if (data.expense_date) {
+    const dateValue = new Date(data.expense_date);
+    if (isNaN(dateValue.getTime())) {
+      throw new ApiError(400, "Invalid expense date format");
+    }
+    data.expense_date = dateValue;
+  }
+
+  const result = await ExpenseService.damageGoodsExpense(data);
+
+  sendResponse(res, {
+    status_code: httpStatus.CREATED,
+    success: true,
+    message: "Damage goods entry recorded successfully",
+    data: result,
+  });
+});
+
 export const ExpenseController = {
   createExpense,
   getAllExpenses,
@@ -313,4 +346,5 @@ export const ExpenseController = {
   supplierPayment,
   getAllSupplierPaymentExpenses,
   generalExpense,
+  createDamageGoods,
 };

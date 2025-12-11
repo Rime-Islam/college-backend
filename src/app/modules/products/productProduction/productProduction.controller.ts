@@ -8,44 +8,64 @@ import { ProductProductionService } from "./productProduction.service";
 import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 
-const createProductProduction = catchAsync(async (req: Request, res: Response) => {
-  if (!req.user?.id) {
-    throw new ApiError(
-      HttpStatusCode.Unauthorized,
-      "Unauthorized — login required to create purchase."
+const createProductProduction = catchAsync(
+  async (req: Request, res: Response) => {
+    if (!req.user?.id) {
+      throw new ApiError(
+        HttpStatusCode.Unauthorized,
+        "Unauthorized — login required to create purchase."
+      );
+    }
+
+    const productionData = req.body;
+    const result = await ProductProductionService.createProductionProduct(
+      productionData
     );
+
+    sendResponse(res, {
+      status_code: httpStatus.CREATED,
+      success: true,
+      message: "Purchase created successfully",
+      data: result,
+    });
   }
+);
 
-  const productionData = req.body;
-  const result = await ProductProductionService.createProductionProduct(productionData);
+const getAllProductProduction = catchAsync(
+  async (req: Request, res: Response) => {
+    const filters = pick(req.query, ["product_id", "searchTerm"]);
+    const paginationOptions = pick(req.query, paginationFields);
 
-  sendResponse(res, {
-    status_code: httpStatus.CREATED,
-    success: true,
-    message: "Purchase created successfully",
-    data: result,
-  });
-});
+    const result = await ProductProductionService.getAllProductProduction(
+      filters,
+      paginationOptions
+    );
 
-const getAllProductProduction = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ["product_id", "searchTerm"]);
-  const paginationOptions = pick(req.query, paginationFields);
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Purchases fetched successfully",
+      meta: result.meta,
+      data: result.data,
+    });
+  }
+);
 
-  const result = await ProductProductionService.getAllProductProduction(
-    filters,
-    paginationOptions
-  );
-
-  sendResponse(res, {
-    status_code: httpStatus.OK,
-    success: true,
-    message: "Purchases fetched successfully",
-    meta: result.meta,
-    data: result.data,
-  });
-});
+const geProductionByProductId = catchAsync(
+  async (req: Request, res: Response) => {
+    const { productId } = req.params;
+    const result = await ProductProductionService.getProductById(productId);
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Products fetched successfully",
+      data: result,
+    });
+  }
+);
 
 export const ProductProductionController = {
-createProductProduction,
-getAllProductProduction,
+  createProductProduction,
+  getAllProductProduction,
+  geProductionByProductId,
 };

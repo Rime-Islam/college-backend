@@ -20,6 +20,8 @@ router.post(
   ]),
   ExpenseController.generalExpense
 );
+
+router.post("/damage-goods", ExpenseController.createDamageGoods);
 // router.post("/", ExpenseController.createExpense);
 
 // Get All Expenses

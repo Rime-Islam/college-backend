@@ -18,9 +18,7 @@ const createProductionProduct = async (
   session.startTransaction();
 
   try {
-    const createdProductions: any[] = [];
-
-    // Process each product in the array
+    const createdProductions = [];
     for (const productPayload of payload) {
       const {
         product_id,
@@ -129,7 +127,6 @@ const createProductionProduct = async (
         }
       }
 
-      // Process material deductions from purchases (FIFO - First In, First Out)
       for (const deduction of materialDeductions) {
         let remainingToDeduct = deduction.totalRequired;
 
@@ -188,7 +185,6 @@ const createProductionProduct = async (
         );
       }
 
-      // Update product
       const updateFields: any = {};
 
       if (product_buying_price !== undefined) {
@@ -325,7 +321,47 @@ const getAllProductProduction = async (
   };
 };
 
+const getProductById = async (productId: string) => {
+  const data = await ProductProduction.aggregate([
+    {
+      $match: {
+        product_id: new Types.ObjectId(productId),
+        remaining_quantity: { $gt: 0 }
+      }
+    },
+    {
+      $lookup: {
+        from: "products",
+        localField: "product_id",
+        foreignField: "_id",
+        as: "product_info"
+      }
+    },
+    {
+      $unwind: {
+        path: "$product_info",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        product_id: 1,
+        product_buying_price: 1,
+        remaining_quantity: 1,
+        product_name: "$product_info.product_name",
+        product_unit_name: "$product_info.product_unit_name",
+      }
+    },
+    {
+      $sort: { createdAt: -1 }
+    }
+  ]);
+
+  return data;
+};
 export const ProductProductionService = {
   createProductionProduct,
   getAllProductProduction,
+  getProductById,
 };

@@ -1,6 +1,7 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import {
+  IDamageGoodsPayload,
   IExpensePayload,
   IExpensePayloadGeneral,
   IExpensePayloadSupplier,
@@ -19,6 +20,8 @@ import { SupplierModel } from "../../supplier/supplier.model";
 import { BankBalanceModel } from "../../wallet/bankBalance/bankBalance.model";
 import handleWallet from "../../wallet/wallet.service";
 import { publishLedger } from "../../ledger/ledger.service";
+import { Product } from "../../products/product/product.model";
+import { ProductProduction } from "../../products/productProduction/productProduction.model";
 
 // ok
 
@@ -74,12 +77,12 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       if (bank.bank_balance < Number(expense_amount))
         throw new ApiError(400, "Insufficient bank balance");
     }
- 
+
     const supplierPrevious = Number(supplier.account_balance || 0);
     const supplierNew = supplierPrevious + Number(expense_amount);
     supplier.account_balance = supplierNew;
     await supplier.save({ session });
- 
+
     const [expense] = await Expense.create(
       [
         {
@@ -97,7 +100,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
       ],
       { session }
     );
- 
+
     await handleWallet(
       payment_method === "bank"
         ? {
@@ -117,7 +120,7 @@ export const supplierPayment = async (payload: IExpensePayloadSupplier) => {
           },
       session
     );
- 
+
     await publishLedger(
       {
         ledger_title: finalTitle,
@@ -183,7 +186,7 @@ export const generalExpense = async (payload: IExpensePayloadGeneral) => {
 
       if (bank.bank_balance < Number(expense_amount))
         throw new ApiError(400, "Insufficient bank balance");
-    }  
+    }
     const [expense] = await Expense.create(
       [
         {
@@ -200,7 +203,7 @@ export const generalExpense = async (payload: IExpensePayloadGeneral) => {
       ],
       { session }
     );
- 
+
     await handleWallet(
       payment_method === "bank"
         ? {
@@ -220,7 +223,7 @@ export const generalExpense = async (payload: IExpensePayloadGeneral) => {
           },
       session
     );
- 
+
     await publishLedger(
       {
         ledger_title: finalTitle,
@@ -235,7 +238,7 @@ export const generalExpense = async (payload: IExpensePayloadGeneral) => {
     return {
       success: true,
       message: "Supplier payment processed",
-      data: expense
+      data: expense,
     };
   } catch (err) {
     if (session.inTransaction()) await session.abortTransaction();
@@ -600,6 +603,176 @@ const handleDamageExpense = async (
   );
 };
 
+const damageGoodsExpense = async (payload: IDamageGoodsPayload) => {
+  const session = await mongoose.startSession();
+
+  try {
+    session.startTransaction();
+
+    const {
+      expense_amount,
+      expense_date,
+      expense_note,
+      expense_title,
+      expense_product_id,
+      expense_product_quantity,
+      expense_product_production_id,
+      bank_id,
+      payment_method = "cash",
+      created_by,
+    } = payload;
+
+    if (!expense_product_id) throw new ApiError(400, "Product ID is required");
+    if (!expense_product_production_id)
+      throw new ApiError(400, "Production batch ID is required");
+    if (!expense_product_quantity || expense_product_quantity <= 0)
+      throw new ApiError(400, "Product quantity must be positive");
+
+    const product = await Product.findById(expense_product_id).session(session);
+    if (!product) throw new ApiError(404, "Product not found");
+
+    const production = await ProductProduction.findById(
+      expense_product_production_id
+    ).session(session);
+    if (!production) throw new ApiError(404, "Production batch not found");
+    if (production.product_id.toString() !== expense_product_id.toString())
+      throw new ApiError(400, "Production batch does not match the product");
+
+    if (
+      !production.remaining_quantity ||
+      production.remaining_quantity < expense_product_quantity
+    ) {
+      throw new ApiError(
+        400,
+        `Insufficient stock. Available: ${
+          production.remaining_quantity || 0
+        } units`
+      );
+    }
+
+    if (!Number(expense_amount) || Number(expense_amount) <= 0)
+      throw new ApiError(400, "Expense amount must be positive");
+
+    const maxAmount =
+      production.product_buying_price * Number(expense_product_quantity);
+    if (Number(expense_amount) > maxAmount)
+      throw new ApiError(
+        400,
+        `Expense amount cannot exceed $${maxAmount.toFixed(2)}`
+      );
+
+    let category = await ExpenseCategory.findOne({
+      expense_category_name: "Damage Goods",
+    }).session(session);
+
+    if (!category) {
+      [category] = await ExpenseCategory.create(
+        [
+          {
+            expense_category_name: "Damage Goods",
+            expense_category_status: "active",
+          },
+        ],
+        { session }
+      );
+    }
+
+    const finalDate = expense_date ? new Date(expense_date) : new Date();
+
+    if (payment_method === "bank") {
+      if (!bank_id)
+        throw new ApiError(400, "bank_id required for bank payment");
+
+      const bank = await BankBalanceModel.findById(bank_id).session(session);
+      if (!bank) throw new ApiError(404, "Bank not found");
+      if (bank.bank_status !== "active")
+        throw new ApiError(400, "Bank account is not active");
+
+      if (bank.bank_balance < Number(expense_amount))
+        throw new ApiError(400, "Insufficient bank balance");
+    }
+
+    production.remaining_quantity -= Number(expense_product_quantity);
+    await production.save({ session });
+
+    const productQuantityBefore = Number(product.product_quantity || 0);
+    const productQuantityAfter =
+      productQuantityBefore - Number(expense_product_quantity);
+
+    if (productQuantityAfter < 0) {
+      throw new ApiError(
+        400,
+        `Insufficient product stock. Available: ${productQuantityBefore} units`
+      );
+    }
+
+    product.product_quantity = productQuantityAfter;
+    await product.save({ session });
+
+    const [expense] = await Expense.create(
+      [
+        {
+          expense_amount: Number(expense_amount),
+          expense_date: finalDate,
+          expense_note,
+          expense_category_id: category._id,
+          expense_title,
+          expense_product_id,
+          expense_product_quantity: Number(expense_product_quantity),
+          expense_product_production_id,
+          payment_method,
+          bank_id: payment_method === "bank" ? bank_id : undefined,
+          created_by,
+        },
+      ],
+      { session }
+    );
+
+    await handleWallet(
+      payment_method === "bank"
+        ? {
+            payment_type: "bank",
+            bank_id: bank_id!,
+            add_remove_balance: Number(expense_amount),
+            balance_note: expense_title,
+            balance_type: "deduct",
+            updated_by: created_by,
+          }
+        : {
+            payment_type: "cash",
+            add_remove_balance: Number(expense_amount),
+            balance_note: expense_title,
+            balance_type: "deduct",
+            updated_by: created_by,
+          },
+      session
+    );
+
+    await publishLedger(
+      {
+        ledger_title: expense_title,
+        ledger_debit: Number(expense_amount),
+        created_by,
+      },
+      session
+    );
+
+    await session.commitTransaction();
+
+    return {
+      success: true,
+      message: "Damage goods entry recorded successfully",
+      data: expense,
+      production_remaining_quantity: production.remaining_quantity,
+    };
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    session.endSession();
+  }
+};
+
 export const ExpenseService = {
   handleDamageExpense,
   supplierPayment,
@@ -609,4 +782,5 @@ export const ExpenseService = {
   deleteExpense,
   getAllSupplierPaymentExpenses,
   generalExpense,
+  damageGoodsExpense,
 };
