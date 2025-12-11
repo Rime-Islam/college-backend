@@ -24,7 +24,7 @@ const createExpenseCategory = async ({
   if (exist) {
     throw new ApiError(
       httpStatus.CONFLICT,
-      "expense_category_name already exists"
+      "Expense category already exists"
     );
   }
 
@@ -107,7 +107,7 @@ const updateExpenseCategory = async (
     if (exist) {
       throw new ApiError(
         httpStatus.CONFLICT,
-        "Expense category name already exists!"
+        "New Category name already exists!"
       );
     }
   }
