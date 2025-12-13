@@ -322,44 +322,123 @@ const getAllProductProduction = async (
 };
 
 const getProductById = async (productId: string) => {
-  const data = await ProductProduction.aggregate([
+  const data = await Product.aggregate([
     {
       $match: {
-        product_id: new Types.ObjectId(productId),
-        remaining_quantity: { $gt: 0 }
+        _id: new Types.ObjectId(productId),
       }
     },
     {
       $lookup: {
-        from: "products",
-        localField: "product_id",
+        from: "materials",
+        localField: "product_materials.material_id",
         foreignField: "_id",
-        as: "product_info"
-      }
+        as: "materials_info",
+      },
     },
     {
-      $unwind: {
-        path: "$product_info",
-        preserveNullAndEmptyArrays: true
-      }
+      $lookup: {
+        from: "purchases",
+        let: { 
+          materialIds: { 
+            $ifNull: ["$product_materials.material_id", []] 
+          } 
+        },
+        pipeline: [
+          {
+            $unwind: "$purchase_items",
+          },
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $isArray: "$$materialIds" },
+                  { $gt: [{ $size: "$$materialIds" }, 0] },
+                  { $in: ["$purchase_items.material_id", "$$materialIds"] }
+                ]
+              },
+            },
+          },
+          {
+            $group: {
+              _id: "$purchase_items.material_id",
+              purchases: {
+                $push: {
+                  invoice_id: "$invoice_id",
+                  material_buying_price:
+                    "$purchase_items.material_buying_price",
+                  material_quantity: "$purchase_items.material_quantity",
+                  remaining_quantity: "$purchase_items.remaining_quantity",
+                  return_ids: "$purchase_items.return_ids",
+                  expense_ids: "$purchase_items.expense_ids",
+                  createdAt: "$createdAt",
+                },
+              },
+              total_purchased: { $sum: "$purchase_items.material_quantity" },
+              total_remaining: { $sum: "$purchase_items.remaining_quantity" },
+            },
+          },
+        ],
+        as: "purchase_data",
+      },
+    },
+    {
+      $addFields: {
+        product_materials: {
+          $map: {
+            input: { $ifNull: ["$product_materials", []] },
+            as: "pm",
+            in: {
+              material_id: "$$pm.material_id",
+              material_quantity: "$$pm.material_quantity",
+              material_info: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$materials_info",
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] },
+                    },
+                  },
+                  0,
+                ],
+              },
+              purchase_info: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$purchase_data",
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] },
+                    },
+                  },
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       $project: {
         _id: 1,
+        product_name: 1,
         product_id: 1,
-        product_buying_price: 1,
-        remaining_quantity: 1,
-        product_name: "$product_info.product_name",
-        product_unit_name: "$product_info.product_unit_name",
-      }
+        product_unit_name: 1,
+        product_quantity: 1,
+        product_image: 1,
+        status: 1,
+        category_id: 1,
+        material_count: { $size: { $ifNull: ["$product_materials", []] } },
+        product_materials: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      },
     },
-    {
-      $sort: { createdAt: -1 }
-    }
   ]);
 
   return data;
 };
+
 export const ProductProductionService = {
   createProductionProduct,
   getAllProductProduction,

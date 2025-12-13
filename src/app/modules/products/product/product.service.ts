@@ -90,6 +90,7 @@ const getAllProducts = async (
     "product_unit_name",
     "status",
   ];
+
   const andCondition = [];
 
   if (searchTerm) {
@@ -102,9 +103,12 @@ const getAllProducts = async (
 
   if (Object.keys(filterData).length) {
     andCondition.push({
-      $and: Object.entries(filterData).map(([field, value]) => ({
-        [field]: value,
-      })),
+      $and: Object.entries(filterData).map(([field, value]) => {
+        if (field === "category_id") {
+          return { category_id: new Types.ObjectId(value as string) };
+        }
+        return { [field]: value };
+      }),
     });
   }
 
@@ -129,10 +133,7 @@ const getAllProducts = async (
         model: "Category",
       },
     ])
-    .sort({
-      ...sortConditions,
-      createdAt: -1,
-    })
+    .sort({ ...sortConditions, createdAt: -1 })
     .skip(skip)
     .limit(limit)
     .lean();
@@ -269,7 +270,7 @@ const getAllActiveProducts = async (query: any) => {
 
   const products = await Product.find(filter)
     .select("_id product_id product_name product_unit_name")
-    .sort({ product_name: 1 });
+    .sort({ createdAt: -1 });
 
   return products;
 };
