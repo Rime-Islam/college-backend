@@ -1,4 +1,4 @@
-import mongoose, { SortOrder,} from "mongoose";
+import mongoose, { SortOrder } from "mongoose";
 import httpStatus from "http-status";
 import { IProduct } from "./product.interface";
 import { Product } from "./product.model";
@@ -20,7 +20,11 @@ const createProduct = async (
   try {
     session.startTransaction();
 
-    const productId = await generateProductId();
+    let productId: string | undefined;
+
+    if (!parsedData?.product_id) {
+      productId = await generateProductId();
+    }
 
     // const barcode = generateBarcode(
     //   parsedData.product_name,
@@ -80,7 +84,12 @@ const getAllProducts = async (
 ) => {
   const { searchTerm, ...filterData } = filters;
 
-  const searchFields = ["product_id","product_name", "product_unit_name", "status"];
+  const searchFields = [
+    "product_id",
+    "product_name",
+    "product_unit_name",
+    "status",
+  ];
   const andCondition = [];
 
   if (searchTerm) {
@@ -143,8 +152,8 @@ const getAllProductsForProduction = async () => {
         from: "materials",
         localField: "product_materials.material_id",
         foreignField: "_id",
-        as: "materials_info"
-      }
+        as: "materials_info",
+      },
     },
     {
       $lookup: {
@@ -152,14 +161,14 @@ const getAllProductsForProduction = async () => {
         let: { materialIds: "$product_materials.material_id" },
         pipeline: [
           {
-            $unwind: "$purchase_items"
+            $unwind: "$purchase_items",
           },
           {
             $match: {
               $expr: {
-                $in: ["$purchase_items.material_id", "$$materialIds"]
-              }
-            }
+                $in: ["$purchase_items.material_id", "$$materialIds"],
+              },
+            },
           },
           {
             $group: {
@@ -167,21 +176,22 @@ const getAllProductsForProduction = async () => {
               purchases: {
                 $push: {
                   invoice_id: "$invoice_id",
-                  material_buying_price: "$purchase_items.material_buying_price",
+                  material_buying_price:
+                    "$purchase_items.material_buying_price",
                   material_quantity: "$purchase_items.material_quantity",
                   remaining_quantity: "$purchase_items.remaining_quantity",
                   return_ids: "$purchase_items.return_ids",
                   expense_ids: "$purchase_items.expense_ids",
-                  createdAt: "$createdAt"
-                }
+                  createdAt: "$createdAt",
+                },
               },
               total_purchased: { $sum: "$purchase_items.material_quantity" },
-              total_remaining: { $sum: "$purchase_items.remaining_quantity" }
-            }
-          }
+              total_remaining: { $sum: "$purchase_items.remaining_quantity" },
+            },
+          },
         ],
-        as: "purchase_data"
-      }
+        as: "purchase_data",
+      },
     },
     {
       $addFields: {
@@ -197,27 +207,27 @@ const getAllProductsForProduction = async () => {
                   {
                     $filter: {
                       input: "$materials_info",
-                      cond: { $eq: ["$$this._id", "$$pm.material_id"] }
-                    }
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] },
+                    },
                   },
-                  0
-                ]
+                  0,
+                ],
               },
               purchase_info: {
                 $arrayElemAt: [
                   {
                     $filter: {
                       input: "$purchase_data",
-                      cond: { $eq: ["$$this._id", "$$pm.material_id"] }
-                    }
+                      cond: { $eq: ["$$this._id", "$$pm.material_id"] },
+                    },
                   },
-                  0
-                ]
-              }
-            }
-          }
-        }
-      }
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      },
     },
     {
       $project: {
@@ -232,12 +242,12 @@ const getAllProductsForProduction = async () => {
         material_count: { $size: "$product_materials" },
         product_materials: 1,
         createdAt: 1,
-        updatedAt: 1
-      }
+        updatedAt: 1,
+      },
     },
     {
-      $sort: { createdAt: -1 }
-    }
+      $sort: { createdAt: -1 },
+    },
   ]);
 
   return {
@@ -253,7 +263,7 @@ const getAllActiveProducts = async (query: any) => {
   if (search) {
     filter.$or = [
       { product_name: { $regex: search, $options: "i" } },
-      { product_id: { $regex: search, $options: "i" } }
+      { product_id: { $regex: search, $options: "i" } },
     ];
   }
 

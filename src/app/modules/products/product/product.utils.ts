@@ -2,7 +2,9 @@ import { Product } from "./product.model";
 
 export const generateProductId = async (): Promise<string> => {
   const lastProduct = await Product.findOne(
-    {},
+    {
+      product_id: { $regex: /^P-\d+$/ }, 
+    },
     { product_id: 1 },
     { sort: { createdAt: -1 } }
   );
@@ -11,13 +13,14 @@ export const generateProductId = async (): Promise<string> => {
     return "P-000001";
   }
 
-  const numericPart = lastProduct.product_id.replace("P-", "");
-  const nextNumber = (parseInt(numericPart, 10) + 1)
+  const numericPart = lastProduct.product_id.split("-")[1];
+  const nextNumber = (Number(numericPart) + 1)
     .toString()
     .padStart(6, "0");
 
   return `P-${nextNumber}`;
 };
+
 
 
 export const generateBarcode = (

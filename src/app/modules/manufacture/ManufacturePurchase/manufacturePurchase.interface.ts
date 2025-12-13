@@ -24,16 +24,6 @@ export interface IPurchase {
   updatedAt?: Date;
 }
 
-
-
-
-
-
-
-
-
-
-
 interface purchaseItemPayload {
   material_id: Types.ObjectId;
   material_buying_price: number;
@@ -48,16 +38,10 @@ export interface IPurchasePayload {
 
 export interface IPurchasePayload {
   material_id: Types.ObjectId;
+  invoice_id?: string;
   supplier_id: Types.ObjectId;
   buying_price: number;
   purchase_quantity: number;
   expire_date?: Date;
   payment_by: "bank" | "cash";
 }
-
-
-
-
-
-
-

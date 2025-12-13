@@ -12,7 +12,7 @@ import {
 import { SupplierModel } from "../../supplier/supplier.model";
 import { Material } from "../material/material.model";
 import { Purchase } from "./manufacturePurchase.model";
-import { generateInvoiceId } from "./purchase.utils";
+import { generateInvoiceId } from "./manufacturePurchase.utils";
 
 const createPurchase = async (data: IPurchasePayload) => {
   const session = await mongoose.startSession();
@@ -103,12 +103,16 @@ const createPurchase = async (data: IPurchasePayload) => {
       });
     }
 
-    const invoice_id = await generateInvoiceId();
+    let invoice_id: string | undefined;
+
+    if (!data?.invoice_id) {
+      invoice_id = await generateInvoiceId();
+    }
 
     const [newPurchase] = await Purchase.create(
       [
         {
-          invoice_id,
+          invoice_id: data?.invoice_id || invoice_id,
           purchase_items: purchaseItemsToEmbed,
           supplier_id: data.supplier_id,
           purchase_note: data.purchase_note,
@@ -173,7 +177,9 @@ const getAllPurchases = async (
   }
 
   const data = await Purchase.find(whereCondition)
-    .select("remaining_quantity invoice_id material_quantity material_buying_price supplier_id createdAt")
+    .select(
+      "remaining_quantity invoice_id material_quantity material_buying_price supplier_id createdAt"
+    )
     .populate({
       path: "purchase_items",
     })
@@ -458,7 +464,6 @@ const getPurchaseById = async (id: string) => {
 
   return purchase[0] || null;
 };
-
 
 export const manufacturePurchaseService = {
   createPurchase,
