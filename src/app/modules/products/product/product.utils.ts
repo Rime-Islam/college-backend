@@ -1,24 +1,24 @@
 import { Product } from "./product.model";
 
 export const generateProductId = async (): Promise<string> => {
-
   const lastProduct = await Product.findOne(
     {},
-    {},
-    { sort: { product_id: -1 } }
+    { product_id: 1 },
+    { sort: { createdAt: -1 } }
   );
 
-  if (!lastProduct || !lastProduct.product_id) {
+  if (!lastProduct?.product_id) {
     return "P-000001";
   }
 
   const numericPart = lastProduct.product_id.replace("P-", "");
-  const nextNumber = (parseInt(numericPart, 6) + 1)
+  const nextNumber = (parseInt(numericPart, 10) + 1)
     .toString()
     .padStart(6, "0");
 
   return `P-${nextNumber}`;
 };
+
 
 export const generateBarcode = (
   name: string,

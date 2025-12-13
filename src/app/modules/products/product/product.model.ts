@@ -63,6 +63,7 @@ const ProductSchema = new Schema<IProduct>(
       type: String,
       unique: true,
       required: true,
+      index: true
     },
     product_unit_name: {
       type: String,

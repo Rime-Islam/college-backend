@@ -173,7 +173,7 @@ const getAllPurchases = async (
   }
 
   const data = await Purchase.find(whereCondition)
-    .select("remaining_quantity material_quantity material_buying_price supplier_id createdAt")
+    .select("remaining_quantity invoice_id material_quantity material_buying_price supplier_id createdAt")
     .populate({
       path: "purchase_items",
     })

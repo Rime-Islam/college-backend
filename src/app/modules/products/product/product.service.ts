@@ -22,11 +22,11 @@ const createProduct = async (
 
     const productId = await generateProductId();
 
-    const barcode = generateBarcode(
-      parsedData.product_name,
-      productId,
-      parsedData.product_unit_name
-    );
+    // const barcode = generateBarcode(
+    //   parsedData.product_name,
+    //   productId,
+    //   parsedData.product_unit_name
+    // );
 
     if (productFile && productFile_key) {
       parsedData.product_image = {
@@ -40,7 +40,7 @@ const createProduct = async (
         {
           ...parsedData,
           product_id: parsedData?.product_id || productId,
-          product_barcode: barcode,
+          product_barcode: parsedData?.product_id || productId,
         },
       ],
       { session }
