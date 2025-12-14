@@ -79,6 +79,7 @@ const updateExpenseCategory = catchAsync(
 // Delete Expense Category
 const deleteExpenseCategory = catchAsync(
   async (req: Request, res: Response) => {
+    console.log(req.body, req.params);
     await ExpenseCategoryService.deleteExpenseCategory(req.params.id);
 
     sendResponse(res, {
