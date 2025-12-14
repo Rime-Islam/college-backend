@@ -6,6 +6,7 @@ import pick from "../../../../shared/pick";
 import { paginationFields } from "../../../../constants/paginationConst";
 import { ExpenseService } from "./expense.service";
 import {
+  ICustomerPaymentPayload,
   IExpensePayload,
   IExpensePayloadGeneral,
   IExpensePayloadSupplier,
@@ -337,6 +338,52 @@ const createDamageGoods = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const createCustomerPayment = catchAsync(async (req: Request, res: Response) => {
+  let voucherFile;
+  let voucherFile_key;
+
+  if (req.files && "expense_voucher" in req.files) {
+    const expense_voucher = req.files["expense_voucher"][0];
+    const uploadResult = await FileUploadHelper.uploadToSpaces(expense_voucher);
+
+    voucherFile = uploadResult?.Location;
+    voucherFile_key = uploadResult?.Key;
+  }
+
+  const data: ICustomerPaymentPayload = JSON.parse(req.body.data);
+  if (voucherFile && voucherFile_key) {
+    data.expense_voucher = {
+      key: voucherFile_key,
+      location: voucherFile,
+    };
+  }
+
+  data.created_by = "692846662edfd869eb6985da";
+
+  if (data.payment_method !== "bank" && data.payment_method !== "cash") {
+    throw new ApiError(
+      400,
+      "Invalid payment method — must be 'cash' or 'bank'"
+    );
+  }
+
+  if (data.payment_method === "bank" && !data.bank_id) {
+    throw new ApiError(400, "Bank payment requires a valid bank_id");
+  }
+
+  if (!data.expense_amount || data.expense_amount < 0) {
+    throw new ApiError(400, "Expense Amount Must Be positive");
+  }
+  const result = await ExpenseService.customerPayment(data);
+
+  sendResponse(res, {
+    status_code: httpStatus.CREATED,
+    success: true,
+    message: "Customer entry recorded successfully",
+    data: result,
+  });
+});
+
 export const ExpenseController = {
   createExpense,
   getAllExpenses,
@@ -347,4 +394,5 @@ export const ExpenseController = {
   getAllSupplierPaymentExpenses,
   generalExpense,
   createDamageGoods,
+  createCustomerPayment,
 };

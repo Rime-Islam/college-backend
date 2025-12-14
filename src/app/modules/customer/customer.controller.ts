@@ -88,10 +88,39 @@ const deleteCustomer = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllExpensesByCustomerId = catchAsync(async (req: Request, res: Response) => {
+  const { customerId } = req.params;
+
+  const filters = pick(req.query, [
+    "expense_title",
+    "expense_category_id",
+    "payment_method",
+    "bank_id",
+    "searchTerm",
+  ]);
+  
+  const paginationOptions = pick(req.query, paginationFields);
+
+  const result = await CustomerService.getAllExpensesByCustomerId(
+    customerId,
+    filters,
+    paginationOptions
+  );
+
+  sendResponse(res, {
+    status_code: httpStatus.OK,
+    success: true,
+    message: "Customer expenses fetched successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 export const CustomerController = {
   createCustomer,
   getAllCustomers,
   getSingleCustomer,
   updateCustomer,
   deleteCustomer,
+  getAllExpensesByCustomerId
 };

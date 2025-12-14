@@ -30,4 +30,9 @@ router.delete(
   CustomerController.deleteCustomer
 );
 
+router.get(
+  "/payment/:customerId",
+  CustomerController.getAllExpensesByCustomerId
+);
+
 export const CustomerRoutes = router;

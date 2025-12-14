@@ -22,6 +22,13 @@ router.post(
 );
 
 router.post("/damage-goods", ExpenseController.createDamageGoods);
+router.post(
+  "/customer",
+  FileUploadHelper.ImageUpload.fields([
+    { name: "expense_voucher", maxCount: 1 },
+  ]),
+  ExpenseController.createCustomerPayment
+);
 // router.post("/", ExpenseController.createExpense);
 
 // Get All Expenses

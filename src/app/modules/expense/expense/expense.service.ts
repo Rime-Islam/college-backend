@@ -1,6 +1,7 @@
 import httpStatus from "http-status";
 import ApiError from "../../../../errors/ApiError";
 import {
+  ICustomerPaymentPayload,
   IDamageGoodsPayload,
   IExpensePayload,
   IExpensePayloadGeneral,
@@ -22,6 +23,7 @@ import handleWallet from "../../wallet/wallet.service";
 import { publishLedger } from "../../ledger/ledger.service";
 import { Product } from "../../products/product/product.model";
 import { ProductProduction } from "../../products/productProduction/productProduction.model";
+import { CustomerModel } from "../../customer/customer.model";
 
 // ok
 
@@ -773,6 +775,132 @@ const damageGoodsExpense = async (payload: IDamageGoodsPayload) => {
   }
 };
 
+const customerPayment = async (payload: ICustomerPaymentPayload) => {
+  const session = await mongoose.startSession();
+
+  try {
+    session.startTransaction();
+
+    const {
+      expense_amount,
+      expense_customer_id,
+      expense_date,
+      bank_id,
+      payment_method = "cash",
+      expense_note,
+      expense_title,
+      created_by,
+      expense_voucher,
+    } = payload;
+
+    if (!expense_customer_id) {
+      throw new ApiError(400, "Customer ID is required");
+    }
+
+    const customer = await CustomerModel.findById(
+      expense_customer_id
+    ).session(session);
+
+    if (!customer) {
+      throw new ApiError(404, "Customer not found");
+    }
+
+    if (customer.customer_status !== "active") {
+      throw new ApiError(400, "Customer is not active");
+    }
+
+    if (!Number(expense_amount) || Number(expense_amount) <= 0) {
+      throw new ApiError(400, "Payment amount must be positive");
+    }
+
+    const finalTitle = expense_title || "Customer Payment";
+    const finalDate = expense_date ? new Date(expense_date) : new Date();
+
+    if (payment_method === "bank") {
+      if (!bank_id) {
+        throw new ApiError(400, "bank_id required for bank payment");
+      }
+
+      const bank = await BankBalanceModel.findById(bank_id).session(session);
+      if (!bank) {
+        throw new ApiError(404, "Bank not found");
+      }
+
+      if (bank.bank_status !== "active") {
+        throw new ApiError(400, "Bank account is not active");
+      }
+    }
+
+    const customerPrevious = Number(customer.customer_balance || 0);
+    const customerNew = customerPrevious - Number(expense_amount);
+
+    customer.customer_balance = customerNew;
+    await customer.save({ session });
+
+    const [payment] = await Expense.create(
+      [
+        {
+          expense_amount: Number(expense_amount),
+          expense_date: finalDate,
+          expense_note,
+          expense_title: finalTitle,
+          expense_customer_id,
+          payment_method,
+          bank_id: payment_method === "bank" ? bank_id : undefined,
+          created_by,
+          expense_voucher,
+        },
+      ],
+      { session }
+    );
+
+    await handleWallet(
+      payment_method === "bank"
+        ? {
+            payment_type: "bank",
+            bank_id: bank_id!,
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "add",
+            updated_by: created_by,
+          }
+        : {
+            payment_type: "cash",
+            add_remove_balance: Number(expense_amount),
+            balance_note: finalTitle,
+            balance_type: "add",
+            updated_by: created_by,
+          },
+      session
+    );
+
+    await publishLedger(
+      {
+        ledger_title: finalTitle,
+        ledger_credit: Number(expense_amount),
+        created_by,
+      },
+      session
+    );
+
+    await session.commitTransaction();
+
+    return {
+      success: true,
+      message: "Customer payment processed successfully",
+      data: payment,
+      customer_balance: customerNew,
+    };
+  } catch (err) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    throw err;
+  } finally {
+    session.endSession();
+  }
+};
+
 export const ExpenseService = {
   handleDamageExpense,
   supplierPayment,
@@ -783,4 +911,5 @@ export const ExpenseService = {
   getAllSupplierPaymentExpenses,
   generalExpense,
   damageGoodsExpense,
+  customerPayment,
 };

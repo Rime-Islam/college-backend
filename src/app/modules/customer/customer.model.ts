@@ -10,10 +10,10 @@ const customerSchema = new Schema<ICustomer>(
     customer_address: { type: String},
     organization_name: { type: String},
     customer_balance: { type:Number},
-    customer_id: { type: String, unique: true }, // auto middleware e generate hobe
+    // customer_id: { type: String, unique: true }, // auto middleware e generate hobe
     customer_status: {
       type: String,
-      enum: ["active", "in-active"],
+      enum: ["active", "inactive"],
       default: "active",
     },
 

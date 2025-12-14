@@ -50,6 +50,18 @@ export type IDamageGoodsPayload = {
   created_by: string;
 };
 
+export type ICustomerPaymentPayload = {
+  expense_amount: number;
+  expense_date: Date;
+  expense_note?: string;
+  expense_title: string;
+  expense_voucher?: IImage;
+  expense_customer_id: string;
+  bank_id?: string;
+  payment_method?: "cash" | "bank";
+  created_by: string;
+};
+
 export type IExpensePayloadSupplier = {
   expense_amount: number;
   expense_date: Date;

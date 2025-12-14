@@ -6,6 +6,7 @@ import httpStatus from "http-status";
 import { ICustomer } from "./customer.interface";
 import { CustomerModel } from "./customer.model";
 import { IFilterOption } from "../orders/order/order.interface";
+import { Expense } from "../expense/expense/expense.model";
 
 const createCustomer = async (data: ICustomer) => {
   const existPhone = await CustomerModel.findOne({
@@ -15,11 +16,7 @@ const createCustomer = async (data: ICustomer) => {
     throw new ApiError(httpStatus.CONFLICT, "This phone number already exists");
   }
 
-  const customer = await CustomerModel.create({
-    ...data,
-    customer_id: undefined,
-    customer_status: "active",
-  });
+  const customer = await CustomerModel.create(data);
   if (!customer) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Failed to create customer");
   }
@@ -132,10 +129,64 @@ const deleteCustomer = async (id: string) => {
   return deleted;
 };
 
+const getAllExpensesByCustomerId = async (
+  customerId: string,
+  filters: IFilterOption,
+  paginationOptions: IPaginationOptions
+) => {
+  const { searchTerm, ...filterData } = filters;
+
+  const searchFields = ["expense_title", "expense_note"];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const andCondition: any[] = [];
+
+  // Add customer ID filter
+  andCondition.push({ expense_customer_id: customerId });
+
+  if (searchTerm) {
+    andCondition.push({
+      $or: searchFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filterData).length) {
+    andCondition.push({
+      $and: Object.entries(filterData).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
+
+  const { page, limit, skip, sort_by, sort_order } =
+    paginationHelper.calculatePagination(paginationOptions);
+
+  const sortCondition: { [key: string]: SortOrder } = {};
+  if (sort_by && sort_order) sortCondition[sort_by] = sort_order;
+
+  const data = await Expense.find(whereCondition, { __v: 0 })
+    .populate('expense_customer_id')
+    .populate('bank_id')
+    .sort({ ...sortCondition, expense_date: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  const total = await Expense.countDocuments(whereCondition);
+
+  return {
+    meta: { page, limit, total },
+    data,
+  };
+};
+
 export const CustomerService = {
   createCustomer,
   getAllCustomers,
   getSingleCustomer,
   updateCustomer,
   deleteCustomer,
+  getAllExpensesByCustomerId,
 };

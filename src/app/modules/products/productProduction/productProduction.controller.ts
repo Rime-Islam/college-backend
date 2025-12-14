@@ -64,8 +64,22 @@ const geProductionByProductId = catchAsync(
   }
 );
 
+const getProductionForDamageGoods = catchAsync(
+  async (req: Request, res: Response) => {
+    const { productId } = req.params;
+    const result = await ProductProductionService.getProductForDamageGoods(productId);
+    sendResponse(res, {
+      status_code: httpStatus.OK,
+      success: true,
+      message: "Products fetched successfully",
+      data: result,
+    });
+  }
+);
+
 export const ProductProductionController = {
   createProductProduction,
   getAllProductProduction,
   geProductionByProductId,
+  getProductionForDamageGoods,
 };

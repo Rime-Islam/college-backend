@@ -7,8 +7,7 @@ export interface ICustomer {
   customer_phone: string;
   customer_address?: string;
   customer_balance?: number;
-  customer_id?: string;
-  customer_status: "active" | "in-active";
+  customer_status: "active" | "inactive";
   customer_created_by: Types.ObjectId;
   customer_updated_by?: Types.ObjectId;
   createdAt?: Date;

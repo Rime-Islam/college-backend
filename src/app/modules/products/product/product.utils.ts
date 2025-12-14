@@ -23,13 +23,11 @@ export const generateProductId = async (): Promise<string> => {
 
 
 
-export const generateBarcode = (
-  name: string,
-  productId: string,
-  unit: string
-): string => {
-  const cleanName = name.replace(/\s+/g, "").toUpperCase();
-  const cleanUnit = unit.replace(/\s+/g, "").toUpperCase();
+export const generateBarcode = (productId?: string) => {
+  if (!productId) return "";
 
-  return `${cleanName}_${productId}_${cleanUnit}`;
+  const hash = Buffer.from(productId).toString('hex');
+  const numeric = parseInt(hash, 16).toString().slice(0, 12);
+  
+  return numeric.padStart(12, '0');
 };

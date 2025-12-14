@@ -439,8 +439,49 @@ const getProductById = async (productId: string) => {
   return data;
 };
 
+const getProductForDamageGoods = async (productId: string) => {
+  const data = await ProductProduction.aggregate([
+    {
+      $match: {
+        product_id: new Types.ObjectId(productId),
+        remaining_quantity: { $gt: 0 }
+      }
+    },
+    {
+      $lookup: {
+        from: "products",
+        localField: "product_id",
+        foreignField: "_id",
+        as: "product_info"
+      }
+    },
+    {
+      $unwind: {
+        path: "$product_info",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        product_id: 1,
+        product_buying_price: 1,
+        remaining_quantity: 1,
+        product_name: "$product_info.product_name",
+        product_unit_name: "$product_info.product_unit_name",
+      }
+    },
+    {
+      $sort: { createdAt: -1 }
+    }
+  ]);
+
+  return data;
+};
+
 export const ProductProductionService = {
   createProductionProduct,
   getAllProductProduction,
   getProductById,
+  getProductForDamageGoods,
 };
